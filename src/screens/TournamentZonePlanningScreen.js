@@ -48,6 +48,7 @@ import {
   validateMatchSlot,
 } from "../utils/scheduleValidation";
 import { buildDateFromTime } from "../utils/timeOfDay";
+import { buildAvailabilityWarningForParticipants } from "../utils/zoneScheduling";
 import { useTimePickerDraft } from "../hooks/useTimePickerDraft";
 
 const NUMERIC_KEYBOARD_ACCESSORY_ID = "tournamentZonePlanningNumericDone";
@@ -1251,11 +1252,7 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
         restMinutes: DEFAULT_REST_MINUTES,
         dependsOn,
         pairLabelsById,
-        availabilityWarning: participantIds.some(
-          (pairId) => !isSlotAvailable(registrationById[pairId], slot.dayKey, slot.startMinutes)
-        )
-          ? "Este horario esta fuera de la disponibilidad cargada por alguna de las parejas."
-          : "",
+        availabilityWarning: buildAvailabilityWarningForParticipants(participantIds, registrationById, slot.dayKey, slot.startMinutes),
       });
 
       return {
@@ -1512,12 +1509,17 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
         }
       };
 
+      // Siempre se confirma antes de pintar o despintar (antes solo se
+      // confirmaba al QUITAR disponibilidad de un partido ya asignado;
+      // agregar, y quitar sin partido asignado, se aplicaban directo sin
+      // preguntar).
+      const label = registration.shortDisplayLabel || registration.displayLabel;
+      const timeLabel = `${getWeekdayLabel(selectedDayKey)} ${formatMinutesToTime(hourMinutes)}`;
+
       if (wasAvailable && hasAssignedMatchHere) {
         Alert.alert(
           "Tiene un partido asignado",
-          `${registration.shortDisplayLabel || registration.displayLabel} tiene un partido asignado el ${getWeekdayLabel(
-            selectedDayKey
-          )} ${formatMinutesToTime(hourMinutes)}. ¿Quitar igual esta disponibilidad?`,
+          `${label} tiene un partido asignado el ${timeLabel}. ¿Quitar igual esta disponibilidad?`,
           [
             { style: "cancel", text: "Cancelar" },
             { onPress: () => applyToggle(), text: "Quitar igual" },
@@ -1526,7 +1528,16 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
         return;
       }
 
-      applyToggle();
+      Alert.alert(
+        wasAvailable ? "Quitar disponibilidad" : "Agregar disponibilidad",
+        wasAvailable
+          ? `¿Quitar la disponibilidad de ${label} el ${timeLabel}?`
+          : `¿Agregar disponibilidad para ${label} el ${timeLabel}?`,
+        [
+          { style: "cancel", text: "Cancelar" },
+          { onPress: () => applyToggle(), text: wasAvailable ? "Quitar" : "Agregar" },
+        ]
+      );
     },
     [selectedDayKey, scheduleOccupancy, tournamentDayOptions, tournamentId]
   );
@@ -1863,6 +1874,15 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
   // asi que se resuelve solo apenas se cambia cualquiera de los partidos
   // involucrados. No mira disponibilidad cargada (eso es solo al elegir un
   // horario nuevo, no una marca persistente).
+  // Marca EN VIVO de un partido ya guardado (para pintarlo naranja en la
+  // tabla de zonas), recalculada contra el resto de la ocupacion y la
+  // disponibilidad cargada en cada render. No bloquea nada; solo informa.
+  // hasConflict junta conflicto real (cancha/pareja/dependencia G-P) y
+  // advertencia de disponibilidad (dia puntual, no globalmente "no cargo
+  // nada") en el mismo aviso - antes esta funcion NO miraba disponibilidad
+  // para nada (a proposito, segun un comentario viejo), asi que un partido
+  // guardado fuera de lo que alguna pareja cargo no se marcaba de ninguna
+  // forma.
   const getMatchConflict = useCallback(
     (zone, matchKey) => {
       const schedule = getZoneMatchSchedule(zone, matchKey);
@@ -1877,10 +1897,11 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
         (registration) => registration.id
       );
       const dependsOn = ["G vs G", "P vs P"].includes(matchKey) ? getZoneOpeningMatchesEndTimes(zone) : [];
+      const startMinutes = parseMinutes(schedule.startTime);
 
       const result = validateMatchSlot({
         dayKey: schedule.dayKey,
-        startMinutes: parseMinutes(schedule.startTime),
+        startMinutes,
         venueId: schedule.venueId || "",
         courtIndex: Number(schedule.courtIndex || 0),
         participantIds,
@@ -1890,9 +1911,11 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
         restMinutes: DEFAULT_REST_MINUTES,
         dependsOn,
         pairLabelsById,
+        availabilityWarning: buildAvailabilityWarningForParticipants(participantIds, registrationById, schedule.dayKey, startMinutes),
       });
 
-      return { hasConflict: result.hasConflict, conflictReason: result.conflictReason || "" };
+      const reason = result.conflictReason || result.availabilityWarning || "";
+      return { hasConflict: Boolean(reason), conflictReason: reason };
     },
     [registrationById, getZoneOpeningMatchesEndTimes, tournament?.id, scheduleOccupancy, effectiveMatchDurationMinutes, pairLabelsById]
   );
@@ -1924,11 +1947,7 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
       restMinutes: DEFAULT_REST_MINUTES,
       dependsOn,
       pairLabelsById,
-      availabilityWarning: participantIds.some(
-        (pairId) => !isSlotAvailable(registrationById[pairId], dayKey, startMinutes)
-      )
-        ? "Este horario esta fuera de la disponibilidad cargada por alguna de las parejas."
-        : "",
+      availabilityWarning: buildAvailabilityWarningForParticipants(participantIds, registrationById, dayKey, startMinutes),
     });
 
     return {
@@ -2903,7 +2922,7 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                                 </View>
                                 {matchConflict.hasConflict ? (
                                   <View style={styles.zoneMatchConflictRow}>
-                                    <Ionicons color={colors.danger} name="warning-outline" size={12} />
+                                    <Ionicons color="#A86500" name="warning-outline" size={12} />
                                     <Text numberOfLines={2} style={styles.zoneMatchConflictText}>
                                       {matchConflict.conflictReason}
                                     </Text>
@@ -3108,7 +3127,7 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                           >
                             <View style={styles.slotPickerSlotMainRow}>
                               {slotReason ? (
-                                <Ionicons color={colors.danger} name="warning-outline" size={13} />
+                                <Ionicons color="#A86500" name="warning-outline" size={13} />
                               ) : null}
                               <Text style={[styles.slotPickerSlotTime, isSelected ? styles.slotPickerSlotTimeSelected : null]}>
                                 {formatMinutesToTime(slot.startMinutes)} hs
@@ -3231,7 +3250,7 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                 </View>
                 {conflictOrWarning ? (
                   <View style={styles.customScheduleConflictRow}>
-                    <Ionicons color={colors.danger} name="warning-outline" size={15} />
+                    <Ionicons color="#A86500" name="warning-outline" size={15} />
                     <Text style={styles.customScheduleConflictText}>{conflictOrWarning}</Text>
                   </View>
                 ) : null}
@@ -4469,7 +4488,10 @@ const styles = StyleSheet.create({
     minHeight: 30,
   },
   zoneMatchTableRowConflict: {
-    backgroundColor: "rgba(176,64,64,0.08)",
+    // Naranja, no rojo: un conflicto de horario/cancha o fuera de
+    // disponibilidad es un aviso para revisar, no un bloqueo ni un error -
+    // el organizador puede guardarlo igual a proposito.
+    backgroundColor: "rgba(200,130,15,0.08)",
   },
   zoneMatchConflictRow: {
     alignItems: "center",
@@ -4479,7 +4501,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   zoneMatchConflictText: {
-    color: colors.danger,
+    color: "#A86500",
     flex: 1,
     fontSize: 10,
     fontFamily: "Inter_700Bold",
@@ -5214,7 +5236,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   customScheduleConflictText: {
-    color: colors.danger,
+    color: "#A86500",
     flex: 1,
     fontSize: 13,
     fontFamily: "Inter_700Bold",
@@ -5384,11 +5406,11 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   slotPickerSlotWithConflict: {
-    backgroundColor: "rgba(176,64,64,0.06)",
-    borderColor: "rgba(176,64,64,0.4)",
+    backgroundColor: "rgba(200,130,15,0.06)",
+    borderColor: "rgba(200,130,15,0.4)",
   },
   slotPickerSlotReasonText: {
-    color: colors.danger,
+    color: "#A86500",
     fontSize: 11,
     fontFamily: "Inter_700Bold",
   },

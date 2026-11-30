@@ -143,6 +143,15 @@ test("buildZoneMatchSchedulingSlots: un partido no puede empezar dentro de una f
 
 // ── buildAvailabilityWarningForParticipants ──────────────────────────────
 
+test("buildAvailabilityWarningForParticipants: funciona igual con un objeto plano { [id]: registration } (TournamentZonePlanningScreen.js) que con un Map (TournamentFixtureScreen.js)", () => {
+  const registrationById = {
+    "pair-1": { availability: { "2026-03-06": { quickSlots: ["morning"], customSlots: [] } } },
+    "pair-2": { availability: { "2026-03-06": { quickSlots: ["night"], customSlots: [] } } },
+  };
+  const warning = buildAvailabilityWarningForParticipants(["pair-1", "pair-2"], registrationById, "2026-03-06", 19 * 60);
+  assert.equal(warning, "Este horario esta fuera de la disponibilidad cargada por alguna de las parejas.");
+});
+
 test("buildAvailabilityWarningForParticipants: vacio si todas las parejas cargaron esa hora", () => {
   const registrationsById = new Map([
     ["pair-1", { availability: { "2026-03-06": { quickSlots: ["night"], customSlots: [] } } }],

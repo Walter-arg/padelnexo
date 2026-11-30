@@ -231,6 +231,16 @@ export function isPairAvailableForSlot(availability = {}, dayKey = "", slotStart
   return windows.some((w) => slotStartMinutes >= w.from - extensionMinutes && slotEndMinutes <= w.to + extensionMinutes);
 }
 
+// Busca una ficha de pareja ya sea en un Map (TournamentFixtureScreen.js)
+// o en un objeto plano { [id]: registration } (TournamentZonePlanningScreen.js)
+// - las dos pantallas llaman a buildAvailabilityWarningForParticipants con
+// su propio tipo de "diccionario" de registraciones.
+function lookupRegistration(registrationsById, pairId) {
+  if (!registrationsById) return null;
+  if (typeof registrationsById.get === "function") return registrationsById.get(pairId) || null;
+  return registrationsById[pairId] || null;
+}
+
 // Mensaje de advertencia (nunca bloquea) cuando alguna de las parejas de un
 // partido cargo disponibilidad para ese dia pero el horario candidato queda
 // afuera de lo que cargo. Si la pareja no cargo NADA para ese dia (aunque
@@ -242,7 +252,7 @@ export function isPairAvailableForSlot(availability = {}, dayKey = "", slotStart
 // para filtrar candidatos del armado automatico.
 export function buildAvailabilityWarningForParticipants(participantIds = [], registrationsById, dayKey = "", startMinutes = 0) {
   const someoneUnavailable = (participantIds || []).some((pairId) => {
-    const reg = registrationsById?.get ? registrationsById.get(pairId) : null;
+    const reg = lookupRegistration(registrationsById, pairId);
     if (!reg || !hasLoadedAvailabilityForDay(reg.availability, dayKey)) return false;
     return !isAvailableAtMinutes(reg.availability, dayKey, startMinutes);
   });
