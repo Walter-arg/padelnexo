@@ -48,7 +48,15 @@ import {
   validateMatchSlot,
 } from "../utils/scheduleValidation";
 import { buildDateFromTime } from "../utils/timeOfDay";
-import { buildAvailabilityWarningForParticipants } from "../utils/zoneScheduling";
+import {
+  buildAvailabilityWarningForParticipants,
+  parseEndTimeToMinutes,
+  buildZoneMatchSchedulingSlots as buildZoneMatchSchedulingSlotsShared,
+} from "../utils/zoneScheduling";
+import {
+  getHourColumnsForDay as getHourColumnsForDayShared,
+  formatHourRangeLabel,
+} from "../utils/availabilityGrid";
 import { useTimePickerDraft } from "../hooks/useTimePickerDraft";
 
 const NUMERIC_KEYBOARD_ACCESSORY_ID = "tournamentZonePlanningNumericDone";
@@ -83,43 +91,15 @@ function getMaxCourtsForVenue(venueSchedules = [], venueId = "") {
   return Math.max(...schedules.map((s) => Number(s.courts || 1)));
 }
 
-function buildZoneMatchSchedulingSlots(schedules = [], durationMinutes = DEFAULT_MATCH_DURATION_MINUTES) {
-  const slots = [];
-  (Array.isArray(schedules) ? schedules : []).forEach((schedule) => {
-    const startMinutes = parseMinutes(schedule.from);
-    const endMinutes = parseMinutes(schedule.to);
-    if (endMinutes - startMinutes < durationMinutes) return;
-    const courtIndices = Array.isArray(schedule.selectedCourtIndices) && schedule.selectedCourtIndices.length
-      ? schedule.selectedCourtIndices
-      : Array.from({ length: Number(schedule.courts || 1) }, (_, i) => i + 1);
-    for (let cur = startMinutes; cur + durationMinutes <= endMinutes; cur += durationMinutes) {
-      for (const courtIndex of courtIndices) {
-        slots.push({
-          id: `${schedule.id}-${courtIndex}-${cur}`,
-          venueId: schedule.venueId,
-          venueName: schedule.venueName,
-          courtIndex,
-          dayKey: schedule.dayKey,
-          startMinutes: cur,
-        });
-      }
-    }
-  });
-  const seen = new Set();
-  return slots
-    .filter((slot) => {
-      const key = `${slot.dayKey}|${slot.startMinutes}|${slot.venueId}|${slot.courtIndex}`;
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    })
-    .sort((a, b) => {
-      if (a.dayKey !== b.dayKey) return a.dayKey.localeCompare(b.dayKey, "es");
-      if (a.startMinutes !== b.startMinutes) return a.startMinutes - b.startMinutes;
-      if (a.venueName !== b.venueName) return a.venueName.localeCompare(b.venueName, "es");
-      return a.courtIndex - b.courtIndex;
-    });
-}
+// buildZoneMatchSchedulingSlots ahora vive en src/utils/zoneScheduling.js
+// (importada arriba, alias buildZoneMatchSchedulingSlotsShared): la copia
+// local de esta pantalla usaba parseMinutes directo para el fin de franja,
+// asi que una franja que terminara a medianoche ("00:00" -> minuto 0, antes
+// que el inicio) no generaba NINGUN horario. La version compartida maneja
+// "00:00" como fin de dia y agrega endMinutes/timeLabel (sin uso todavia
+// en esta pantalla, pero sin romper nada: mismos campos que ya se usaban,
+// mas esos dos de mas).
+const buildZoneMatchSchedulingSlots = buildZoneMatchSchedulingSlotsShared;
 
 function buildZoneMatchRows(pairCount = 0) {
   if (pairCount === 2) {
@@ -207,34 +187,18 @@ function getCategoryColor(index = 0) {
 }
 
 // Columnas de hora de la grilla nueva: salen de la disponibilidad de sedes
-// configurada para el dia elegido (no de un rango fijo). Si hay mas de una
-// franja sin pisarse, se toma el rango que va desde la mas temprana a la mas
-// tardia (las horas intermedias sin cancha configurada quedan igual como
-// columna, simplemente no van a tener partidos ahi).
+// configurada para el dia elegido (no de un rango fijo). Envoltorio sobre
+// la version compartida (src/utils/availabilityGrid.js, gemela de
+// lib/availabilityGrid.ts): agrega covered=false para las columnas que
+// caen en un hueco entre dos franjas de la misma sede+dia (antes esta
+// funcion no sabia de huecos, y "00:00" como fin de franja se leia como
+// minuto 0 en vez de fin de dia), y cambia la etiqueta a un rango de hora
+// ("07–08" en vez de "07:00").
 function getHourColumnsForDay(venueSchedules = [], dayKey = "") {
-  const daySchedules = (Array.isArray(venueSchedules) ? venueSchedules : []).filter(
-    (schedule) => schedule.dayKey === dayKey
-  );
-
-  if (!daySchedules.length) {
-    return [];
-  }
-
-  const minFrom = Math.min(...daySchedules.map((schedule) => parseMinutes(schedule.from)));
-  const maxTo = Math.max(...daySchedules.map((schedule) => parseMinutes(schedule.to)));
-  const startHour = Math.floor(minFrom / 60);
-  const endHour = Math.max(startHour + 1, Math.ceil(maxTo / 60));
-  const columns = [];
-
-  for (let hour = startHour; hour < endHour; hour += 1) {
-    const normalizedHour = ((hour % 24) + 24) % 24;
-    columns.push({
-      minutes: hour * 60,
-      label: `${String(normalizedHour).padStart(2, "0")}:00`,
-    });
-  }
-
-  return columns;
+  return getHourColumnsForDayShared(venueSchedules, dayKey).map((column) => ({
+    ...column,
+    label: formatHourRangeLabel(column.minutes),
+  }));
 }
 
 // Horas totales cargadas por una pareja, sumando TODOS los dias (no solo el
@@ -842,6 +806,13 @@ const PairCellsRow = memo(function PairCellsRow({ registration, hourColumns, sel
   return (
     <View style={styles.pairCellsRow}>
       {hourColumns.map((hour) => {
+        // Hueco entre dos franjas de la misma sede+dia: no hay cancha ahi,
+        // se griza y no se puede pintar (ver covered en
+        // src/utils/availabilityGrid.js).
+        if (hour.covered === false) {
+          return <View key={hour.minutes} style={[styles.hourCell, styles.hourCellGap]} />;
+        }
+
         const available = isSlotAvailable(registration, selectedDayKey, hour.minutes);
         return (
           <Pressable
@@ -1444,7 +1415,7 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
         .filter((schedule) => schedule.dayKey === selectedDayKey)
         .forEach((schedule) => {
           const from = parseMinutes(schedule.from);
-          const to = parseMinutes(schedule.to);
+          const to = parseEndTimeToMinutes(schedule.to);
           if (hourMinutes >= from && hourMinutes < to) {
             total += Array.isArray(schedule.selectedCourtIndices) && schedule.selectedCourtIndices.length
               ? schedule.selectedCourtIndices.length
@@ -2630,8 +2601,13 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                     <View>
                       <View style={styles.hourHeaderRow}>
                         {hourColumns.map((hour) => (
-                          <View key={hour.minutes} style={styles.hourHeaderCell}>
-                            <Text style={styles.hourHeaderText}>{hour.label}</Text>
+                          <View
+                            key={hour.minutes}
+                            style={[styles.hourHeaderCell, hour.covered === false ? styles.hourHeaderCellGap : null]}
+                          >
+                            <Text style={[styles.hourHeaderText, hour.covered === false ? styles.hourHeaderTextGap : null]}>
+                              {hour.label}
+                            </Text>
                           </View>
                         ))}
                       </View>
@@ -2660,6 +2636,14 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                           return (
                             <View key={row.key} style={styles.coincidenCellsRow}>
                               {hourColumns.map((hour) => {
+                                if (hour.covered === false) {
+                                  return (
+                                    <View key={hour.minutes} style={[styles.coincidenCell, styles.hourCellGap]}>
+                                      <Text style={styles.hourHeaderTextGap}>—</Text>
+                                    </View>
+                                  );
+                                }
+
                                 const count = countPairsAvailableAtHour(row.block, hour.minutes);
                                 const ratio = count / total;
 
@@ -2691,12 +2675,17 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                               return (
                                 <View
                                   key={hour.minutes}
-                                  style={[styles.canchasOcupadasCell, isFull ? styles.canchasOcupadasCellFull : null]}
+                                  style={[
+                                    styles.canchasOcupadasCell,
+                                    isFull ? styles.canchasOcupadasCellFull : null,
+                                    hour.covered === false ? styles.hourCellGap : null,
+                                  ]}
                                 >
                                   <Text
                                     style={[
                                       styles.canchasOcupadasCellText,
                                       isFull ? styles.canchasOcupadasCellTextFull : null,
+                                      hour.covered === false ? styles.hourHeaderTextGap : null,
                                     ]}
                                   >
                                     {matches}/{courts}
@@ -3989,6 +3978,18 @@ const styles = StyleSheet.create({
   },
   hourCellReadOnly: {
     opacity: 0.75,
+  },
+  // Columna de un hueco entre dos franjas de la misma sede+dia: no hay
+  // cancha ahi, se griza entera (hora, parejas, coinciden, canchas
+  // ocupadas) en vez de ocultarla, para no romper la alineacion de horas.
+  hourHeaderCellGap: {
+    backgroundColor: "#EAE7E0",
+  },
+  hourHeaderTextGap: {
+    color: "#A39E8E",
+  },
+  hourCellGap: {
+    backgroundColor: "#DEDAD1",
   },
   coincidenCellsRow: {
     flexDirection: "row",
