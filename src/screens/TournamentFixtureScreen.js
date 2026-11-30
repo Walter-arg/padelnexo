@@ -68,6 +68,8 @@ import {
   normalizeZoneVenueSchedules,
   parseEndTimeToMinutes,
   buildZoneMatchSchedulingSlots as buildZoneMatchSchedulingSlotsShared,
+  buildAutoMatchSchedules,
+  buildAutoMatchSchedulesAcrossZones,
 } from "../utils/zoneScheduling";
 
 const NUMERIC_KEYBOARD_ACCESSORY_ID = "tournamentFixtureNumericDone";
@@ -1271,192 +1273,19 @@ function buildAutomaticZonePlanning(registrations = [], recommendation = {}) {
   };
 }
 
-function buildAutoMatchSchedules(zones = [], registrationsById, venueSchedules = [], matchDurationMinutes = 75) {
-  const slots = buildZoneMatchSchedulingSlots(venueSchedules, matchDurationMinutes);
-  if (!slots.length) return { zones, unassignedCount: 0 };
-
-  const usedSlotIds = new Set();
-  const pairOccupancy = new Map();
-  let unassignedCount = 0;
-
-  const overlaps = (a, b) =>
-    a.dayKey === b.dayKey && a.startMinutes < b.endMinutes && a.endMinutes > b.startMinutes;
-
-  const scheduledZones = zones.map((zone) => {
-    const pairCount = zone.registrationIds.length;
-    const matchLabels = buildPlanningMatchLabels(pairCount);
-    const matchSchedules = { ...(zone.matchSchedules || {}) };
-
-    matchLabels.forEach((matchLabel) => {
-      const parts = matchLabel.match(/^(\d+)\s+vs\s+(\d+)$/i);
-      if (!parts) return;
-
-      const idA = zone.registrationIds[Number(parts[1]) - 1];
-      const idB = zone.registrationIds[Number(parts[2]) - 1];
-      if (!idA || !idB) return;
-
-      const availA = registrationsById.get(idA)?.availability || {};
-      const availB = registrationsById.get(idB)?.availability || {};
-      const occA = pairOccupancy.get(idA) || [];
-      const occB = pairOccupancy.get(idB) || [];
-
-      const findCandidates = (extensionMinutes) =>
-        slots.filter(
-          (slot) =>
-            !usedSlotIds.has(slot.id) &&
-            !occA.some((u) => overlaps(slot, u)) &&
-            !occB.some((u) => overlaps(slot, u)) &&
-            isPairAvailableForSlot(availA, slot.dayKey, slot.startMinutes, slot.endMinutes, extensionMinutes) &&
-            isPairAvailableForSlot(availB, slot.dayKey, slot.startMinutes, slot.endMinutes, extensionMinutes)
-        );
-
-      const strictCandidates = findCandidates(0);
-      const extendedCandidates = strictCandidates.length ? strictCandidates : findCandidates(AVAILABILITY_EXTENSION_MINUTES);
-      const candidates = extendedCandidates.length ? extendedCandidates : findCandidates(AVAILABILITY_EXTENSION_MINUTES * 2);
-
-      if (!candidates.length) {
-        unassignedCount++;
-        return;
-      }
-
-      const allOcc = [...occA, ...occB];
-      candidates.sort((a, b) => {
-        const aVenue = allOcc.filter((u) => u.venueId === a.venueId).length;
-        const bVenue = allOcc.filter((u) => u.venueId === b.venueId).length;
-        if (bVenue !== aVenue) return bVenue - aVenue;
-        if (a.dayKey !== b.dayKey) return a.dayKey.localeCompare(b.dayKey);
-        if (a.startMinutes !== b.startMinutes) return a.startMinutes - b.startMinutes;
-        return a.courtIndex - b.courtIndex;
-      });
-
-      const chosen = candidates[0];
-      usedSlotIds.add(chosen.id);
-      pairOccupancy.set(idA, [...occA, chosen]);
-      pairOccupancy.set(idB, [...occB, chosen]);
-
-      matchSchedules[matchLabel] = {
-        dayKey: chosen.dayKey,
-        startTime: formatMinutesToTime(chosen.startMinutes),
-        venueId: chosen.venueId,
-        courtIndex: chosen.courtIndex || 0,
-      };
-    });
-
-    return { ...zone, matchSchedules };
-  });
-
-  return { zones: scheduledZones, unassignedCount };
-}
-
-// Version de buildAutoMatchSchedules para eventos multi-categoria: en vez de
-// asignar los partidos zona por zona en el orden en que vienen, junta TODOS
-// los partidos de TODAS las categorias del evento en una sola bolsa y los
-// ordena por disponibilidad mas restringida primero (misma pareja con menos
-// minutos cargados elige horario antes), para que ninguna categoria se quede
-// sin cancha por haber sido procesada despues. Cada zona debe venir con un
-// campo __tournamentId que identifique a que torneo/categoria pertenece,
-// para poder separar el resultado por categoria al guardar.
-function buildAutoMatchSchedulesAcrossZones(zones = [], registrationsById, venueSchedules = [], matchDurationMinutes = 75) {
-  const slots = buildZoneMatchSchedulingSlots(venueSchedules, matchDurationMinutes);
-  if (!slots.length) return { zones, unassignedCount: 0 };
-
-  const usedSlotIds = new Set();
-  const pairOccupancy = new Map();
-  let unassignedCount = 0;
-
-  const overlaps = (a, b) =>
-    a.dayKey === b.dayKey && a.startMinutes < b.endMinutes && a.endMinutes > b.startMinutes;
-
-  const pendingMatches = [];
-  zones.forEach((zone) => {
-    const pairCount = zone.registrationIds.length;
-    const matchLabels = buildPlanningMatchLabels(pairCount);
-
-    matchLabels.forEach((matchLabel) => {
-      const parts = matchLabel.match(/^(\d+)\s+vs\s+(\d+)$/i);
-      if (!parts) return;
-
-      const idA = zone.registrationIds[Number(parts[1]) - 1];
-      const idB = zone.registrationIds[Number(parts[2]) - 1];
-      if (!idA || !idB) return;
-
-      pendingMatches.push({ zone, matchLabel, idA, idB });
-    });
-  });
-
-  const restrictionScore = ({ idA, idB }) => {
-    const minsA = getTotalAvailabilityMinutes(registrationsById.get(idA)?.availability || {});
-    const minsB = getTotalAvailabilityMinutes(registrationsById.get(idB)?.availability || {});
-    // Sin disponibilidad cargada = flexible (puede jugar cuando sea), se procesa al final
-    return Math.min(minsA || Infinity, minsB || Infinity);
-  };
-
-  pendingMatches.sort((a, b) => restrictionScore(a) - restrictionScore(b));
-
-  const matchSchedulesByZoneKey = new Map();
-
-  pendingMatches.forEach(({ zone, matchLabel, idA, idB }) => {
-    const availA = registrationsById.get(idA)?.availability || {};
-    const availB = registrationsById.get(idB)?.availability || {};
-    const occA = pairOccupancy.get(idA) || [];
-    const occB = pairOccupancy.get(idB) || [];
-
-    const findCandidates = (extensionMinutes) =>
-      slots.filter(
-        (slot) =>
-          !usedSlotIds.has(slot.id) &&
-          !occA.some((u) => overlaps(slot, u)) &&
-          !occB.some((u) => overlaps(slot, u)) &&
-          isPairAvailableForSlot(availA, slot.dayKey, slot.startMinutes, slot.endMinutes, extensionMinutes) &&
-          isPairAvailableForSlot(availB, slot.dayKey, slot.startMinutes, slot.endMinutes, extensionMinutes)
-      );
-
-    const strictCandidates = findCandidates(0);
-    const extendedCandidates = strictCandidates.length ? strictCandidates : findCandidates(AVAILABILITY_EXTENSION_MINUTES);
-    const candidates = extendedCandidates.length ? extendedCandidates : findCandidates(AVAILABILITY_EXTENSION_MINUTES * 2);
-
-    if (!candidates.length) {
-      unassignedCount++;
-      return;
-    }
-
-    const allOcc = [...occA, ...occB];
-    candidates.sort((a, b) => {
-      const aVenue = allOcc.filter((u) => u.venueId === a.venueId).length;
-      const bVenue = allOcc.filter((u) => u.venueId === b.venueId).length;
-      if (bVenue !== aVenue) return bVenue - aVenue;
-      if (a.dayKey !== b.dayKey) return a.dayKey.localeCompare(b.dayKey);
-      if (a.startMinutes !== b.startMinutes) return a.startMinutes - b.startMinutes;
-      return a.courtIndex - b.courtIndex;
-    });
-
-    const chosen = candidates[0];
-    usedSlotIds.add(chosen.id);
-    pairOccupancy.set(idA, [...occA, chosen]);
-    pairOccupancy.set(idB, [...occB, chosen]);
-
-    const zoneKey = `${zone.__tournamentId}:${zone.id}`;
-    if (!matchSchedulesByZoneKey.has(zoneKey)) {
-      matchSchedulesByZoneKey.set(zoneKey, { ...(zone.matchSchedules || {}) });
-    }
-    matchSchedulesByZoneKey.get(zoneKey)[matchLabel] = {
-      dayKey: chosen.dayKey,
-      startTime: formatMinutesToTime(chosen.startMinutes),
-      venueId: chosen.venueId,
-      courtIndex: chosen.courtIndex || 0,
-    };
-  });
-
-  const scheduledZones = zones.map((zone) => {
-    const zoneKey = `${zone.__tournamentId}:${zone.id}`;
-    return {
-      ...zone,
-      matchSchedules: matchSchedulesByZoneKey.get(zoneKey) || zone.matchSchedules || {},
-    };
-  });
-
-  return { zones: scheduledZones, unassignedCount };
-}
+// buildAutoMatchSchedules y buildAutoMatchSchedulesAcrossZones ahora viven
+// en src/utils/zoneScheduling.js (importadas arriba), compartidas con
+// TournamentZonePlanningScreen.js: tienen un 3er nivel (el de menos
+// conflicto) que esta version local no tenia -antes, si no habia ningun
+// horario con cancha y parejas libres dentro de la disponibilidad cargada
+// (ni siquiera ignorandola), el partido quedaba directo SIN horario
+// (unassignedCount++) en vez de agendarse igual con el de menos choques.
+// Tambien agendan "G vs G"/"P vs P" (zona de 4), que esta version se
+// salteaba por el mismo motivo que el resto de la app (ver
+// buildPlanningMatchLabels: esos dos partidos no matchean el regex
+// numerico). Las dos siguen devolviendo unassignedCount (ahora siempre 0)
+// y suman needsReviewCount para los partidos que no entraron en el caso
+// ideal.
 
 function buildPlanningMatchLabels(pairCount = 0) {
   if (pairCount === 2) {
@@ -7759,7 +7588,7 @@ export default function TournamentFixtureScreen({ navigation, route }) {
       const basePlanning = buildAutomaticZonePlanning(confirmedRegistrations, recommendation);
       const activeVenueSchedules = zoneVenueSchedules.filter((s) => s.useForZones);
       let finalZonePlanning = basePlanning;
-      let unassignedCount = 0;
+      let needsReviewCount = 0;
 
       if (activeVenueSchedules.length) {
         const result = buildAutoMatchSchedules(
@@ -7769,7 +7598,7 @@ export default function TournamentFixtureScreen({ navigation, route }) {
           currentZoneMatchDurationMinutes
         );
         finalZonePlanning = { ...basePlanning, zones: result.zones };
-        unassignedCount = result.unassignedCount;
+        needsReviewCount = result.needsReviewCount;
       }
 
       const latestFixtureSetup = pendingFixtureSetupRef.current || fixtureSetup || {};
@@ -7806,8 +7635,8 @@ export default function TournamentFixtureScreen({ navigation, route }) {
       const ruleSetLabel = selectedRuleSet === "apa" ? "Torneo APA" : "Torneo FAP";
       const scheduleMsg = !activeVenueSchedules.length
         ? "Las zonas quedaron creadas. Configura la disponibilidad de sede en Preferencias para asignar horarios automaticamente."
-        : unassignedCount > 0
-        ? `Las zonas quedaron creadas con horarios asignados segun disponibilidad. ${unassignedCount} partido(s) quedaron sin horario disponible.`
+        : needsReviewCount > 0
+        ? `Las zonas quedaron creadas con horarios asignados. ${needsReviewCount} partido(s) quedaron con advertencias. Revisalos en Editar zonas.`
         : "Las zonas quedaron creadas y los horarios asignados segun disponibilidad de parejas y sede.";
       setFeedback({
         visible: true,
@@ -7900,7 +7729,7 @@ export default function TournamentFixtureScreen({ navigation, route }) {
       }
 
       let finalCombinedZones = combinedZones;
-      let unassignedCount = 0;
+      let needsReviewCount = 0;
 
       if (activeVenueSchedules.length) {
         const result = buildAutoMatchSchedulesAcrossZones(
@@ -7910,7 +7739,7 @@ export default function TournamentFixtureScreen({ navigation, route }) {
           currentZoneMatchDurationMinutes
         );
         finalCombinedZones = result.zones;
-        unassignedCount = result.unassignedCount;
+        needsReviewCount = result.needsReviewCount;
       }
 
       for (const { tournament: siblingTournament, basePlanning } of siblingPlans) {
@@ -7955,8 +7784,8 @@ export default function TournamentFixtureScreen({ navigation, route }) {
 
       const scheduleMsg = !activeVenueSchedules.length
         ? "Las zonas del evento quedaron creadas. Configura la disponibilidad de sede en Preferencias para asignar horarios automaticamente."
-        : unassignedCount > 0
-        ? `Las zonas del evento quedaron creadas con horarios asignados sin pisarse entre categorias. ${unassignedCount} partido(s) quedaron sin horario disponible.`
+        : needsReviewCount > 0
+        ? `Las zonas del evento quedaron creadas con horarios asignados sin pisarse entre categorias. ${needsReviewCount} partido(s) quedaron con advertencias. Revisalos en Editar zonas.`
         : "Las zonas del evento quedaron creadas y los horarios asignados entre todas las categorias sin pisarse.";
 
       setFeedback({
@@ -7965,7 +7794,7 @@ export default function TournamentFixtureScreen({ navigation, route }) {
         message: skippedLabels.length
           ? `${scheduleMsg} No se armaron zonas para: ${skippedLabels.join(", ")} (todavia no llegan a 6 parejas confirmadas).`
           : scheduleMsg,
-        tone: unassignedCount > 0 || skippedLabels.length ? "warning" : "success",
+        tone: needsReviewCount > 0 || skippedLabels.length ? "warning" : "success",
       });
     } catch (error) {
       setFeedback({
