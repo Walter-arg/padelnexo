@@ -1,4 +1,4 @@
-import { Fragment, memo, useCallback, useMemo, useRef, useState } from "react";
+import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -1649,6 +1649,30 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
     () => !areJsonEqual(zonePlanning, savedPlanningRef.current) || touchedSiblingCategoryIds.size > 0,
     [zonePlanning, touchedSiblingCategoryIds]
   );
+
+  // Aviso activo al salir con cambios sin guardar (antes solo habia un
+  // cartel pasivo, sin bloquear la navegacion). Usa Alert.alert, igual que
+  // el resto de las confirmaciones de esta pantalla.
+  useEffect(() => {
+    const unsubscribe = navigation.addListener("beforeRemove", (event) => {
+      if (!hasUnsavedChanges) {
+        return;
+      }
+
+      event.preventDefault();
+      Alert.alert(
+        "Tenes cambios sin guardar",
+        "Si salis ahora vas a perder el armado que todavia no guardaste.",
+        [
+          { style: "cancel", text: "Seguir editando" },
+          { onPress: () => navigation.dispatch(event.data.action), style: "destructive", text: "Salir sin guardar" },
+        ]
+      );
+    });
+
+    return unsubscribe;
+  }, [navigation, hasUnsavedChanges]);
+
   const unassignedRegistrations = useMemo(
     () => confirmedRegistrations.filter((registration) => !assignedIds.has(registration.id)),
     [assignedIds, confirmedRegistrations]
