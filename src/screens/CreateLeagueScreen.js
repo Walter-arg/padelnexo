@@ -46,6 +46,12 @@ import {
   hasActivePlan,
   isApprovedOrganizer,
 } from "../services/roleService";
+import {
+  buildDateFromTime,
+  formatTimeValue,
+  isSuspiciousEpochDate,
+  isValidTimeValue,
+} from "../utils/timeOfDay";
 
 const NUMERIC_KEYBOARD_ACCESSORY_ID = "createLeagueNumericDone";
 
@@ -383,25 +389,6 @@ function normalizeTimeSlots(slots = []) {
   return [...new Set(slots.map((slot) => String(slot || "").trim()).filter(Boolean))];
 }
 
-function isValidTimeValue(value = "") {
-  return /^([01]\d|2[0-3]):([0-5]\d)$/.test(String(value).trim());
-}
-
-function buildDateFromTime(value = "") {
-  const baseDate = new Date();
-  const normalizedValue = isValidTimeValue(value) ? value : "19:00";
-  const [hours, minutes] = normalizedValue.split(":").map((part) => Number.parseInt(part, 10));
-  const nextDate = new Date(baseDate);
-  nextDate.setHours(hours, minutes, 0, 0);
-  return nextDate;
-}
-
-function formatTimeValue(date) {
-  const hours = String(date.getHours()).padStart(2, "0");
-  const minutes = String(date.getMinutes()).padStart(2, "0");
-  return `${hours}:${minutes}`;
-}
-
 function InlineNumberField({
   label,
   value,
@@ -503,6 +490,15 @@ export default function CreateLeagueScreen({ navigation, route }) {
   );
   const [activeTimeSlotIndex, setActiveTimeSlotIndex] = useState(-1);
   const [timePickerVisible, setTimePickerVisible] = useState(false);
+  // Valor "en progreso" del picker mientras esta abierto, desacoplado de
+  // `form`: en iOS el spinner dispara onChange en cada tick del scroll, y si
+  // cada tick escribiera directo en `form` (que maneja TODA esta pantalla,
+  // bastante grande), se forzaria un re-render completo en cada tick,
+  // aumentando el riesgo de que el picker nativo "pelee" con el dedo del
+  // usuario y vuelva a una posicion vieja. Mientras esta abierto se pinta
+  // este valor; recien al confirmar (Listo en iOS, o al elegir en Android)
+  // se escribe en form.matchTimeSlots.
+  const [draftTimeValue, setDraftTimeValue] = useState("");
 
   const organizerComplexOptions = useMemo(
     () =>
@@ -664,12 +660,23 @@ export default function CreateLeagueScreen({ navigation, route }) {
 
   const openTimePicker = (index) => {
     setActiveTimeSlotIndex(index);
+    setDraftTimeValue(form.matchTimeSlots[index] || "");
     setTimePickerVisible(true);
   };
 
   const closeTimePicker = () => {
     setTimePickerVisible(false);
     setActiveTimeSlotIndex(-1);
+    setDraftTimeValue("");
+  };
+
+  // Confirma el valor elegido (boton "Listo" en iOS) escribiendolo en
+  // form.matchTimeSlots y cierra el picker.
+  const confirmTimePicker = () => {
+    if (activeTimeSlotIndex >= 0 && draftTimeValue) {
+      updateTimeSlot(activeTimeSlotIndex, draftTimeValue);
+    }
+    closeTimePicker();
   };
 
   const handleTimePickerChange = (_, selectedDate) => {
@@ -678,11 +685,28 @@ export default function CreateLeagueScreen({ navigation, route }) {
       return;
     }
 
-    updateTimeSlot(activeTimeSlotIndex, formatTimeValue(selectedDate));
+    // Bug conocido (ver src/utils/timeOfDay.js, isSuspiciousEpochDate): el
+    // picker nativo puede disparar onChange con una fecha "epoch" espurea en
+    // vez de la hora que el usuario realmente eligio. Se ignora ese tick por
+    // completo (ni se pinta ni se guarda) en vez de tratarlo como una
+    // seleccion valida.
+    if (isSuspiciousEpochDate(selectedDate)) {
+      return;
+    }
+
+    const nextValue = formatTimeValue(selectedDate);
 
     if (Platform.OS !== "ios") {
+      // En Android el dialogo es de un solo toque: se confirma al instante.
+      updateTimeSlot(activeTimeSlotIndex, nextValue);
       closeTimePicker();
+      return;
     }
+
+    // En iOS el spinner queda abierto mientras se scrollea: se guarda en el
+    // valor local de "en progreso" (ver draftTimeValue) y no en `form`
+    // todavia, para no re-renderizar toda la pantalla en cada tick.
+    setDraftTimeValue(nextValue);
   };
 
   const showSuperTieBreakSettings = form.matchFormat === "two_sets_super_tiebreak";
@@ -1633,10 +1657,10 @@ export default function CreateLeagueScreen({ navigation, route }) {
             is24Hour
             mode="time"
             onChange={handleTimePickerChange}
-            value={buildDateFromTime(form.matchTimeSlots[activeTimeSlotIndex])}
+            value={buildDateFromTime(draftTimeValue)}
           />
           {Platform.OS === "ios" ? (
-            <Pressable onPress={closeTimePicker} style={styles.timePickerDoneButton}>
+            <Pressable onPress={confirmTimePicker} style={styles.timePickerDoneButton}>
               <Text style={styles.timePickerDoneButtonText}>Listo</Text>
             </Pressable>
           ) : null}
