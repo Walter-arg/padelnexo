@@ -56,6 +56,8 @@ import {
 import {
   getHourColumnsForDay as getHourColumnsForDayShared,
   formatHourRangeLabel,
+  buildPairSelectionKey,
+  parsePairSelectionKey,
 } from "../utils/availabilityGrid";
 import { useTimePickerDraft } from "../hooks/useTimePickerDraft";
 
@@ -861,11 +863,22 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
   const [zoneDeleteTarget, setZoneDeleteTarget] = useState(null);
   const [confirmArmadoPrompt, setConfirmArmadoPrompt] = useState(null);
   // Datos completos (torneo + parejas + zonas) de TODAS las categorias
-  // hermanas del evento, para mostrarlas en solo lectura debajo de la
-  // categoria activa en la grilla. Para armar zonas de otra categoria hay que
-  // cambiarla como categoria activa con el selector que ya existe
-  // (onSelectCategory), esto es solo para mirar.
+  // hermanas del evento, para la grilla. Disponibilidad y armado de zona se
+  // pueden editar para CUALQUIER categoria desde esta misma pantalla (sin
+  // "solo lectura" ni "Abrir esta categoria"): la disponibilidad se guarda
+  // al instante por pareja (igual que la activa); las zonas quedan en este
+  // estado hasta el guardado global (ver handleSave y
+  // getTournamentIdsToSave). touchedSiblingCategoryIds marca que
+  // categorias hermanas tienen cambios de zona sin guardar todavia.
   const [siblingCategoriesData, setSiblingCategoriesData] = useState({});
+  const [touchedSiblingCategoryIds, setTouchedSiblingCategoryIds] = useState(() => new Set());
+  // Espejo de touchedSiblingCategoryIds en un ref: el efecto que vuelve a
+  // traer los datos de las hermanas en cada foco de la pantalla necesita el
+  // valor MAS RECIENTE para no pisar ediciones locales sin guardar, sin
+  // tener que llevar touchedSiblingCategoryIds en sus dependencias (eso
+  // haria que ese efecto se re-creara en cada cambio, sin necesidad).
+  const touchedSiblingCategoryIdsRef = useRef(touchedSiblingCategoryIds);
+  touchedSiblingCategoryIdsRef.current = touchedSiblingCategoryIds;
   const [collapsedSiblingIds, setCollapsedSiblingIds] = useState(() => new Set());
   const [gridFilter, setGridFilter] = useState({ type: "all" });
   const { categoryOptions, onSelectCategory } = useTournamentCategorySwitcher(tournament, navigation);
@@ -976,13 +989,25 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
           );
 
           if (isMounted) {
-            setSiblingCategoriesData(Object.fromEntries(entries));
+            // Este efecto se vuelve a disparar en CADA foco de la pantalla
+            // (no solo al montar) - si una categoria hermana ya tiene
+            // cambios de zona/disponibilidad sin guardar (ver
+            // touchedSiblingCategoryIds), no se pisa con los datos frescos
+            // del servidor, para no perder esos cambios con solo salir y
+            // volver a esta pantalla.
+            setSiblingCategoriesData((current) => {
+              const next = { ...current };
+              entries.forEach(([id, data]) => {
+                if (!touchedSiblingCategoryIdsRef.current.has(id)) {
+                  next[id] = data;
+                }
+              });
+              return next;
+            });
           }
         } catch {
-          // Si falla, la grilla sigue mostrando solo la categoria activa.
-          if (isMounted) {
-            setSiblingCategoriesData({});
-          }
+          // Si falla, se sigue mostrando lo que ya se tenia (fetch previo,
+          // con o sin cambios locales) en vez de vaciarlo.
         }
       })();
 
@@ -1086,8 +1111,16 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
       }, {}),
     [confirmedRegistrations]
   );
+  // selectedRegistrationIds ahora guarda claves compuestas
+  // (tournamentId::registrationId, ver buildPairSelectionKey): una pareja
+  // seleccionada puede ser de la categoria activa o de una hermana.
   const selectedRegistrations = selectedRegistrationIds
-    .map((id) => registrationById[id])
+    .map((key) => {
+      const { tournamentId: ownerId, registrationId } = parsePairSelectionKey(key);
+      if (ownerId === tournamentId) return registrationById[registrationId];
+      const siblingRegs = siblingCategoriesData[ownerId]?.confirmedRegistrations || [];
+      return siblingRegs.find((registration) => registration.id === registrationId);
+    })
     .filter(Boolean);
   const standingsModalZone = (zonePlanning.zones || []).find((zone) => zone.id === standingsModalZoneId);
   const standingsModalRegistrations = standingsModalZone
@@ -1438,46 +1471,145 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
     [scheduledMatchesForOccupancy, selectedDayKey, effectiveMatchDurationMinutes]
   );
 
-  const handleToggleAvailabilityCell = useCallback(
-    (registration, hourMinutes) => {
-      const wasAvailable = isSlotAvailable(registration, selectedDayKey, hourMinutes);
-      const hasAssignedMatchHere = (scheduleOccupancy.byPair.get(registration.id) || []).some(
-        (entry) =>
-          entry.dayKey === selectedDayKey &&
-          hourMinutes < entry.endMinutes &&
-          hourMinutes + 60 > entry.startMinutes
-      );
+  // ── Edicion de CUALQUIER categoria del evento desde esta misma pantalla ──
+  // Antes, las categorias hermanas eran de solo lectura en toda esta
+  // pantalla: para armar su zona o pintar su disponibilidad habia que
+  // cambiarla como categoria activa (onSelectCategory, que navega y
+  // recarga la pantalla entera). Estos helpers dejan que cualquier
+  // handler opere sobre la categoria activa O una hermana segun
+  // targetTournamentId, sin esa navegacion.
+  const getZonesFor = useCallback(
+    (targetTournamentId) => {
+      if (targetTournamentId === tournamentId) return zonePlanning.zones || [];
+      return siblingCategoriesData[targetTournamentId]?.zonePlanning?.zones || [];
+    },
+    [tournamentId, zonePlanning.zones, siblingCategoriesData]
+  );
 
-      const applyToggle = async () => {
-        const previousAvailability = registration.availability;
+  const getRegistrationByIdFor = useCallback(
+    (targetTournamentId) => {
+      if (targetTournamentId === tournamentId) return registrationById;
+      const regs = siblingCategoriesData[targetTournamentId]?.confirmedRegistrations || [];
+      return regs.reduce((accumulator, registration) => {
+        accumulator[registration.id] = registration;
+        return accumulator;
+      }, {});
+    },
+    [tournamentId, registrationById, siblingCategoriesData]
+  );
+
+  const getAssignedIdsFor = useCallback(
+    (targetTournamentId) => {
+      if (targetTournamentId === tournamentId) return assignedIds;
+      return new Set(getZonesFor(targetTournamentId).flatMap((zone) => zone.registrationIds || []));
+    },
+    [tournamentId, assignedIds, getZonesFor]
+  );
+
+  // Las zonas de una categoria hermana quedan en siblingCategoriesData
+  // (estado local) hasta el guardado global (ver handleSave): no hay un
+  // "Guardar" por categoria, es el mismo boton de Guardar de siempre.
+  const updateZonePlanningFor = useCallback(
+    (targetTournamentId, updater) => {
+      if (targetTournamentId === tournamentId) {
+        setZonePlanning(updater);
+        return;
+      }
+      setSiblingCategoriesData((current) => {
+        const entry = current[targetTournamentId];
+        if (!entry) return current;
+        const basePlanning = entry.zonePlanning || { confirmed: false, zones: [] };
+        const nextPlanning = typeof updater === "function" ? updater(basePlanning) : updater;
+        return { ...current, [targetTournamentId]: { ...entry, zonePlanning: nextPlanning } };
+      });
+      setTouchedSiblingCategoryIds((current) => new Set(current).add(targetTournamentId));
+    },
+    [tournamentId]
+  );
+
+  // La disponibilidad (a diferencia de las zonas) se guarda al instante por
+  // pareja, igual que ya hacia para la categoria activa - no hace falta
+  // esperar al guardado global para que una hermana quede persistida.
+  const updateRegistrationAvailabilityFor = useCallback(
+    async (targetTournamentId, registration, nextAvailability) => {
+      const previousAvailability = registration.availability;
+
+      if (targetTournamentId === tournamentId) {
+        setRegistrations((current) =>
+          current.map((entry) => (entry.id === registration.id ? { ...entry, availability: nextAvailability } : entry))
+        );
+      } else {
+        setSiblingCategoriesData((current) => {
+          const entry = current[targetTournamentId];
+          if (!entry) return current;
+          const nextRegs = (entry.confirmedRegistrations || []).map((r) =>
+            r.id === registration.id ? { ...r, availability: nextAvailability } : r
+          );
+          return { ...current, [targetTournamentId]: { ...entry, confirmedRegistrations: nextRegs } };
+        });
+      }
+
+      try {
+        await updateTournamentRegistration(targetTournamentId, registration.id, { availability: nextAvailability });
+      } catch (error) {
+        const revert = (entry) => (entry.id === registration.id ? { ...entry, availability: previousAvailability } : entry);
+        if (targetTournamentId === tournamentId) {
+          setRegistrations((current) => current.map(revert));
+        } else {
+          setSiblingCategoriesData((current) => {
+            const entry = current[targetTournamentId];
+            if (!entry) return current;
+            return { ...current, [targetTournamentId]: { ...entry, confirmedRegistrations: (entry.confirmedRegistrations || []).map(revert) } };
+          });
+        }
+        setFeedback({
+          visible: true,
+          title: "No pudimos guardar la disponibilidad",
+          message: error?.message || "El cambio se deshizo, intenta nuevamente.",
+          tone: "danger",
+        });
+      }
+    },
+    [tournamentId]
+  );
+
+  // Si tiene un partido asignado en esta hora, en SU categoria (no en la
+  // ocupacion compartida del evento, que solo junta cancha por cancha
+  // entre hermanas, nunca pareja por pareja - una pareja no puede estar en
+  // 2 categorias del mismo evento).
+  const hasAssignedMatchAtHourFor = useCallback(
+    (targetTournamentId, registrationId, dayKey, hourMinutes) => {
+      if (targetTournamentId === tournamentId) {
+        return (scheduleOccupancy.byPair.get(registrationId) || []).some(
+          (entry) => entry.dayKey === dayKey && hourMinutes < entry.endMinutes && hourMinutes + 60 > entry.startMinutes
+        );
+      }
+      return getZonesFor(targetTournamentId).some((zone) => {
+        if (!(zone.registrationIds || []).includes(registrationId)) return false;
+        return Object.values(zone.matchSchedules || {}).some((schedule) => {
+          if (!schedule?.startTime || schedule.dayKey !== dayKey) return false;
+          const startMinutes = parseMinutes(schedule.startTime);
+          const endMinutes = startMinutes + effectiveMatchDurationMinutes;
+          return hourMinutes < endMinutes && hourMinutes + 60 > startMinutes;
+        });
+      });
+    },
+    [tournamentId, scheduleOccupancy, getZonesFor, effectiveMatchDurationMinutes]
+  );
+
+  const handleToggleAvailabilityCell = useCallback(
+    (targetTournamentId, registration, hourMinutes) => {
+      const wasAvailable = isSlotAvailable(registration, selectedDayKey, hourMinutes);
+      const hasAssignedMatchHere = hasAssignedMatchAtHourFor(targetTournamentId, registration.id, selectedDayKey, hourMinutes);
+
+      const applyToggle = () => {
         const nextAvailability = buildAvailabilityAfterCellToggle(
           registration,
           selectedDayKey,
           hourMinutes,
           tournamentDayOptions
         );
-
-        setRegistrations((current) =>
-          current.map((entry) =>
-            entry.id === registration.id ? { ...entry, availability: nextAvailability } : entry
-          )
-        );
-
-        try {
-          await updateTournamentRegistration(tournamentId, registration.id, { availability: nextAvailability });
-        } catch (error) {
-          setRegistrations((current) =>
-            current.map((entry) =>
-              entry.id === registration.id ? { ...entry, availability: previousAvailability } : entry
-            )
-          );
-          setFeedback({
-            visible: true,
-            title: "No pudimos guardar la disponibilidad",
-            message: error?.message || "El cambio se deshizo, intenta nuevamente.",
-            tone: "danger",
-          });
-        }
+        updateRegistrationAvailabilityFor(targetTournamentId, registration, nextAvailability);
       };
 
       // Siempre se confirma antes de pintar o despintar (antes solo se
@@ -1510,12 +1642,12 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
         ]
       );
     },
-    [selectedDayKey, scheduleOccupancy, tournamentDayOptions, tournamentId]
+    [selectedDayKey, hasAssignedMatchAtHourFor, tournamentDayOptions, updateRegistrationAvailabilityFor]
   );
 
   const hasUnsavedChanges = useMemo(
-    () => !areJsonEqual(zonePlanning, savedPlanningRef.current),
-    [zonePlanning]
+    () => !areJsonEqual(zonePlanning, savedPlanningRef.current) || touchedSiblingCategoryIds.size > 0,
+    [zonePlanning, touchedSiblingCategoryIds]
   );
   const unassignedRegistrations = useMemo(
     () => confirmedRegistrations.filter((registration) => !assignedIds.has(registration.id)),
@@ -1572,19 +1704,37 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
     return "additive";
   };
 
-  const toggleRegistrationSelection = (registrationId) => {
+  const toggleRegistrationSelection = (targetTournamentId, registrationId) => {
+    const key = buildPairSelectionKey(targetTournamentId, registrationId);
     setSelectedRegistrationIds((current) =>
-      current.includes(registrationId)
-        ? current.filter((id) => id !== registrationId)
-        : [...current, registrationId]
+      current.includes(key) ? current.filter((entry) => entry !== key) : [...current, key]
     );
   };
 
   const createZoneFromSelection = () => {
-    const selectedIds = selectedRegistrationIds.filter((id) => registrationById[id]);
+    const parsedSelection = selectedRegistrationIds.map((key) => parsePairSelectionKey(key));
+    const distinctOwners = new Set(parsedSelection.map((entry) => entry.tournamentId));
+
+    // Una zona nunca mezcla parejas de categorias distintas - si la
+    // seleccion viene de mas de una categoria, no se sabe a cual de las dos
+    // armarle la zona.
+    if (distinctOwners.size > 1) {
+      setFeedback({
+        visible: true,
+        title: "Seleccion invalida",
+        message: "No se puede armar una zona con parejas de categorias distintas. Selecciona parejas de una sola categoria.",
+        tone: "danger",
+      });
+      return;
+    }
+
+    const targetTournamentId = parsedSelection[0]?.tournamentId || tournamentId;
+    const targetRegistrationById = getRegistrationByIdFor(targetTournamentId);
+    const targetAssignedIds = getAssignedIdsFor(targetTournamentId);
+    const selectedIds = parsedSelection.map((entry) => entry.registrationId).filter((id) => targetRegistrationById[id]);
     const alreadyAssignedPairs = selectedIds
-      .filter((id) => assignedIds.has(id))
-      .map((id) => registrationById[id]?.displayLabel || "Pareja");
+      .filter((id) => targetAssignedIds.has(id))
+      .map((id) => targetRegistrationById[id]?.displayLabel || "Pareja");
 
     if (alreadyAssignedPairs.length) {
       setFeedback({
@@ -1606,7 +1756,7 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
       return;
     }
 
-    setZonePlanning((current) => {
+    updateZonePlanningFor(targetTournamentId, (current) => {
       const cleanZones = (current.zones || []).map((zone) => ({
         ...zone,
         registrationIds: (zone.registrationIds || []).filter((id) => !selectedIds.includes(id)),
@@ -1624,6 +1774,15 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
       };
     });
     setSelectedRegistrationIds([]);
+
+    if (targetTournamentId !== tournamentId) {
+      setFeedback({
+        visible: true,
+        title: "Zona armada",
+        message: "La zona se armo para esa categoria hermana. Para agendar sus partidos, abrila como categoria activa desde el selector de categoria.",
+        tone: "default",
+      });
+    }
   };
 
   const validateAddPairToZone = (zone = {}, selectedId = "") => {
@@ -1674,12 +1833,27 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
   };
 
   const addSelectedPairToZone = (zoneId) => {
-    const selectedId = selectedRegistrationIds.find((id) => registrationById[id]);
+    // Las tarjetas de zona con boton de "agregar pareja" solo existen para
+    // la categoria activa (todavia no hay tarjetas de zona editables para
+    // categorias hermanas en esta pantalla) - si la seleccion es de una
+    // hermana, no corresponde agregarla aca.
+    const activeSelection = selectedRegistrationIds
+      .map((key) => parsePairSelectionKey(key))
+      .find((entry) => entry.tournamentId === tournamentId && registrationById[entry.registrationId]);
 
-    if (!selectedId) {
+    if (!activeSelection) {
+      if (selectedRegistrationIds.length) {
+        setFeedback({
+          visible: true,
+          title: "No se puede agregar",
+          message: "La pareja seleccionada es de otra categoria. Para agregarla a una zona de esa categoria, abrila como categoria activa desde el selector de categoria.",
+          tone: "warning",
+        });
+      }
       return;
     }
 
+    const selectedId = activeSelection.registrationId;
     const targetZone = (zonePlanning.zones || []).find((zone) => zone.id === zoneId);
     const validation = validateAddPairToZone(targetZone, selectedId);
 
@@ -2227,43 +2401,48 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
     setZoneDeleteTarget(null);
   };
 
+  // Normaliza las zonas de UNA categoria para guardarlas (misma logica de
+  // siempre, ahora parametrizada por registrationById para poder usarla
+  // tanto para la categoria activa como para cada hermana tocada).
+  const buildSavableZonePlanning = (zones, registrationByIdForCategory, confirmedFlag) => ({
+    confirmed: confirmedFlag,
+    updatedAtMillis: Date.now(),
+    zones: (zones || []).map((zone, index) => {
+      const registrationIds = (zone.registrationIds || []).filter((id) => registrationByIdForCategory[id]);
+      const matchSchedules = buildZoneMatchRows(registrationIds.length).reduce((accumulator, matchKey) => {
+        const schedule = getZoneMatchSchedule(zone, matchKey);
+
+        accumulator[matchKey] = {
+          dayKey: schedule.dayKey || "",
+          result: schedule.result || {},
+          resultText: schedule.resultText || "",
+          startTime: schedule.startTime || "",
+          venueId: schedule.venueId || "",
+        };
+
+        return accumulator;
+      }, {});
+
+      return {
+        id: zone.id,
+        label: zone.label || `Zona ${ZONE_LETTERS[index] || index + 1}`,
+        matchSchedules,
+        registrationIds,
+      };
+    }),
+  });
+
   const handleSave = async (confirmed = false) => {
     if (!tournament?.id) {
       return;
     }
 
+    const organizer = { uid: userData?.uid || "", name: userData?.name || "Organizador" };
+    const touchedSiblingIdsList = Array.from(touchedSiblingCategoryIds);
+
     try {
       setSaving(true);
-      const nextPlanning = {
-        confirmed,
-        updatedAtMillis: Date.now(),
-        zones: (zonePlanning.zones || []).map((zone, index) => {
-          const registrationIds = (zone.registrationIds || []).filter((id) => registrationById[id]);
-          const matchSchedules = buildZoneMatchRows(registrationIds.length).reduce(
-            (accumulator, matchKey) => {
-              const schedule = getZoneMatchSchedule(zone, matchKey);
-
-              accumulator[matchKey] = {
-                dayKey: schedule.dayKey || "",
-                result: schedule.result || {},
-                resultText: schedule.resultText || "",
-                startTime: schedule.startTime || "",
-                venueId: schedule.venueId || "",
-              };
-
-              return accumulator;
-            },
-            {}
-          );
-
-          return {
-            id: zone.id,
-            label: zone.label || `Zona ${ZONE_LETTERS[index] || index + 1}`,
-            matchSchedules,
-            registrationIds,
-          };
-        }),
-      };
+      const nextPlanning = buildSavableZonePlanning(zonePlanning.zones, registrationById, confirmed);
       const nextFixtureSetup = confirmed
         ? {
             ...(tournament?.fixtureSetup || {}),
@@ -2274,7 +2453,7 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
 
       await updateTournament(
         tournament.id,
-        { uid: userData?.uid || "", name: userData?.name || "Organizador" },
+        organizer,
         confirmed
           ? {
               fixtureSetup: nextFixtureSetup,
@@ -2295,18 +2474,58 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
           : current
       );
 
+      // Categorias hermanas tocadas (armado/edicion de zona hecha desde
+      // esta misma pantalla, ver updateZonePlanningFor): se guardan aparte,
+      // una por una, para que si una falla las demas queden guardadas
+      // igual. Nunca se les pone confirmed=true: confirmar es una accion
+      // deliberada por categoria, no algo que deba pasar de arrastre por
+      // haber tocado otra.
+      const siblingResults = await Promise.all(
+        touchedSiblingIdsList.map(async (siblingId) => {
+          const entry = siblingCategoriesData[siblingId];
+          if (!entry) return { siblingId, ok: true };
+          try {
+            const siblingRegistrationById = (entry.confirmedRegistrations || []).reduce((accumulator, registration) => {
+              accumulator[registration.id] = registration;
+              return accumulator;
+            }, {});
+            const siblingPlanning = buildSavableZonePlanning(entry.zonePlanning?.zones, siblingRegistrationById, false);
+            await updateTournament(siblingId, organizer, { zonePlanning: siblingPlanning }, entry.tournament);
+            setSiblingCategoriesData((current) => {
+              const currentEntry = current[siblingId];
+              if (!currentEntry) return current;
+              return { ...current, [siblingId]: { ...currentEntry, zonePlanning: siblingPlanning } };
+            });
+            return { siblingId, ok: true };
+          } catch (error) {
+            return { siblingId, ok: false, error };
+          }
+        })
+      );
+
+      const failedSiblingIds = siblingResults.filter((result) => !result.ok).map((result) => result.siblingId);
+      setTouchedSiblingCategoryIds(new Set(failedSiblingIds));
+
       if (confirmed) {
         navigation.goBack();
         return;
       }
 
+      const failedLabels = failedSiblingIds.map(
+        (id) => siblingCategoriesData[id]?.tournament?.compositionLabel || siblingCategoriesData[id]?.tournament?.compositionConfig?.label || "una categoria"
+      );
+
       setFeedback({
         visible: true,
         title: confirmed ? "Armado confirmado" : "Armado guardado",
-        message: confirmed
-          ? "El armado manual quedo guardado como base para pasar luego al fixture."
-          : "El armado quedo guardado sin modificar el fixture actual.",
-        tone: "success",
+        message: failedLabels.length
+          ? `El armado de esta categoria quedo guardado, pero no se pudo guardar: ${failedLabels.join(", ")}. Las demas categorias tocadas quedaron guardadas.`
+          : confirmed
+            ? "El armado manual quedo guardado como base para pasar luego al fixture."
+            : touchedSiblingIdsList.length
+              ? "El armado quedo guardado para esta categoria y para las categorias hermanas que tambien se editaron."
+              : "El armado quedo guardado sin modificar el fixture actual.",
+        tone: failedLabels.length ? "warning" : "success",
       });
     } catch (error) {
       setFeedback({
@@ -2549,7 +2768,6 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                               <Text numberOfLines={1} style={styles.categoryHeaderSubtitle}>
                                 {row.block.confirmedRegistrations.length} pareja
                                 {row.block.confirmedRegistrations.length === 1 ? "" : "s"}
-                                {!row.block.isActive ? " · Solo lectura" : ""}
                               </Text>
                             </View>
                             {!row.block.isActive ? (
@@ -2567,10 +2785,10 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                         return (
                           <PairNameCell
                             hoursStatus={getHoursStatusTag(getTotalLoadedHours(row.registration))}
-                            isEditable={row.block.isActive}
-                            isSelected={row.block.isActive && selectedRegistrationIds.includes(row.registration.id)}
+                            isEditable
+                            isSelected={selectedRegistrationIds.includes(buildPairSelectionKey(row.block.tournamentId, row.registration.id))}
                             key={row.key}
-                            onPress={toggleRegistrationSelection}
+                            onPress={(id) => toggleRegistrationSelection(row.block.tournamentId, id)}
                             registration={row.registration}
                             zoneLetter={row.zoneLetter}
                           />
@@ -2621,9 +2839,11 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                           return (
                             <PairCellsRow
                               hourColumns={hourColumns}
-                              isEditable={row.block.isActive}
+                              isEditable
                               key={row.key}
-                              onToggleCell={handleToggleAvailabilityCell}
+                              onToggleCell={(registration, hourMinutes) =>
+                                handleToggleAvailabilityCell(row.block.tournamentId, registration, hourMinutes)
+                              }
                               registration={row.registration}
                               selectedDayKey={selectedDayKey}
                             />
@@ -2727,12 +2947,21 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                   <Text style={styles.secondaryActionText}>Limpiar</Text>
                 </Pressable>
               </View>
-              {selectedRegistrations.length === 1 && (zonePlanning.zones || []).length ? (
+              {(() => {
+                const activeSelectedKey = selectedRegistrationIds.find(
+                  (key) => parsePairSelectionKey(key).tournamentId === tournamentId
+                );
+                const activeSelectedId = activeSelectedKey ? parsePairSelectionKey(activeSelectedKey).registrationId : "";
+                return selectedRegistrations.length === 1 && activeSelectedId && (zonePlanning.zones || []).length;
+              })() ? (
                 <View style={styles.addToZoneWrap}>
                   <Text style={styles.addToZoneLabel}>Agregar a zona existente</Text>
                   <View style={styles.addToZoneRow}>
                     {(zonePlanning.zones || []).map((zone, zoneIndex) => {
-                      const selectedId = selectedRegistrationIds.find((id) => registrationById[id]);
+                      const selectedKey = selectedRegistrationIds.find(
+                        (key) => parsePairSelectionKey(key).tournamentId === tournamentId
+                      );
+                      const selectedId = selectedKey ? parsePairSelectionKey(selectedKey).registrationId : "";
                       const validation = validateAddPairToZone(zone, selectedId);
 
                       return (

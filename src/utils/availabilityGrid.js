@@ -59,3 +59,17 @@ export function formatHourRangeLabel(minutes) {
   const nextHour = (hour + 1) % 24;
   return `${String(hour).padStart(2, "0")}–${String(nextHour).padStart(2, "0")}`;
 }
+
+// Antes, en la grilla, el id de una pareja sola alcanzaba para identificarla
+// porque solo se podia pintar/seleccionar la categoria activa. Para poder
+// editar cualquier categoria del evento desde la misma pantalla hace falta
+// una clave compuesta (dos categorias distintas podrian, en teoria, tener
+// el mismo id de registracion si se llegaran a comparar mal).
+export function buildPairSelectionKey(tournamentId, registrationId) {
+  return `${tournamentId}::${registrationId}`;
+}
+
+export function parsePairSelectionKey(key) {
+  const [tournamentId, registrationId] = String(key || "").split("::");
+  return { tournamentId: tournamentId || "", registrationId: registrationId || "" };
+}

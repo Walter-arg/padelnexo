@@ -28,7 +28,23 @@ Module._extensions[".js"] = function patchedJsLoader(moduleInstance, filename) {
   moduleInstance._compile(code, filename);
 };
 
-const { getHourColumnsForDay, formatHourRangeLabel } = require("../availabilityGrid.js");
+const {
+  getHourColumnsForDay,
+  formatHourRangeLabel,
+  buildPairSelectionKey,
+  parsePairSelectionKey,
+} = require("../availabilityGrid.js");
+
+test("buildPairSelectionKey / parsePairSelectionKey: ida y vuelta exacta", () => {
+  const key = buildPairSelectionKey("tournament-a", "registration-1");
+  assert.equal(key, "tournament-a::registration-1");
+  assert.deepEqual(parsePairSelectionKey(key), { tournamentId: "tournament-a", registrationId: "registration-1" });
+});
+
+test("parsePairSelectionKey: una clave vacia o invalida no rompe, devuelve strings vacios", () => {
+  assert.deepEqual(parsePairSelectionKey(""), { tournamentId: "", registrationId: "" });
+  assert.deepEqual(parsePairSelectionKey(undefined), { tournamentId: "", registrationId: "" });
+});
 
 test("getHourColumnsForDay: sin horarios configurados para ese dia -> vacio", () => {
   const columns = getHourColumnsForDay([{ dayKey: "2026-03-06", from: "09:00", to: "13:00" }], "2026-03-07");
