@@ -63,6 +63,12 @@ import {
   isValidTimeValue,
 } from "../utils/timeOfDay";
 import { useTimePickerDraft } from "../hooks/useTimePickerDraft";
+import {
+  doScheduleRangesOverlap,
+  normalizeZoneVenueSchedules,
+  parseEndTimeToMinutes,
+  buildZoneMatchSchedulingSlots as buildZoneMatchSchedulingSlotsShared,
+} from "../utils/zoneScheduling";
 
 const NUMERIC_KEYBOARD_ACCESSORY_ID = "tournamentFixtureNumericDone";
 
@@ -380,48 +386,10 @@ function formatMatchDurationValue(totalMinutes = ZONE_MATCH_DURATION_MINUTES) {
   return `${hours}:${formatTwoDigits(minutes)}`;
 }
 
-function normalizeZoneVenueSchedules(entries = [], tournamentDayOptions = [], venues = []) {
-  const allowedDayKeys = new Set((Array.isArray(tournamentDayOptions) ? tournamentDayOptions : []).map((day) => day.key));
-  const venuesById = new Map((Array.isArray(venues) ? venues : []).map((venue) => [venue.id, venue]));
-
-  return (Array.isArray(entries) ? entries : [])
-    .map((entry, index) => {
-      const venueId = String(entry?.venueId || "").trim();
-      const venue = venuesById.get(venueId);
-      const dayKey = String(entry?.dayKey || "").trim();
-      const from = String(entry?.from || "").trim();
-      const to = String(entry?.to || "").trim();
-      const courts = Math.max(Number.parseInt(entry?.courts || "0", 10) || 0, 1);
-      const rawIndices = Array.isArray(entry?.selectedCourtIndices)
-        ? entry.selectedCourtIndices.filter((n) => Number.isInteger(n) && n >= 1 && n <= 50)
-        : null;
-      const selectedCourtIndices = rawIndices?.length
-        ? [...rawIndices].sort((a, b) => a - b)
-        : Array.from({ length: courts }, (_, i) => i + 1);
-
-      if (!venueId || !venue || !allowedDayKeys.has(dayKey) || !isValidTimeValue(from) || !isValidTimeValue(to)) {
-        return null;
-      }
-
-      if (parseTimeToMinutes(to) <= parseTimeToMinutes(from)) {
-        return null;
-      }
-
-      return {
-        id: String(entry?.id || `zone-schedule-${index + 1}`),
-        venueId,
-        venueName: venue.name || venue.nombre || `Sede ${index + 1}`,
-        dayKey,
-        from,
-        to,
-        courts: selectedCourtIndices.length,
-        selectedCourtIndices,
-        useForZones: Boolean(entry?.useForZones),
-        useForBracket: Boolean(entry?.useForBracket),
-      };
-    })
-    .filter(Boolean);
-}
+// normalizeZoneVenueSchedules ahora vive en src/utils/zoneScheduling.js
+// (importada arriba), compartida con TournamentZonePlanningScreen.js: ya no
+// dedupea/reemplaza por sede+dia (permite varias franjas) y maneja "00:00"
+// como fin de dia en vez de minuto 0.
 
 function expandAvailabilityWindowsForDay(dayAvailability = {}) {
   const quickSlotsByKey = new Map(getQuickSlotDefinitions().map((slot) => [slot.key, slot]));
@@ -477,61 +445,16 @@ function isPairAvailableForSlot(availability = {}, dayKey = "", slotStartMinutes
   return windows.some((window) => isSlotInsideWindow(slotStartMinutes, slotEndMinutes, window, extensionMinutes));
 }
 
+// Envoltorio fino sobre la version compartida (src/utils/zoneScheduling.js,
+// gap-aware y con "00:00" como fin de dia): le agrega courtLabel/
+// scheduleLabel, que esta pantalla ya usa para mostrar cancha/horario
+// asignado en los partidos (match.courtLabel / match.scheduleLabel).
 function buildZoneMatchSchedulingSlots(schedules = [], durationMinutes = ZONE_MATCH_DURATION_MINUTES) {
-  const slots = [];
-
-  (Array.isArray(schedules) ? schedules : []).forEach((schedule) => {
-    const startMinutes = parseTimeToMinutes(schedule.from);
-    const endMinutes = parseTimeToMinutes(schedule.to);
-
-    if (endMinutes - startMinutes < durationMinutes) {
-      return;
-    }
-
-    const courtIndices = Array.isArray(schedule.selectedCourtIndices) && schedule.selectedCourtIndices.length
-      ? schedule.selectedCourtIndices
-      : Array.from({ length: Number(schedule.courts || 1) }, (_, i) => i + 1);
-    for (let currentMinutes = startMinutes; currentMinutes + durationMinutes <= endMinutes; currentMinutes += durationMinutes) {
-      for (const courtIndex of courtIndices) {
-        slots.push({
-          id: `${schedule.id}-${courtIndex}-${currentMinutes}`,
-          scheduleId: schedule.id,
-          venueId: schedule.venueId,
-          venueName: schedule.venueName,
-          courtIndex,
-          courtLabel: `${schedule.venueName} · Cancha ${courtIndex}`,
-          dayKey: schedule.dayKey,
-          startMinutes: currentMinutes,
-          endMinutes: currentMinutes + durationMinutes,
-          timeLabel: `${formatMinutesToTime(currentMinutes)} hs`,
-          scheduleLabel: `${getTournamentDayLabel(schedule.dayKey, [], "short")} · ${formatMinutesToTime(currentMinutes)} hs`,
-        });
-      }
-    }
-  });
-
-  // Deduplicar por identidad física: misma cancha/horario/día/sede no puede aparecer dos veces
-  // aunque provenga de distintos entries de schedule (ej: schedules guardados múltiples veces)
-  const seenPhysical = new Set();
-  const deduped = slots.filter((slot) => {
-    const key = `${slot.dayKey}|${slot.startMinutes}|${slot.venueId}|${slot.courtIndex}`;
-    if (seenPhysical.has(key)) return false;
-    seenPhysical.add(key);
-    return true;
-  });
-
-  return deduped.sort((first, second) => {
-    if (first.dayKey !== second.dayKey) {
-      return first.dayKey.localeCompare(second.dayKey, "es");
-    }
-    if (first.startMinutes !== second.startMinutes) {
-      return first.startMinutes - second.startMinutes;
-    }
-    if (first.venueName !== second.venueName) {
-      return first.venueName.localeCompare(second.venueName, "es");
-    }
-    return first.courtIndex - second.courtIndex;
-  });
+  return buildZoneMatchSchedulingSlotsShared(schedules, durationMinutes).map((slot) => ({
+    ...slot,
+    courtLabel: `${slot.venueName} · Cancha ${slot.courtIndex}`,
+    scheduleLabel: `${getTournamentDayLabel(slot.dayKey, [], "short")} · ${slot.timeLabel}`,
+  }));
 }
 
 function isRegistrationConfirmed(registration = {}, tournament = {}) {
@@ -7393,7 +7316,7 @@ export default function TournamentFixtureScreen({ navigation, route }) {
       return;
     }
 
-    if (parseTimeToMinutes(venueDraft.to) <= parseTimeToMinutes(venueDraft.from)) {
+    if (parseEndTimeToMinutes(venueDraft.to) <= parseTimeToMinutes(venueDraft.from)) {
       setFeedback({
         visible: true,
         title: "Horario invalido",
@@ -7403,9 +7326,10 @@ export default function TournamentFixtureScreen({ navigation, route }) {
       return;
     }
 
+    const editingId = venueDraft.editingScheduleId || "";
     const newEntry = venue
       ? {
-          id: `zone-schedule-${Date.now()}-${venueId}`,
+          id: editingId || `zone-schedule-${Date.now()}-${venueId}`,
           venueId: venue.id,
           venueName: venue.name,
           dayKey: venueDraft.selectedDayKey,
@@ -7417,19 +7341,59 @@ export default function TournamentFixtureScreen({ navigation, route }) {
           useForBracket: Boolean(venueDraft.useForBracket),
         }
       : null;
-    // Reemplazar entradas existentes de la misma sede+día para no acumular duplicados
-    const baseSchedules = newEntry
-      ? zoneVenueSchedules.filter(
-          (entry) => !(entry.venueId === venueId && entry.dayKey === newEntry.dayKey)
-        )
-      : zoneVenueSchedules;
+
+    // Se permiten varias franjas por sede+dia (ej. sabado 08-12 y 16-00),
+    // pero no que se pisen entre si (tocarse en la punta, ej. 12-16 y
+    // 16-20, SI se permite). Se compara contra las demas franjas de esa
+    // misma sede+dia (sin contar la que se esta editando).
+    if (newEntry) {
+      const otherSameDayEntries = zoneVenueSchedules.filter(
+        (entry) => entry.venueId === venueId && entry.dayKey === newEntry.dayKey && entry.id !== editingId
+      );
+      const overlapping = otherSameDayEntries.find((entry) => doScheduleRangesOverlap(entry.from, entry.to, newEntry.from, newEntry.to));
+      if (overlapping) {
+        setFeedback({
+          visible: true,
+          title: "Franja superpuesta",
+          message: `La franja ${newEntry.from} a ${newEntry.to} se superpone con la franja ya cargada de ${overlapping.from} a ${overlapping.to} para esta sede y dia. No se guardo: ajusta el horario o edita/borra la franja existente.`,
+          tone: "warning",
+        });
+        return;
+      }
+    }
+
     const nextSchedules = normalizeZoneVenueSchedules(
-      newEntry ? [...baseSchedules, newEntry] : baseSchedules,
+      editingId
+        ? zoneVenueSchedules.map((entry) => (entry.id === editingId ? newEntry : entry))
+        : newEntry
+          ? [...zoneVenueSchedules, newEntry]
+          : zoneVenueSchedules,
       tournamentDayOptions,
       tournamentVenueOptions
     );
 
-    persistZoneVenueSchedules(nextSchedules, "La disponibilidad de sedes quedo guardada.");
+    persistZoneVenueSchedules(nextSchedules, editingId ? "La franja quedo actualizada." : "La disponibilidad de sedes quedo guardada.");
+    updateScheduleVenueDraft(venueId, { editingScheduleId: "" });
+  };
+
+  // Carga una franja ya guardada en el formulario para editarla (en vez de
+  // agregar una nueva al lado). Al guardar, handleAddZoneVenueSchedule
+  // reemplaza esa entrada puntual por id en vez de agregarla.
+  const handleEditZoneVenueSchedule = (venueId, schedule) => {
+    updateScheduleVenueDraft(venueId, {
+      selectedDayKey: schedule.dayKey,
+      from: schedule.from,
+      to: schedule.to,
+      selectedCourtIndices: schedule.selectedCourtIndices,
+      useForZones: schedule.useForZones,
+      useForBracket: schedule.useForBracket,
+      editingScheduleId: schedule.id,
+    });
+    setExpandedVenueScheduleIds((current) => (current.includes(venueId) ? current : [...current, venueId]));
+  };
+
+  const handleCancelEditZoneVenueSchedule = (venueId) => {
+    updateScheduleVenueDraft(venueId, { editingScheduleId: "" });
   };
 
   const handleRemoveZoneVenueSchedule = (scheduleId) => {
@@ -12907,41 +12871,87 @@ export default function TournamentFixtureScreen({ navigation, route }) {
                                       </View>
                                     </View>
 
-                                    <View style={styles.primaryButtonWrap}>
-                                      <Pressable
-                                        onPress={() => handleAddZoneVenueSchedule(venueId)}
-                                        style={({ pressed }) => [
-                                          styles.configSaveButton,
-                                          pressed ? styles.primaryButtonPressed : null,
-                                        ]}
-                                      >
-                                        <Ionicons color={colors.primaryDark} name="add-circle-outline" size={15} />
-                                        <Text style={styles.configSaveButtonText}>
-                                          {savingKey === "venue-schedules" ? "GUARDANDO..." : "GUARDAR FRANJA"}
-                                        </Text>
-                                      </Pressable>
+                                    <View style={styles.venueScheduleRow}>
+                                      <View style={styles.primaryButtonWrap}>
+                                        <Pressable
+                                          onPress={() => handleAddZoneVenueSchedule(venueId)}
+                                          style={({ pressed }) => [
+                                            styles.configSaveButton,
+                                            pressed ? styles.primaryButtonPressed : null,
+                                          ]}
+                                        >
+                                          <Ionicons color={colors.primaryDark} name="add-circle-outline" size={15} />
+                                          <Text style={styles.configSaveButtonText}>
+                                            {savingKey === "venue-schedules"
+                                              ? "GUARDANDO..."
+                                              : venueDraft.editingScheduleId
+                                                ? "GUARDAR CAMBIOS"
+                                                : "GUARDAR FRANJA"}
+                                          </Text>
+                                        </Pressable>
+                                      </View>
+                                      {venueDraft.editingScheduleId ? (
+                                        <Pressable
+                                          onPress={() => handleCancelEditZoneVenueSchedule(venueId)}
+                                          style={({ pressed }) => [
+                                            styles.scheduleDeleteButton,
+                                            pressed ? styles.primaryButtonPressed : null,
+                                          ]}
+                                        >
+                                          <Text style={styles.inlineChipText}>Cancelar</Text>
+                                        </Pressable>
+                                      ) : null}
                                     </View>
 
                                     {venueSchedules.length ? (
                                       <View style={styles.venueScheduleList}>
-                                        {venueSchedules.map((schedule) => (
-                                          <View key={schedule.id} style={styles.venueScheduleListCard}>
-                                            <View style={styles.venueScheduleListCopy}>
-                                              <Text style={styles.venueScheduleListMeta}>
-                                                {formatScheduleDayDisplay(schedule.dayKey, tournamentDayOptions)} · {schedule.from} a {schedule.to} · {(schedule.selectedCourtIndices || []).length || schedule.courts} cancha{((schedule.selectedCourtIndices || []).length || schedule.courts) !== 1 ? "s" : ""}
+                                        {tournamentDayOptions
+                                          .filter((day) => venueSchedules.some((schedule) => schedule.dayKey === day.key))
+                                          .map((day) => (
+                                            <View key={day.key}>
+                                              <Text style={styles.inlineFieldLabel}>
+                                                {formatScheduleWeekdayDisplay(day.key, tournamentDayOptions)}
                                               </Text>
+                                              {venueSchedules
+                                                .filter((schedule) => schedule.dayKey === day.key)
+                                                .sort((a, b) => parseTimeToMinutes(a.from) - parseTimeToMinutes(b.from))
+                                                .map((schedule) => (
+                                                  <View
+                                                    key={schedule.id}
+                                                    style={[
+                                                      styles.venueScheduleListCard,
+                                                      venueDraft.editingScheduleId === schedule.id
+                                                        ? styles.venueScheduleListCardEditing
+                                                        : null,
+                                                    ]}
+                                                  >
+                                                    <View style={styles.venueScheduleListCopy}>
+                                                      <Text style={styles.venueScheduleListMeta}>
+                                                        {schedule.from} a {schedule.to} · {(schedule.selectedCourtIndices || []).length || schedule.courts} cancha{((schedule.selectedCourtIndices || []).length || schedule.courts) !== 1 ? "s" : ""}
+                                                      </Text>
+                                                    </View>
+                                                    <Pressable
+                                                      onPress={() => handleEditZoneVenueSchedule(venueId, schedule)}
+                                                      style={({ pressed }) => [
+                                                        styles.scheduleDeleteButton,
+                                                        pressed ? styles.primaryButtonPressed : null,
+                                                      ]}
+                                                    >
+                                                      <Ionicons color={colors.primaryDark} name="pencil-outline" size={18} />
+                                                    </Pressable>
+                                                    <Pressable
+                                                      onPress={() => handleRemoveZoneVenueSchedule(schedule.id)}
+                                                      style={({ pressed }) => [
+                                                        styles.scheduleDeleteButton,
+                                                        pressed ? styles.primaryButtonPressed : null,
+                                                      ]}
+                                                    >
+                                                      <Ionicons color={colors.danger} name="trash-outline" size={18} />
+                                                    </Pressable>
+                                                  </View>
+                                                ))}
                                             </View>
-                                            <Pressable
-                                              onPress={() => handleRemoveZoneVenueSchedule(schedule.id)}
-                                              style={({ pressed }) => [
-                                                styles.scheduleDeleteButton,
-                                                pressed ? styles.primaryButtonPressed : null,
-                                              ]}
-                                            >
-                                              <Ionicons color={colors.danger} name="trash-outline" size={18} />
-                                            </Pressable>
-                                          </View>
-                                        ))}
+                                          ))}
                                       </View>
                                     ) : (
                                       <Text style={styles.emptyText}>
@@ -15628,6 +15638,11 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.sm,
+  },
+  venueScheduleListCardEditing: {
+    backgroundColor: "#EAF6EF",
+    borderColor: colors.primary,
+    borderWidth: 2,
   },
   venueScheduleListCopy: {
     flex: 1,
