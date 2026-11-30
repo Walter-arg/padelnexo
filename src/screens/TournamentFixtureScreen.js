@@ -56,6 +56,13 @@ import {
   buildScheduleOccupancy,
   validateMatchSlot,
 } from "../utils/scheduleValidation";
+import {
+  buildDateFromTime,
+  formatTimeValue,
+  isSuspiciousEpochDate,
+  isValidTimeValue,
+} from "../utils/timeOfDay";
+import { useTimePickerDraft } from "../hooks/useTimePickerDraft";
 
 const NUMERIC_KEYBOARD_ACCESSORY_ID = "tournamentFixtureNumericDone";
 
@@ -338,10 +345,6 @@ function formatScheduleWeekdayDisplay(dayKey = "", dayOptions = []) {
   return weekdayLabel.charAt(0).toUpperCase() + weekdayLabel.slice(1);
 }
 
-function isValidTimeString(value = "") {
-  return /^\d{2}:\d{2}$/.test(String(value || "").trim());
-}
-
 function normalizeTypedTimeInput(value = "") {
   const sanitized = String(value || "").replace(/[^\d:]/g, "").slice(0, 5);
 
@@ -396,7 +399,7 @@ function normalizeZoneVenueSchedules(entries = [], tournamentDayOptions = [], ve
         ? [...rawIndices].sort((a, b) => a - b)
         : Array.from({ length: courts }, (_, i) => i + 1);
 
-      if (!venueId || !venue || !allowedDayKeys.has(dayKey) || !isValidTimeString(from) || !isValidTimeString(to)) {
+      if (!venueId || !venue || !allowedDayKeys.has(dayKey) || !isValidTimeValue(from) || !isValidTimeValue(to)) {
         return null;
       }
 
@@ -420,15 +423,6 @@ function normalizeZoneVenueSchedules(entries = [], tournamentDayOptions = [], ve
     .filter(Boolean);
 }
 
-function buildDateFromTime(value = "") {
-  const baseDate = new Date();
-  const normalizedValue = isValidTimeString(value) ? value : "19:00";
-  const [hours, minutes] = normalizedValue.split(":").map((part) => Number.parseInt(part, 10));
-  const nextDate = new Date(baseDate);
-  nextDate.setHours(hours, minutes, 0, 0);
-  return nextDate;
-}
-
 function expandAvailabilityWindowsForDay(dayAvailability = {}) {
   const quickSlotsByKey = new Map(getQuickSlotDefinitions().map((slot) => [slot.key, slot]));
   const windows = [];
@@ -442,7 +436,7 @@ function expandAvailabilityWindowsForDay(dayAvailability = {}) {
   });
 
   (dayAvailability?.customSlots || []).forEach((slot) => {
-    if (isValidTimeString(slot?.from) && isValidTimeString(slot?.to)) {
+    if (isValidTimeValue(slot?.from) && isValidTimeValue(slot?.to)) {
       windows.push({ from: slot.from, to: slot.to });
     }
   });
@@ -5252,9 +5246,7 @@ export default function TournamentFixtureScreen({ navigation, route }) {
     matchId: "",
     field: "",
   });
-  const [zoneMatchTimePickerTarget, setZoneMatchTimePickerTarget] = useState(null);
   const [zonePlanningDayPickerTarget, setZonePlanningDayPickerTarget] = useState(null);
-  const [zonePlanningTimePickerTarget, setZonePlanningTimePickerTarget] = useState(null);
   const [zonePlanningSlotPickerTarget, setZonePlanningSlotPickerTarget] = useState(null);
   const [zonePlanningResultEditor, setZonePlanningResultEditor] = useState(null);
   const [bracketResultEditor, setBracketResultEditor] = useState(null);
@@ -5266,8 +5258,6 @@ export default function TournamentFixtureScreen({ navigation, route }) {
     matchId: "",
     field: "",
   });
-  const [bracketMatchTimePickerTarget, setBracketMatchTimePickerTarget] = useState(null);
-  const [scheduleVenueTimePickerTarget, setScheduleVenueTimePickerTarget] = useState(null);
   const [scheduleVenueDrafts, setScheduleVenueDrafts] = useState({});
   const [manualZonesDraft, setManualZonesDraft] = useState([]);
   const [zoneDraft, setZoneDraft] = useState([]);
@@ -5357,7 +5347,6 @@ export default function TournamentFixtureScreen({ navigation, route }) {
 
     resetBracketZoom();
     setBracketMatchPickerState({ roundId: "", matchId: "", field: "" });
-    setBracketMatchTimePickerTarget(null);
     bracketStandaloneLaunchHandledRef.current = true;
     navigation.navigate("TournamentBracketFullscreen", {
       bracketPreview: previewForFullscreen,
@@ -6174,21 +6163,12 @@ export default function TournamentFixtureScreen({ navigation, route }) {
       return { ...current, [venueId]: { ...draft, selectedCourtIndices: next } };
     });
   }, []);
-  const handleScheduleVenueTimePickerChange = useCallback(
-    (_, selectedDate) => {
-      if (scheduleVenueTimePickerTarget?.venueId && scheduleVenueTimePickerTarget?.field && selectedDate) {
-        const nextHours = formatTwoDigits(selectedDate.getHours());
-        const nextMinutes = formatTwoDigits(selectedDate.getMinutes());
-        updateScheduleVenueDraft(scheduleVenueTimePickerTarget.venueId, {
-          [scheduleVenueTimePickerTarget.field]: `${nextHours}:${nextMinutes}`,
-        });
-      }
-
-      if (Platform.OS !== "ios") {
-        setScheduleVenueTimePickerTarget(null);
-      }
-    },
-    [scheduleVenueTimePickerTarget, updateScheduleVenueDraft]
+  // Ver src/hooks/useTimePickerDraft.js: evita escribir en el borrador de la
+  // sede en cada tick del spinner de iOS, y descarta la fecha "epoch"
+  // espurea que el picker nativo puede disparar por una condicion de
+  // carrera conocida.
+  const scheduleVenueTimePicker = useTimePickerDraft((target, value) =>
+    updateScheduleVenueDraft(target.venueId, { [target.field]: value })
   );
   const recommendation = useMemo(
     () => resolveFixtureRecommendation(confirmedPairCount, selectedPathType, tournamentRuleSet),
@@ -6370,10 +6350,10 @@ export default function TournamentFixtureScreen({ navigation, route }) {
             return firstDayOrder - secondDayOrder;
           }
 
-          const firstTimeOrder = isValidTimeString(firstMatch.startTime)
+          const firstTimeOrder = isValidTimeValue(firstMatch.startTime)
             ? parseTimeToMinutes(firstMatch.startTime)
             : Number.MAX_SAFE_INTEGER;
-          const secondTimeOrder = isValidTimeString(secondMatch.startTime)
+          const secondTimeOrder = isValidTimeValue(secondMatch.startTime)
             ? parseTimeToMinutes(secondMatch.startTime)
             : Number.MAX_SAFE_INTEGER;
 
@@ -7167,8 +7147,7 @@ export default function TournamentFixtureScreen({ navigation, route }) {
     async (nextSection) => {
       const normalizedSection = normalizeFixtureActiveSection(nextSection);
       setBracketMatchPickerState({ roundId: "", matchId: "", field: "" });
-      setBracketMatchTimePickerTarget(null);
-      setScheduleVenueTimePickerTarget(null);
+      scheduleVenueTimePicker.confirm();
       setActiveSection(normalizedSection);
 
       if (canEditFixture) {
@@ -7239,6 +7218,7 @@ export default function TournamentFixtureScreen({ navigation, route }) {
       fixtureSetup,
       playerFixtureLastViewedSections,
       playerPreferredSection,
+      scheduleVenueTimePicker,
       tournament,
       tournamentId,
       updateProfile,
@@ -7401,8 +7381,8 @@ export default function TournamentFixtureScreen({ navigation, route }) {
     if (
       !venueId ||
       !venueDraft.selectedDayKey ||
-      !isValidTimeString(venueDraft.from) ||
-      !isValidTimeString(venueDraft.to)
+      !isValidTimeValue(venueDraft.from) ||
+      !isValidTimeValue(venueDraft.to)
     ) {
       setFeedback({
         visible: true,
@@ -8378,68 +8358,61 @@ export default function TournamentFixtureScreen({ navigation, route }) {
   // cada tick lo haria inusable, asi que ahi se escribe directo y el
   // conflicto (si lo hay) queda visible de inmediato en rojo en la tabla de
   // cruces, recalculado en vivo igual que para cualquier otro horario.
-  const handleZonePlanningTimePickerChange = (_, selectedDate) => {
-    if (zonePlanningTimePickerTarget?.zoneId && zonePlanningTimePickerTarget?.matchKey && selectedDate) {
-      const { zoneId, matchKey } = zonePlanningTimePickerTarget;
-      const nextHours = formatTwoDigits(selectedDate.getHours());
-      const nextMinutes = formatTwoDigits(selectedDate.getMinutes());
-      const nextStartTime = `${nextHours}:${nextMinutes}`;
-      const applyTime = () => updateZonePlanningMatchSchedule(zoneId, matchKey, { startTime: nextStartTime });
+  // Ver src/hooks/useTimePickerDraft.js. Antes, en iOS, se aplicaba el
+  // horario directo en CADA tick del spinner, sin pasar por
+  // validateMatchSlot/el aviso "¿Asignar igual?" (esa validacion solo
+  // corria en el else de Android, donde el dialogo nativo es de un solo
+  // toque). Ahora se valida y se aplica (o se avisa) UNA sola vez, al
+  // confirmar, en los dos sistemas operativos por igual.
+  const zonePlanningTimePicker = useTimePickerDraft((target, nextStartTime) => {
+    const { zoneId, matchKey } = target;
+    const applyTime = () => updateZonePlanningMatchSchedule(zoneId, matchKey, { startTime: nextStartTime });
 
-      if (Platform.OS === "ios") {
-        applyTime();
-      } else {
-        const targetZone = (activeZonePlanning?.zones || []).find((zone) => zone.id === zoneId);
-        const existingSchedule = targetZone?.matchSchedules?.[matchKey] || {};
-        const participantIds = targetZone
-          ? getZoneMatchParticipantIds(targetZone, matchKey, registrationsById)
-          : [];
-        const dependsOn =
-          targetZone && ["G vs G", "P vs P"].includes(matchKey) ? getZoneOpeningMatchesEndTimes(targetZone) : [];
-        const startMinutes = parseTimeToMinutes(nextStartTime);
+    const targetZone = (activeZonePlanning?.zones || []).find((zone) => zone.id === zoneId);
+    const existingSchedule = targetZone?.matchSchedules?.[matchKey] || {};
+    const participantIds = targetZone
+      ? getZoneMatchParticipantIds(targetZone, matchKey, registrationsById)
+      : [];
+    const dependsOn =
+      targetZone && ["G vs G", "P vs P"].includes(matchKey) ? getZoneOpeningMatchesEndTimes(targetZone) : [];
+    const startMinutes = parseTimeToMinutes(nextStartTime);
 
-        const result = validateMatchSlot({
-          dayKey: existingSchedule.dayKey || "",
-          startMinutes,
-          venueId: existingSchedule.venueId || "",
-          courtIndex: Number(existingSchedule.courtIndex || 0),
-          participantIds,
-          excludeKey: { tournamentId: tournament?.id || "", zoneId, matchKey },
-          occupancy: scheduleOccupancy,
-          matchDurationMinutes: currentZoneMatchDurationMinutes,
-          restMinutes: DEFAULT_REST_MINUTES,
-          dependsOn,
-          pairLabelsById,
-          availabilityWarning: participantIds.some(
-            (pairId) =>
-              !isPairAvailableForSlot(
-                registrationsById.get(pairId)?.availability || {},
-                existingSchedule.dayKey || "",
-                startMinutes,
-                startMinutes + currentZoneMatchDurationMinutes
-              )
+    const result = validateMatchSlot({
+      dayKey: existingSchedule.dayKey || "",
+      startMinutes,
+      venueId: existingSchedule.venueId || "",
+      courtIndex: Number(existingSchedule.courtIndex || 0),
+      participantIds,
+      excludeKey: { tournamentId: tournament?.id || "", zoneId, matchKey },
+      occupancy: scheduleOccupancy,
+      matchDurationMinutes: currentZoneMatchDurationMinutes,
+      restMinutes: DEFAULT_REST_MINUTES,
+      dependsOn,
+      pairLabelsById,
+      availabilityWarning: participantIds.some(
+        (pairId) =>
+          !isPairAvailableForSlot(
+            registrationsById.get(pairId)?.availability || {},
+            existingSchedule.dayKey || "",
+            startMinutes,
+            startMinutes + currentZoneMatchDurationMinutes
           )
-            ? "Este horario esta fuera de la disponibilidad cargada por alguna de las parejas."
-            : "",
-        });
+      )
+        ? "Este horario esta fuera de la disponibilidad cargada por alguna de las parejas."
+        : "",
+    });
 
-        const reason = result.conflictReason || result.availabilityWarning;
+    const reason = result.conflictReason || result.availabilityWarning;
 
-        if (reason) {
-          Alert.alert("Horario con conflicto", `${reason}. ¿Asignar igual?`, [
-            { style: "cancel", text: "Cancelar" },
-            { onPress: applyTime, text: "Asignar igual" },
-          ]);
-        } else {
-          applyTime();
-        }
-      }
+    if (reason) {
+      Alert.alert("Horario con conflicto", `${reason}. ¿Asignar igual?`, [
+        { style: "cancel", text: "Cancelar" },
+        { onPress: applyTime, text: "Asignar igual" },
+      ]);
+    } else {
+      applyTime();
     }
-
-    if (Platform.OS !== "ios") {
-      setZonePlanningTimePickerTarget(null);
-    }
-  };
+  });
 
   const openZonePlanningResultEditor = (zoneId, matchKey) => {
     const planningSource = activeZonePlanning || {};
@@ -8624,7 +8597,6 @@ export default function TournamentFixtureScreen({ navigation, route }) {
     }
     bracketSaveGenerationRef.current += 1;
     setBracketMatchPickerState({ roundId: "", matchId: "", field: "" });
-    setBracketMatchTimePickerTarget(null);
     setBracketSwapSelection(null);
     bracketSetInputRefs.current = {};
 
@@ -9757,24 +9729,14 @@ export default function TournamentFixtureScreen({ navigation, route }) {
     setZoneMatchPickerState({ zoneId: "", matchId: "", field: "" });
   };
 
-  const handleZoneMatchTimePickerChange = useCallback(
-    (_, selectedDate) => {
-      if (zoneMatchTimePickerTarget?.zoneId && zoneMatchTimePickerTarget?.matchId && selectedDate) {
-        const nextHours = formatTwoDigits(selectedDate.getHours());
-        const nextMinutes = formatTwoDigits(selectedDate.getMinutes());
-        handleUpdateZoneMatchScheduleField(
-          zoneMatchTimePickerTarget.zoneId,
-          zoneMatchTimePickerTarget.matchId,
-          "scheduledTime",
-          `${nextHours}:${nextMinutes}`
-        );
-      }
-
-      if (Platform.OS !== "ios") {
-        setZoneMatchTimePickerTarget(null);
-      }
-    },
-    [zoneMatchTimePickerTarget]
+  // Ver src/hooks/useTimePickerDraft.js: evita llamar a
+  // handleUpdateZoneMatchScheduleField (que ya valida superposicion entre
+  // las parejas de este partido y bloquea con un feedback si choca) en cada
+  // tick del spinner de iOS - antes se llamaba en cada tick, asi que ese
+  // aviso de superposicion podia dispararse mientras el usuario todavia
+  // estaba scrolleando. Ahora se llama una sola vez, al confirmar.
+  const zoneMatchTimePicker = useTimePickerDraft((target, value) =>
+    handleUpdateZoneMatchScheduleField(target.zoneId, target.matchId, "scheduledTime", value)
   );
 
   const handleUpdateBracketMatchScheduleField = (roundId, matchId, field, value) => {
@@ -10395,30 +10357,6 @@ export default function TournamentFixtureScreen({ navigation, route }) {
     }
   };
 
-  const handleBracketMatchTimePickerChange = useCallback(
-    (_, selectedDate) => {
-      if (
-        bracketMatchTimePickerTarget?.roundId &&
-        bracketMatchTimePickerTarget?.matchId &&
-        selectedDate
-      ) {
-        const nextHours = formatTwoDigits(selectedDate.getHours());
-        const nextMinutes = formatTwoDigits(selectedDate.getMinutes());
-        handleUpdateBracketMatchScheduleField(
-          bracketMatchTimePickerTarget.roundId,
-          bracketMatchTimePickerTarget.matchId,
-          "scheduledTime",
-          `${nextHours}:${nextMinutes}`
-        );
-      }
-
-      if (Platform.OS !== "ios") {
-        setBracketMatchTimePickerTarget(null);
-      }
-    },
-    [bracketMatchTimePickerTarget]
-  );
-
 
   const getBracketSwapSlotId = (slot = null) =>
     slot ? [slot.roundId, slot.matchId, slot.teamKey].filter(Boolean).join(":") : "";
@@ -10598,11 +10536,15 @@ export default function TournamentFixtureScreen({ navigation, route }) {
     setBracketProgramEditor((current) => (current ? { ...current, ...patch } : current));
   };
 
+  // Ver src/utils/timeOfDay.js (isSuspiciousEpochDate): el picker nativo
+  // puede disparar onChange con una fecha "epoch" espurea (en Argentina se
+  // ve como 21:00) por una condicion de carrera conocida en iOS. Se ignora
+  // ese tick por completo en vez de guardarlo como si fuera una seleccion
+  // real. El valor ya vive deferido dentro del borrador bracketProgramEditor
+  // (no se aplica al bracket real hasta tocar "Guardar" en ese editor).
   const handleBracketProgramTimeChange = (_, selectedDate) => {
-    if (selectedDate) {
-      updateBracketProgramEditor({
-        scheduledTime: `${formatTwoDigits(selectedDate.getHours())}:${formatTwoDigits(selectedDate.getMinutes())}`,
-      });
+    if (selectedDate && !isSuspiciousEpochDate(selectedDate)) {
+      updateBracketProgramEditor({ scheduledTime: formatTimeValue(selectedDate) });
     }
 
     if (Platform.OS !== "ios") {
@@ -11956,7 +11898,6 @@ export default function TournamentFixtureScreen({ navigation, route }) {
             accessibilityLabel="Salir de pantalla completa"
             onPress={() => {
               setBracketMatchPickerState({ roundId: "", matchId: "", field: "" });
-              setBracketMatchTimePickerTarget(null);
               navigation.goBack();
             }}
             style={({ pressed }) => [
@@ -12009,25 +11950,6 @@ export default function TournamentFixtureScreen({ navigation, route }) {
           title={feedback.title}
           visible={feedback.visible}
         />
-        {bracketMatchTimePickerTarget ? (
-          <View style={styles.timePickerOverlayWrap}>
-            <DateTimePicker
-              display={Platform.OS === "ios" ? "spinner" : "clock"}
-              is24Hour
-              mode="time"
-              onChange={handleBracketMatchTimePickerChange}
-              value={buildDateFromTime(bracketMatchTimePickerTarget.currentValue)}
-            />
-            {Platform.OS === "ios" ? (
-              <Pressable
-                onPress={() => setBracketMatchTimePickerTarget(null)}
-                style={styles.timePickerDoneButton}
-              >
-                <Text style={styles.timePickerDoneButtonText}>Listo</Text>
-              </Pressable>
-            ) : null}
-          </View>
-        ) : null}
         <Modal
           animationType="fade"
           onRequestClose={() => setBracketMatchPickerState({ roundId: "", matchId: "", field: "" })}
@@ -12945,11 +12867,10 @@ export default function TournamentFixtureScreen({ navigation, route }) {
                                         <Text style={styles.inlineFieldLabel}>Desde</Text>
                                         <Pressable
                                           onPress={() =>
-                                            setScheduleVenueTimePickerTarget({
-                                              venueId,
-                                              field: "from",
-                                              currentValue: venueDraft.from || "09:00",
-                                            })
+                                            scheduleVenueTimePicker.open(
+                                              { venueId, field: "from" },
+                                              venueDraft.from || "09:00"
+                                            )
                                           }
                                           style={({ pressed }) => [
                                             styles.venueScheduleInput,
@@ -12967,11 +12888,10 @@ export default function TournamentFixtureScreen({ navigation, route }) {
                                         <Text style={styles.inlineFieldLabel}>Hasta</Text>
                                         <Pressable
                                           onPress={() =>
-                                            setScheduleVenueTimePickerTarget({
-                                              venueId,
-                                              field: "to",
-                                              currentValue: venueDraft.to || "18:00",
-                                            })
+                                            scheduleVenueTimePicker.open(
+                                              { venueId, field: "to" },
+                                              venueDraft.to || "18:00"
+                                            )
                                           }
                                           style={({ pressed }) => [
                                             styles.venueScheduleInput,
@@ -13477,11 +13397,10 @@ export default function TournamentFixtureScreen({ navigation, route }) {
                                             disabled={!canEditFixture}
                                             onPress={() =>
                                               canEditFixture
-                                                ? setZoneMatchTimePickerTarget({
-                                                    zoneId: zone.id,
-                                                    matchId: match.id,
-                                                    currentValue: String(match.scheduledTime || ""),
-                                                  })
+                                                ? zoneMatchTimePicker.open(
+                                                    { zoneId: zone.id, matchId: match.id },
+                                                    String(match.scheduledTime || "")
+                                                  )
                                                 : null
                                             }
                                             style={({ pressed }) => [
@@ -14532,18 +14451,18 @@ export default function TournamentFixtureScreen({ navigation, route }) {
           </View>
         </View>
       </Modal>
-      {zoneMatchTimePickerTarget ? (
+      {zoneMatchTimePicker.target !== null ? (
         <View style={styles.timePickerOverlayWrap}>
           <DateTimePicker
             display={Platform.OS === "ios" ? "spinner" : "clock"}
             is24Hour
             mode="time"
-            onChange={handleZoneMatchTimePickerChange}
-            value={buildDateFromTime(zoneMatchTimePickerTarget.currentValue)}
+            onChange={zoneMatchTimePicker.handleChange}
+            value={buildDateFromTime(zoneMatchTimePicker.draftValue)}
           />
           {Platform.OS === "ios" ? (
             <Pressable
-              onPress={() => setZoneMatchTimePickerTarget(null)}
+              onPress={zoneMatchTimePicker.confirm}
               style={styles.timePickerDoneButton}
             >
               <Text style={styles.timePickerDoneButtonText}>Listo</Text>
@@ -14551,37 +14470,18 @@ export default function TournamentFixtureScreen({ navigation, route }) {
           ) : null}
         </View>
       ) : null}
-      {zonePlanningTimePickerTarget ? (
+      {zonePlanningTimePicker.target !== null ? (
         <View style={styles.timePickerOverlayWrap}>
           <DateTimePicker
             display={Platform.OS === "ios" ? "spinner" : "clock"}
             is24Hour
             mode="time"
-            onChange={handleZonePlanningTimePickerChange}
-            value={buildDateFromTime(zonePlanningTimePickerTarget.currentValue)}
+            onChange={zonePlanningTimePicker.handleChange}
+            value={buildDateFromTime(zonePlanningTimePicker.draftValue)}
           />
           {Platform.OS === "ios" ? (
             <Pressable
-              onPress={() => setZonePlanningTimePickerTarget(null)}
-              style={styles.timePickerDoneButton}
-            >
-              <Text style={styles.timePickerDoneButtonText}>Listo</Text>
-            </Pressable>
-          ) : null}
-        </View>
-      ) : null}
-      {bracketMatchTimePickerTarget ? (
-        <View style={styles.timePickerOverlayWrap}>
-          <DateTimePicker
-            display={Platform.OS === "ios" ? "spinner" : "clock"}
-            is24Hour
-            mode="time"
-            onChange={handleBracketMatchTimePickerChange}
-            value={buildDateFromTime(bracketMatchTimePickerTarget.currentValue)}
-          />
-          {Platform.OS === "ios" ? (
-            <Pressable
-              onPress={() => setBracketMatchTimePickerTarget(null)}
+              onPress={zonePlanningTimePicker.confirm}
               style={styles.timePickerDoneButton}
             >
               <Text style={styles.timePickerDoneButtonText}>Listo</Text>
@@ -14663,11 +14563,10 @@ export default function TournamentFixtureScreen({ navigation, route }) {
                   const target = zonePlanningSlotPickerTarget;
                   setZonePlanningSlotPickerTarget(null);
                   if (target) {
-                    setZonePlanningTimePickerTarget({
-                      currentValue: target.currentStartTime || "19:00",
-                      matchKey: target.matchKey,
-                      zoneId: target.zoneId,
-                    });
+                    zonePlanningTimePicker.open(
+                      { matchKey: target.matchKey, zoneId: target.zoneId },
+                      target.currentStartTime || "19:00"
+                    );
                   }
                 }}
                 style={styles.slotPickerCustomButton}
@@ -14738,18 +14637,18 @@ export default function TournamentFixtureScreen({ navigation, route }) {
           </View>
         </View>
       </Modal>
-      {scheduleVenueTimePickerTarget ? (
+      {scheduleVenueTimePicker.target !== null ? (
         <View style={styles.timePickerOverlayWrap}>
           <DateTimePicker
             display={Platform.OS === "ios" ? "spinner" : "clock"}
             is24Hour
             mode="time"
-            onChange={handleScheduleVenueTimePickerChange}
-            value={buildDateFromTime(scheduleVenueTimePickerTarget.currentValue)}
+            onChange={scheduleVenueTimePicker.handleChange}
+            value={buildDateFromTime(scheduleVenueTimePicker.draftValue)}
           />
           {Platform.OS === "ios" ? (
             <Pressable
-              onPress={() => setScheduleVenueTimePickerTarget(null)}
+              onPress={scheduleVenueTimePicker.confirm}
               style={styles.timePickerDoneButton}
             >
               <Text style={styles.timePickerDoneButtonText}>Listo</Text>
@@ -14887,7 +14786,6 @@ export default function TournamentFixtureScreen({ navigation, route }) {
         animationType="fade"
         onRequestClose={() => {
           setBracketMatchPickerState({ roundId: "", matchId: "", field: "" });
-          setBracketMatchTimePickerTarget(null);
           setBracketFullscreenVisible(false);
         }}
         visible={bracketFullscreenVisible}
@@ -14900,7 +14798,6 @@ export default function TournamentFixtureScreen({ navigation, route }) {
               accessibilityLabel="Salir de pantalla completa"
               onPress={() => {
                 setBracketMatchPickerState({ roundId: "", matchId: "", field: "" });
-                setBracketMatchTimePickerTarget(null);
                 setBracketFullscreenVisible(false);
               }}
               style={({ pressed }) => [

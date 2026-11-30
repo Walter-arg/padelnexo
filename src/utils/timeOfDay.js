@@ -60,3 +60,37 @@ export function formatTimeValue(date) {
 export function isSuspiciousEpochDate(date) {
   return date instanceof Date && !Number.isNaN(date.getTime()) && date.getTime() === 0;
 }
+
+// Logica PURA de que hacer con un tick de onChange de un DateTimePicker
+// mode="time" (usada por el hook src/hooks/useTimePickerDraft.js). Separada
+// del hook para poder testearla con node --test sin necesitar un renderer
+// de React: el hook en si queda como glue code fino (useState/useCallback)
+// que delega toda la decision aca.
+//
+// Devuelve una de:
+//  - { action: "ignore" }: no hacer nada (fecha epoch espurea, o un tick sin
+//    picker abierto).
+//  - { action: "discard" }: cerrar sin guardar nada (cancelar explicito de
+//    Android, selectedDate=undefined; todavia no habia nada elegido).
+//  - { action: "confirm", value }: guardar `value` YA MISMO (Android: el
+//    dialogo nativo es de un solo toque, no hay "spinner" que siga abierto).
+//  - { action: "draft", value }: todavia no guardar nada en el estado
+//    grande de la pantalla - solo actualizar el valor "en progreso" del
+//    picker (iOS: el spinner sigue abierto, el usuario puede seguir
+//    scrolleando).
+export function resolveTimePickerTick({ selectedDate, platformIsIOS, hasTarget }) {
+  if (!selectedDate) {
+    return { action: "discard" };
+  }
+
+  if (!hasTarget || isSuspiciousEpochDate(selectedDate)) {
+    return { action: "ignore" };
+  }
+
+  const value = formatTimeValue(selectedDate);
+  if (!value) {
+    return { action: "ignore" };
+  }
+
+  return platformIsIOS ? { action: "draft", value } : { action: "confirm", value };
+}

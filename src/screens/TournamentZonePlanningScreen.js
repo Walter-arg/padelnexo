@@ -47,6 +47,8 @@ import {
   buildScheduleOccupancy,
   validateMatchSlot,
 } from "../utils/scheduleValidation";
+import { buildDateFromTime } from "../utils/timeOfDay";
+import { useTimePickerDraft } from "../hooks/useTimePickerDraft";
 
 const NUMERIC_KEYBOARD_ACCESSORY_ID = "tournamentZonePlanningNumericDone";
 
@@ -64,23 +66,8 @@ function parseMinutes(value = "") {
   return Number.parseInt(hour, 10) * 60 + Number.parseInt(minute, 10);
 }
 
-function formatTwoDigits(value) {
-  return String(value).padStart(2, "0");
-}
-
 function areJsonEqual(firstValue, secondValue) {
   return JSON.stringify(firstValue || null) === JSON.stringify(secondValue || null);
-}
-
-function buildDateFromTime(value = "") {
-  const baseDate = new Date();
-  const normalizedValue = /^\d{2}:\d{2}$/.test(String(value || "")) ? value : "19:00";
-  const [hours, minutes] = String(normalizedValue)
-    .split(":")
-    .map((part) => Number.parseInt(part, 10));
-  const nextDate = new Date(baseDate);
-  nextDate.setHours(hours, minutes, 0, 0);
-  return nextDate;
 }
 
 function formatMinutesToTime(totalMinutes = 0) {
@@ -892,7 +879,6 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
   const [selectedDayKey, setSelectedDayKey] = useState("");
   const [selectedRegistrationIds, setSelectedRegistrationIds] = useState([]);
   const [zoneDayPickerTarget, setZoneDayPickerTarget] = useState(null);
-  const [zoneTimePickerTarget, setZoneTimePickerTarget] = useState(null);
   const [slotPickerTarget, setSlotPickerTarget] = useState(null);
   const [slotPickerActiveDay, setSlotPickerActiveDay] = useState("");
   const [slotPickerActiveVenueId, setSlotPickerActiveVenueId] = useState("");
@@ -1849,32 +1835,27 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
     }));
   };
 
-  const handleZoneTimePickerChange = (_, selectedDate) => {
-    if (zoneTimePickerTarget?.zoneId && zoneTimePickerTarget?.matchKey && selectedDate) {
-      const nextTime = `${formatTwoDigits(selectedDate.getHours())}:${formatTwoDigits(
-        selectedDate.getMinutes()
-      )}`;
-      if (customTimeContext) {
-        setCustomScheduleModal({
-          zoneId: zoneTimePickerTarget.zoneId,
-          matchKey: zoneTimePickerTarget.matchKey,
-          dayKey: customTimeContext.dayKey,
-          startTime: nextTime,
-          venueId: customTimeContext.venueId,
-          courtIndex: customTimeContext.courtIndex || 1,
-        });
-        setCustomTimeContext(null);
-      } else {
-        updateZoneMatchSchedule(zoneTimePickerTarget.zoneId, zoneTimePickerTarget.matchKey, {
-          startTime: nextTime,
-        });
-      }
+  // Ver src/hooks/useTimePickerDraft.js: evita escribir el horario en cada
+  // tick del spinner de iOS (antes, si customTimeContext estaba seteado,
+  // esto hasta podia abrir/actualizar el modal de confirmacion en cada
+  // tick) y descarta la fecha "epoch" espurea que el picker nativo puede
+  // disparar por una condicion de carrera conocida. customTimeContext se
+  // lee de la clausura mas reciente (ver el hook), no queda desactualizado.
+  const zoneTimePicker = useTimePickerDraft((target, nextTime) => {
+    if (customTimeContext) {
+      setCustomScheduleModal({
+        zoneId: target.zoneId,
+        matchKey: target.matchKey,
+        dayKey: customTimeContext.dayKey,
+        startTime: nextTime,
+        venueId: customTimeContext.venueId,
+        courtIndex: customTimeContext.courtIndex || 1,
+      });
+      setCustomTimeContext(null);
+    } else {
+      updateZoneMatchSchedule(target.zoneId, target.matchKey, { startTime: nextTime });
     }
-
-    if (Platform.OS !== "ios") {
-      setZoneTimePickerTarget(null);
-    }
-  };
+  });
 
   // Conflicto EN VIVO de un partido YA guardado (para marcarlo en rojo en la
   // tabla de cruces), contra el resto de la ocupacion (propia + hermanas). Se
@@ -3007,18 +2988,18 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
         )}
       </View>
 
-      {zoneTimePickerTarget ? (
+      {zoneTimePicker.target !== null ? (
         <View style={styles.timePickerOverlayWrap}>
           <DateTimePicker
             display={Platform.OS === "ios" ? "spinner" : "clock"}
             is24Hour
             mode="time"
-            onChange={handleZoneTimePickerChange}
-            value={buildDateFromTime(zoneTimePickerTarget.currentValue)}
+            onChange={zoneTimePicker.handleChange}
+            value={buildDateFromTime(zoneTimePicker.draftValue)}
           />
           {Platform.OS === "ios" ? (
             <Pressable
-              onPress={() => setZoneTimePickerTarget(null)}
+              onPress={zoneTimePicker.confirm}
               style={styles.timePickerDoneButton}
             >
               <Text style={styles.timePickerDoneButtonText}>Listo</Text>
@@ -3166,11 +3147,10 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                   setCustomTimeContext({ dayKey: capturedDay, venueId: capturedVenueId, courtIndex: capturedCourt });
                   closeSlotPicker();
                   if (target) {
-                    setZoneTimePickerTarget({
-                      currentValue: target.currentStartTime || "19:00",
-                      matchKey: target.matchKey,
-                      zoneId: target.zoneId,
-                    });
+                    zoneTimePicker.open(
+                      { matchKey: target.matchKey, zoneId: target.zoneId },
+                      target.currentStartTime || "19:00"
+                    );
                   }
                 }}
                 style={styles.slotPickerDefineButton}

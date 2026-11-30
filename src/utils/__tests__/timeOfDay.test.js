@@ -40,6 +40,7 @@ const {
   buildDateFromTime,
   formatTimeValue,
   isSuspiciousEpochDate,
+  resolveTimePickerTick,
 } = require("../timeOfDay.js");
 
 test("ida y vuelta: '22:00' -> Date -> '22:00'", () => {
@@ -126,4 +127,51 @@ test("isSuspiciousEpochDate: valores que no son Date (undefined, string, NaN) no
   assert.equal(isSuspiciousEpochDate(undefined), false);
   assert.equal(isSuspiciousEpochDate("2026-01-01"), false);
   assert.equal(isSuspiciousEpochDate(new Date(NaN)), false);
+});
+
+// ── resolveTimePickerTick: logica pura detras de useTimePickerDraft (ver
+// src/hooks/useTimePickerDraft.js). Cubre los 4 casos (ignore/discard/
+// confirm/draft) para los dos sistemas operativos.
+
+test("resolveTimePickerTick: cancelar explicito (selectedDate undefined, tipico 'Cancelar' de Android) descarta", () => {
+  assert.deepEqual(
+    resolveTimePickerTick({ selectedDate: undefined, platformIsIOS: false, hasTarget: true }),
+    { action: "discard" }
+  );
+  assert.deepEqual(
+    resolveTimePickerTick({ selectedDate: undefined, platformIsIOS: true, hasTarget: true }),
+    { action: "discard" }
+  );
+});
+
+test("resolveTimePickerTick: fecha epoch espurea se ignora por completo (ni discard ni draft ni confirm)", () => {
+  assert.deepEqual(
+    resolveTimePickerTick({ selectedDate: new Date(0), platformIsIOS: true, hasTarget: true }),
+    { action: "ignore" }
+  );
+  assert.deepEqual(
+    resolveTimePickerTick({ selectedDate: new Date(0), platformIsIOS: false, hasTarget: true }),
+    { action: "ignore" }
+  );
+});
+
+test("resolveTimePickerTick: sin picker abierto (hasTarget=false) se ignora, aunque la fecha sea valida", () => {
+  assert.deepEqual(
+    resolveTimePickerTick({ selectedDate: buildDateFromTime("20:00"), platformIsIOS: true, hasTarget: false }),
+    { action: "ignore" }
+  );
+});
+
+test("resolveTimePickerTick: en Android, una fecha real confirma de inmediato", () => {
+  assert.deepEqual(
+    resolveTimePickerTick({ selectedDate: buildDateFromTime("20:00"), platformIsIOS: false, hasTarget: true }),
+    { action: "confirm", value: "20:00" }
+  );
+});
+
+test("resolveTimePickerTick: en iOS, una fecha real solo actualiza el borrador (no confirma todavia)", () => {
+  assert.deepEqual(
+    resolveTimePickerTick({ selectedDate: buildDateFromTime("20:00"), platformIsIOS: true, hasTarget: true }),
+    { action: "draft", value: "20:00" }
+  );
 });

@@ -48,6 +48,8 @@ import { sendChatMessage } from "../services/chatService";
 import { listPlayers } from "../services/playersService";
 import { getUserId } from "../utils/getUserId";
 import { formatPlayerShortName, formatTeamShortLabel } from "../utils/playerDisplayName";
+import { buildDateFromTime, isValidTimeValue } from "../utils/timeOfDay";
+import { useTimePickerDraft } from "../hooks/useTimePickerDraft";
 
 function buildNextFixture(currentFixture, roundId, matchId, updater) {
   return {
@@ -173,19 +175,6 @@ function chunkItems(items = [], chunkSize = 3) {
   }
 
   return chunks;
-}
-
-function isValidTimeValue(value = "") {
-  return /^([01]\d|2[0-3]):([0-5]\d)$/.test(String(value).trim());
-}
-
-function buildDateFromTime(value = "") {
-  const baseDate = new Date();
-  const normalizedValue = isValidTimeValue(value) ? value : "19:00";
-  const [hours, minutes] = normalizedValue.split(":").map((part) => Number.parseInt(part, 10));
-  const nextDate = new Date(baseDate);
-  nextDate.setHours(hours, minutes, 0, 0);
-  return nextDate;
 }
 
 function buildDateFromMillis(value = 0) {
@@ -435,12 +424,6 @@ function getRoundStatusMeta(round = {}) {
   }
 
   return { label: "PENDIENTE", styleKey: "pending" };
-}
-
-function formatTimeValue(date) {
-  const hours = String(date.getHours()).padStart(2, "0");
-  const minutes = String(date.getMinutes()).padStart(2, "0");
-  return `${hours}:${minutes}`;
 }
 
 function combineDateAndTimeMillis(dateMillis = 0, timeSlot = "") {
@@ -1035,7 +1018,6 @@ export default function LeagueFixtureScreen({ navigation, route }) {
   const [replacementLoading, setReplacementLoading] = useState(false);
   const [replacementGuestNombre, setReplacementGuestNombre] = useState("");
   const [replacementGuestApellido, setReplacementGuestApellido] = useState("");
-  const [timePickerTarget, setTimePickerTarget] = useState(null);
   const [playerReplacementMenuVisible, setPlayerReplacementMenuVisible] = useState(false);
   const [roundSuspensionTarget, setRoundSuspensionTarget] = useState(null);
   const [suspensionFlowStarted, setSuspensionFlowStarted] = useState(false);
@@ -2234,20 +2216,19 @@ export default function LeagueFixtureScreen({ navigation, route }) {
     }));
   };
 
+  // Ver src/hooks/useTimePickerDraft.js: evita escribir en fixtureDraft en
+  // cada tick del spinner de iOS, y descarta la fecha "epoch" espurea que
+  // el picker nativo puede disparar por una condicion de carrera conocida.
+  const timePicker = useTimePickerDraft((target, value) =>
+    updateMatchTimeSlot(target.roundId, target.matchId, value)
+  );
+
   const openMatchTimePicker = (roundId, matchId, currentValue = "") => {
     if (!canEditFixture) {
       return;
     }
 
-    setTimePickerTarget({
-      currentValue,
-      matchId,
-      roundId,
-    });
-  };
-
-  const closeMatchTimePicker = () => {
-    setTimePickerTarget(null);
+    timePicker.open({ matchId, roundId }, currentValue);
   };
 
   const openLeagueMatchDayPicker = (round, match) => {
@@ -2331,29 +2312,6 @@ export default function LeagueFixtureScreen({ navigation, route }) {
 
     if (Platform.OS !== "ios") {
       closeLeagueMatchDayPicker();
-    }
-  };
-
-  const handleMatchTimePickerChange = (_, selectedDate) => {
-    if (!selectedDate) {
-      closeMatchTimePicker();
-      return;
-    }
-
-    if (timePickerTarget?.roundId && timePickerTarget?.matchId) {
-      updateMatchTimeSlot(
-        timePickerTarget.roundId,
-        timePickerTarget.matchId,
-        formatTimeValue(selectedDate)
-      );
-    }
-
-    if (Platform.OS !== "ios") {
-      closeMatchTimePicker();
-    } else {
-      setTimePickerTarget((current) =>
-        current ? { ...current, currentValue: formatTimeValue(selectedDate) } : current
-      );
     }
   };
 
@@ -5027,7 +4985,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
       {canSaveFixtureChanges &&
       canEditFixture &&
       hasUnsavedFixtureChanges &&
-      !timePickerTarget &&
+      timePicker.target === null &&
       !fixtureStartDatePickerVisible &&
       !rescheduleDatePickerVisible &&
       !leagueMatchDatePickerVisible ? (
@@ -5173,17 +5131,17 @@ export default function LeagueFixtureScreen({ navigation, route }) {
 
       <BottomQuickActionsBar navigation={navigation} />
 
-      {timePickerTarget ? (
+      {timePicker.target !== null ? (
         <View style={styles.timePickerOverlayWrap}>
           <DateTimePicker
             display={Platform.OS === "ios" ? "spinner" : "clock"}
             is24Hour
             mode="time"
-            onChange={handleMatchTimePickerChange}
-            value={buildDateFromTime(timePickerTarget.currentValue)}
+            onChange={timePicker.handleChange}
+            value={buildDateFromTime(timePicker.draftValue)}
           />
           {Platform.OS === "ios" ? (
-            <Pressable onPress={closeMatchTimePicker} style={styles.timePickerDoneButton}>
+            <Pressable onPress={timePicker.confirm} style={styles.timePickerDoneButton}>
               <Text style={styles.timePickerDoneButtonText}>Listo</Text>
             </Pressable>
           ) : null}
