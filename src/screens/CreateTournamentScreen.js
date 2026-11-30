@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
+  Alert,
   Image,
   Modal,
   Platform,
@@ -34,6 +35,7 @@ import {
 import {
   createMultipleTournaments,
   createTournament,
+  listTournamentsByBatchId,
   TOURNAMENT_BUILD_MODE_OPTIONS,
   TOURNAMENT_GROUP_SIZE_OPTIONS,
   TOURNAMENT_PAIR_CONFIRMATION_OPTIONS,
@@ -46,6 +48,7 @@ import {
   LEAGUE_SUM_TARGET_OPTIONS,
 } from "../services/leaguesService";
 import { createEmptyComplex, normalizeComplex } from "../services/organizerService";
+import { buildTournamentDayOptions } from "../services/tournamentAvailabilityService";
 import { auth } from "../../services/firebaseConfig";
 
 const CATEGORY_MODE_OPTIONS = [
@@ -1031,6 +1034,51 @@ export default function CreateTournamentScreen({ navigation, route }) {
       return;
     }
 
+    // Si se estan editando las fechas de un torneo que ya existe, avisar y
+    // ofrecer borrar las franjas de horario de cancha (Preferencias) que
+    // queden fuera del nuevo rango (antes no se avisaba nada: esas franjas
+    // quedaban guardadas con un dia que ya no pertenece al torneo).
+    // allowedDayKeysAfterSave queda disponible mas abajo para aplicar el
+    // recorte al guardar.
+    let allowedDayKeysAfterSave = null;
+
+    if (isEditingDraft) {
+      const datesChanged =
+        Number(editingTournament?.startDateMillis || 0) !== Number(form.startDateMillis || 0) ||
+        Number(editingTournament?.endDateMillis || 0) !== Number(form.endDateMillis || 0);
+
+      if (datesChanged) {
+        const nextDayOptions = buildTournamentDayOptions({
+          startDateMillis: form.startDateMillis,
+          endDateMillis: form.endDateMillis,
+        });
+        allowedDayKeysAfterSave = new Set(nextDayOptions.map((day) => day.key));
+        const existingSchedules = Array.isArray(editingTournament?.fixtureSetup?.zoneVenueSchedules)
+          ? editingTournament.fixtureSetup.zoneVenueSchedules
+          : [];
+        const outOfRangeCount = existingSchedules.filter(
+          (schedule) => schedule?.dayKey && !allowedDayKeysAfterSave.has(schedule.dayKey)
+        ).length;
+
+        if (outOfRangeCount > 0) {
+          const confirmedDateChange = await new Promise((resolve) => {
+            Alert.alert(
+              "Franjas fuera de las nuevas fechas",
+              `Al cambiar las fechas, ${outOfRangeCount} franja${outOfRangeCount === 1 ? "" : "s"} de horario de cancha de Preferencias queda${outOfRangeCount === 1 ? "" : "n"} fuera del nuevo rango y se va${outOfRangeCount === 1 ? "" : "n"} a borrar. ¿Continuar?`,
+              [
+                { onPress: () => resolve(false), style: "cancel", text: "Cancelar" },
+                { onPress: () => resolve(true), style: "destructive", text: "Borrar y continuar" },
+              ]
+            );
+          });
+
+          if (!confirmedDateChange) {
+            return;
+          }
+        }
+      }
+    }
+
     try {
       setSubmitting(true);
 
@@ -1063,6 +1111,29 @@ export default function CreateTournamentScreen({ navigation, route }) {
         null,
         userData?.tournamentFixtureDefaults || null
       );
+
+      // buildPayloadFromForm siempre arma fixtureSetup desde los defaults
+      // GENERALES del organizador (mode/pathType/duracion de partido), sin
+      // importar si se esta creando un torneo nuevo o editando uno
+      // existente. Al editar, eso borraba por completo el fixtureSetup
+      // real del torneo (zoneVenueSchedules, zonePlanning, etc.) cada vez
+      // que se guardaban cambios de datos basicos (nombre, fechas, sedes).
+      // Al editar, se preserva el fixtureSetup existente del torneo (y
+      // ahi, si cambiaron las fechas y el organizador confirmo el aviso de
+      // arriba, se recortan las franjas de sede que quedaron fuera del
+      // nuevo rango).
+      if (isEditingDraft) {
+        const existingFixtureSetup = editingTournament?.fixtureSetup || {};
+        basePayload.fixtureSetup = allowedDayKeysAfterSave
+          ? {
+              ...existingFixtureSetup,
+              zoneVenueSchedules: (Array.isArray(existingFixtureSetup.zoneVenueSchedules)
+                ? existingFixtureSetup.zoneVenueSchedules
+                : []
+              ).filter((schedule) => !schedule?.dayKey || allowedDayKeysAfterSave.has(schedule.dayKey)),
+            }
+          : existingFixtureSetup;
+      }
       let createdTournamentId = "";
       let createdTournament = null;
 
@@ -1074,6 +1145,32 @@ export default function CreateTournamentScreen({ navigation, route }) {
           editingTournament
         );
         createdTournamentId = createdTournament?.id || "";
+
+        // Si este torneo es parte de un evento multi-categoria y las
+        // fechas cambiaron, propagar la nueva fecha a las categorias
+        // hermanas (antes quedaban con la fecha vieja, desincronizadas).
+        // No se les toca el fixtureSetup: cada categoria conserva sus
+        // propias franjas de cancha, solo se actualiza el rango de fechas.
+        if (allowedDayKeysAfterSave && editingTournament?.creationBatchId) {
+          try {
+            const siblings = await listTournamentsByBatchId(editingTournament.creationBatchId);
+            await Promise.all(
+              siblings
+                .filter((sibling) => sibling.id !== editingTournament.id)
+                .map((sibling) =>
+                  updateTournament(
+                    sibling.id,
+                    organizer,
+                    { startDateMillis: form.startDateMillis, endDateMillis: form.endDateMillis },
+                    sibling
+                  )
+                )
+            );
+          } catch {
+            // Si falla la propagacion, esta categoria ya quedo guardada
+            // igual; el organizador puede corregir las hermanas a mano.
+          }
+        }
       } else if (form.creationMode === "multiple") {
         const quantity = Number.parseInt(form.quantity || "0", 10) || 0;
         const createdTournaments = await createMultipleTournaments(

@@ -1088,6 +1088,23 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
       : tournament?.fixtureSetup?.zoneVenueSchedules || [];
     return (Array.isArray(schedules) ? schedules : []).filter((schedule) => schedule.useForZones);
   }, [tournament?.creationBatchId, tournament?.fixtureSetup?.zoneVenueSchedules, eventVenueSchedules]);
+  // Dias de la grilla: solo los que tienen al menos una franja de cancha
+  // real cargada (no todos los dias del rango del torneo) - antes se
+  // mostraba un chip para cada dia del torneo aunque no tuviera ninguna
+  // franja configurada.
+  const gridDayOptions = useMemo(
+    () => tournamentDayOptions.filter((day) => getHourColumnsForDay(effectiveVenueSchedules, day.key).length > 0),
+    [tournamentDayOptions, effectiveVenueSchedules]
+  );
+
+  useEffect(() => {
+    if (!gridDayOptions.length) {
+      return;
+    }
+    if (!gridDayOptions.some((day) => day.key === selectedDayKey)) {
+      setSelectedDayKey(gridDayOptions[0].key);
+    }
+  }, [gridDayOptions, selectedDayKey]);
   const tournamentRuleSet = useMemo(() => getTournamentRuleSet(tournament || {}), [tournament]);
   const zoneMatchFormat = useMemo(() => getTournamentZoneMatchFormat(tournament || {}), [tournament]);
   const usesSuperTieBreak = zoneMatchFormat === "super_tiebreak";
@@ -2685,7 +2702,7 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
               contentContainerStyle={styles.dayScrollContent}
             >
               <View style={styles.dayRow}>
-                {tournamentDayOptions.map((day) => {
+                {gridDayOptions.map((day) => {
                   const isActive = selectedDayKey === day.key;
 
                   return (
@@ -3569,7 +3586,7 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
               </View>
             ) : null}
             <View style={styles.dayPickerOptions}>
-              {tournamentDayOptions.map((day) => {
+              {gridDayOptions.map((day) => {
                 const isSelected = day.key === zoneDayPickerTarget?.currentDayKey;
 
                 return (
