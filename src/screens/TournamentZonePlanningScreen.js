@@ -1690,6 +1690,36 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
     return unsubscribe;
   }, [navigation, hasUnsavedChanges]);
 
+  // Cambiar de categoria (header) solo cambia el parametro tournamentId de
+  // ESTA MISMA pantalla (useTournamentCategorySwitcher nunca navega a otra
+  // pantalla), pero antes recargaba la categoria activa sin avisar: si tenia
+  // cambios propios sin guardar, se perdian en silencio (a diferencia de las
+  // hermanas tocadas, que quedan en touchedSiblingCategoryIds y sobreviven el
+  // cambio). Mismo mecanismo de confirmacion que el aviso al salir (Alert.alert).
+  const handleSelectCategory = useCallback(
+    (nextTournamentId) => {
+      if (!nextTournamentId || nextTournamentId === tournamentId) {
+        return;
+      }
+
+      const activeHasUnsavedChanges = !areJsonEqual(zonePlanning, savedPlanningRef.current);
+      if (!activeHasUnsavedChanges) {
+        onSelectCategory(nextTournamentId);
+        return;
+      }
+
+      Alert.alert(
+        "Tenes cambios sin guardar",
+        "Si cambiás de categoría ahora vas a perder el armado que todavía no guardaste en esta categoría.",
+        [
+          { style: "cancel", text: "Seguir editando" },
+          { onPress: () => onSelectCategory(nextTournamentId), style: "destructive", text: "Cambiar sin guardar" },
+        ]
+      );
+    },
+    [onSelectCategory, tournamentId, zonePlanning]
+  );
+
   const unassignedRegistrations = useMemo(
     () => confirmedRegistrations.filter((registration) => !assignedIds.has(registration.id)),
     [assignedIds, confirmedRegistrations]
@@ -2592,6 +2622,16 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
     return count;
   };
 
+  const getSiblingCategoryLabel = (siblingId) => {
+    const entry = siblingCategoriesData[siblingId];
+    return (
+      entry?.tournament?.compositionConfig?.label ||
+      entry?.tournament?.compositionLabel ||
+      entry?.tournament?.categoryLabel ||
+      "Categoria"
+    );
+  };
+
   const buildSavePrompt = (confirmed = false) => {
     const changeType = getZonePlanningChangeType(savedPlanningRef.current, zonePlanning);
     const unassignedNames = unassignedRegistrations.map(
@@ -2599,24 +2639,48 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
     );
     const hasUnassignedPairs = unassignedNames.length > 0;
     const conflictCount = confirmed ? countConflictedMatches() : 0;
+    const touchedSiblingIdsList = Array.from(touchedSiblingCategoryIds);
+
+    // Si no hay NADA para guardar (ni en la categoria activa ni en
+    // hermanas tocadas), no tiene sentido preguntar nada.
+    if (changeType === "none" && !hasUnassignedPairs && !conflictCount && !touchedSiblingIdsList.length) {
+      return null;
+    }
+
+    // "Se va a guardar en: ..." - antes esto no se mostraba para nada: si
+    // la categoria activa no tenia cambios propios pero SI una hermana
+    // tocada, ni siquiera se preguntaba (se guardaba todo en silencio).
+    const allTouchedLabels = [
+      ...(changeType !== "none" || hasUnassignedPairs || conflictCount ? [tournamentCategoryLabel || "Esta categoria"] : []),
+      ...touchedSiblingIdsList.map(getSiblingCategoryLabel),
+    ];
+    const categoriesLine = allTouchedLabels.length > 1 ? `Se va a guardar en: ${allTouchedLabels.join(", ")}.\n\n` : "";
+
     const conflictMessage =
       conflictCount > 0
         ? `Hay ${conflictCount} partido${conflictCount === 1 ? "" : "s"} con conflicto de horario. ¿Guardar igual?\n\n`
         : "";
 
-    if (changeType === "none" && !hasUnassignedPairs && !conflictCount) {
-      return null;
-    }
-
     const unassignedMessage = hasUnassignedPairs
       ? `\n\nQuedan ${unassignedNames.length} pareja${unassignedNames.length === 1 ? "" : "s"} sin zona: ${unassignedNames.join(" / ")}.`
       : "";
+
+    // Si la categoria activa no tiene cambios propios pero hay hermanas
+    // tocadas, se pregunta igual (antes se saltaba directo a guardar).
+    if (changeType === "none" && touchedSiblingIdsList.length) {
+      return {
+        confirmed,
+        confirmLabel: confirmed ? "Sí, aplicar cambios" : "Sí, guardar",
+        message: `${categoriesLine}${conflictMessage}No hay cambios nuevos en esta categoria, pero si en las hermanas tocadas.${unassignedMessage}\n\n¿Guardar?`,
+        title: conflictCount > 0 ? "Hay conflictos de horario" : confirmed ? "Aplicar cambios al fixture" : "Guardar borrador",
+      };
+    }
 
     if (changeType === "none") {
       return {
         confirmed,
         confirmLabel: "Guardar igual",
-        message: `${conflictMessage}No hay cambios en el armado respecto al ultimo guardado.${unassignedMessage}\n\n¿Queres guardar de todos modos?`,
+        message: `${categoriesLine}${conflictMessage}No hay cambios en el armado respecto al ultimo guardado.${unassignedMessage}\n\n¿Queres guardar de todos modos?`,
         title: conflictCount > 0 ? "Hay conflictos de horario" : "Sin cambios nuevos",
       };
     }
@@ -2625,7 +2689,7 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
       return {
         confirmed,
         confirmLabel: confirmed ? "Sí, establecer" : "Sí, guardar",
-        message: `${conflictMessage}Estás agregando nuevas parejas o zonas al armado existente. Las zonas ya guardadas no se van a modificar.${unassignedMessage}`,
+        message: `${categoriesLine}${conflictMessage}Estás agregando nuevas parejas o zonas al armado existente. Las zonas ya guardadas no se van a modificar.${unassignedMessage}`,
         title: conflictCount > 0 ? "Hay conflictos de horario" : confirmed ? "Agregar al fixture" : "Guardar borrador",
       };
     }
@@ -2634,8 +2698,8 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
       confirmed,
       confirmLabel: confirmed ? "Sí, aplicar cambios" : "Sí, guardar",
       message: confirmed
-        ? `${conflictMessage}Modificaste horarios, parejas o la configuración de zonas ya guardadas. Al confirmar, el fixture del torneo se va a actualizar y volverás a la pantalla anterior.${unassignedMessage}`
-        : `Modificaste horarios, parejas o la configuración de zonas ya guardadas. Al guardar, los cambios quedan como borrador sin afectar el fixture actual.${unassignedMessage}`,
+        ? `${categoriesLine}${conflictMessage}Modificaste horarios, parejas o la configuración de zonas ya guardadas. Al confirmar, el fixture del torneo se va a actualizar y volverás a la pantalla anterior.${unassignedMessage}`
+        : `${categoriesLine}Modificaste horarios, parejas o la configuración de zonas ya guardadas. Al guardar, los cambios quedan como borrador sin afectar el fixture actual.${unassignedMessage}`,
       title: conflictCount > 0 ? "Hay conflictos de horario" : confirmed ? "Aplicar cambios al fixture" : "Guardar borrador",
     };
   };
@@ -2675,7 +2739,7 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
               categoryOptions={categoryOptions}
               compactFriendly
               endDateMillis={tournament?.endDateMillis || 0}
-              onSelectCategory={onSelectCategory}
+              onSelectCategory={handleSelectCategory}
               organizerLogoUrl={
                 tournament?.organizerLogoUrl ||
                 ((tournament?.organizerId === userData?.uid || tournament?.createdBy === userData?.uid)
