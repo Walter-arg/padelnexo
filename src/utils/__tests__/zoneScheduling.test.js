@@ -233,6 +233,59 @@ test("buildAutoMatchSchedules: zona de 4 agenda G vs G y P vs P en secuencia, pe
   assert.equal(pvpStart, gvgStart + durationMinutes, "P vs P tiene que arrancar justo cuando termina G vs G");
 });
 
+// Regresion: el boton "Armado automatico" de la app reportaba exito aunque
+// no se haya asignado ningun horario, porque needsReviewCount quedaba en 0
+// tanto cuando todo salia bien como cuando buildZoneMatchSchedulingSlots no
+// generaba NINGUN slot (franja mas corta que la duracion de partido). La
+// pantalla ahora chequea buildZoneMatchSchedulingSlots(...).length por su
+// cuenta antes de llamar a esta funcion (ver TournamentFixtureScreen.js),
+// pero este test documenta el comportamiento exacto que esa pantalla tiene
+// que detectar: zonas devueltas SIN CAMBIOS, needsReviewCount 0.
+test("buildAutoMatchSchedules: flujo completo - si la franja cargada es mas corta que la duracion de partido, no asigna NADA (zonas sin cambios, needsReviewCount 0, no explota)", () => {
+  const registrationsById = new Map([
+    ["p1", { availability: {} }], ["p2", { availability: {} }], ["p3", { availability: {} }], ["p4", { availability: {} }],
+  ]);
+  const zones = [makeZone("zone-a", "Zona A", ["p1", "p2", "p3", "p4"])];
+  const venueSchedules = [makeVenueSchedule("2026-03-06", "19:00", "20:00", 1)]; // 60 min, partidos de 75
+
+  const slots = buildZoneMatchSchedulingSlots(venueSchedules, 75);
+  assert.equal(slots.length, 0, "una franja de 60 min no puede generar ningun slot de 75 min");
+
+  const { zones: scheduled, unassignedCount, needsReviewCount } = buildAutoMatchSchedules(zones, registrationsById, venueSchedules, 75);
+  assert.deepEqual(scheduled, zones, "sin slots, las zonas vuelven exactamente como entraron (ningun matchSchedule asignado)");
+  assert.equal(unassignedCount, 0);
+  assert.equal(needsReviewCount, 0);
+});
+
+// Flujo completo real: zonas armadas desde cero (sin matchSchedules previos)
+// + franja que SI alcanza para la duracion configurada -> todos los
+// partidos de las 2 zonas quedan con horario, sin pisarse cancha/pareja.
+test("buildAutoMatchSchedules: flujo completo - 2 zonas de 4 recien armadas quedan con los 8 partidos agendados sin pisarse", () => {
+  const registrationsById = new Map(
+    ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8"].map((id) => [id, { availability: {} }])
+  );
+  const zones = [
+    makeZone("zone-a", "Zona A", ["p1", "p2", "p3", "p4"]),
+    makeZone("zone-b", "Zona B", ["p5", "p6", "p7", "p8"]),
+  ];
+  const venueSchedules = [makeVenueSchedule("2026-03-06", "09:00", "23:00", 2)];
+
+  const { zones: scheduled, unassignedCount, needsReviewCount } = buildAutoMatchSchedules(zones, registrationsById, venueSchedules, 75);
+
+  assert.equal(unassignedCount, 0);
+  assert.equal(needsReviewCount, 0);
+  const seenSlots = new Set();
+  for (const zone of scheduled) {
+    for (const matchKey of ["1 vs 2", "3 vs 4", "G vs G", "P vs P"]) {
+      const match = zone.matchSchedules[matchKey];
+      assert.ok(match?.dayKey && match?.startTime && match?.venueId, `${zone.id} ${matchKey} deberia tener horario`);
+      const slotKey = `${match.dayKey}|${match.startTime}|${match.venueId}|${match.courtIndex}`;
+      assert.ok(!seenSlots.has(slotKey), `${slotKey} no deberia repetirse entre partidos de zonas distintas`);
+      seenSlots.add(slotKey);
+    }
+  }
+});
+
 test("buildAutoMatchSchedules: si las dos parejas cargaron disponibilidad que nunca coincide, el partido se agenda igual (nivel 2) y queda contado como needsReview", () => {
   const registrationsById = new Map([
     ["p1", { availability: { "2026-03-06": { quickSlots: ["morning"], customSlots: [] } } }],

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   Animated,
   Image,
   KeyboardAvoidingView,
@@ -1271,6 +1270,20 @@ function buildAutomaticZonePlanning(registrations = [], recommendation = {}) {
       };
     }),
   };
+}
+
+// Cuenta cuantos partidos (de todas las zonas) ya tienen un horario asignado
+// (dayKey presente en su matchSchedule). Antes el "armado automatico" se
+// consideraba exitoso con solo mirar needsReviewCount === 0, pero
+// buildAutoMatchSchedules/buildAutoMatchSchedulesAcrossZones devuelven las
+// zonas SIN CAMBIOS (needsReviewCount: 0 tambien) cuando las franjas
+// cargadas no generan ningun slot utilizable (ver zoneScheduling.js) - eso
+// se reportaba como exito aunque no se haya asignado nada.
+function countScheduledMatches(zones = []) {
+  return (Array.isArray(zones) ? zones : []).reduce(
+    (total, zone) => total + Object.values(zone.matchSchedules || {}).filter((schedule) => schedule?.dayKey).length,
+    0
+  );
 }
 
 // buildAutoMatchSchedules y buildAutoMatchSchedulesAcrossZones ahora viven
@@ -7587,10 +7600,12 @@ export default function TournamentFixtureScreen({ navigation, route }) {
       setSavingKey("zones");
       const basePlanning = buildAutomaticZonePlanning(confirmedRegistrations, recommendation);
       const activeVenueSchedules = zoneVenueSchedules.filter((s) => s.useForZones);
+      const hasSchedulableSlots =
+        buildZoneMatchSchedulingSlotsShared(activeVenueSchedules, currentZoneMatchDurationMinutes).length > 0;
       let finalZonePlanning = basePlanning;
       let needsReviewCount = 0;
 
-      if (activeVenueSchedules.length) {
+      if (hasSchedulableSlots) {
         const result = buildAutoMatchSchedules(
           basePlanning.zones,
           registrationsById,
@@ -7633,16 +7648,19 @@ export default function TournamentFixtureScreen({ navigation, route }) {
       setZonePlanningDraft(null);
       setActiveSection("newzones");
       const ruleSetLabel = selectedRuleSet === "apa" ? "Torneo APA" : "Torneo FAP";
-      const scheduleMsg = !activeVenueSchedules.length
-        ? "Las zonas quedaron creadas. Configura la disponibilidad de sede en Preferencias para asignar horarios automaticamente."
-        : needsReviewCount > 0
-        ? `Las zonas quedaron creadas con horarios asignados. ${needsReviewCount} partido(s) quedaron con advertencias. Revisalos en Editar zonas.`
-        : "Las zonas quedaron creadas y los horarios asignados segun disponibilidad de parejas y sede.";
+      const scheduledCount = countScheduledMatches(finalZonePlanning.zones);
+      const scheduleMsg = !hasSchedulableSlots
+        ? !activeVenueSchedules.length
+          ? "Se armaron las zonas. Carga los horarios de las sedes en Preferencias (con el uso \"Zonas\" activado) para asignar partidos automaticamente."
+          : `Se armaron las zonas, pero ninguna franja cargada tiene al menos ${currentZoneMatchDurationMinutes} minutos libres para un partido. Revisa los horarios de sede en Preferencias.`
+        : `Se armaron ${finalZonePlanning.zones.length} zona(s) y se asignaron ${scheduledCount} partido(s).${
+            needsReviewCount > 0 ? ` ${needsReviewCount} quedaron con advertencias: revisalos en Editar zonas.` : ""
+          }`;
       setFeedback({
         visible: true,
         title: `Zonas creadas · ${ruleSetLabel}`,
         message: scheduleMsg,
-        tone: "success",
+        tone: !hasSchedulableSlots || needsReviewCount > 0 ? "warning" : "success",
       });
     } catch (error) {
       setFeedback({
@@ -7674,6 +7692,8 @@ export default function TournamentFixtureScreen({ navigation, route }) {
 
       const siblings = await listTournamentsByBatchId(eventBatchId);
       const activeVenueSchedules = zoneVenueSchedules.filter((s) => s.useForZones);
+      const hasSchedulableSlots =
+        buildZoneMatchSchedulingSlotsShared(activeVenueSchedules, currentZoneMatchDurationMinutes).length > 0;
 
       const skippedLabels = [];
       const combinedRegistrationsById = new Map();
@@ -7731,7 +7751,7 @@ export default function TournamentFixtureScreen({ navigation, route }) {
       let finalCombinedZones = combinedZones;
       let needsReviewCount = 0;
 
-      if (activeVenueSchedules.length) {
+      if (hasSchedulableSlots) {
         const result = buildAutoMatchSchedulesAcrossZones(
           combinedZones,
           combinedRegistrationsById,
@@ -7782,11 +7802,14 @@ export default function TournamentFixtureScreen({ navigation, route }) {
       setZonePlanningDraft(null);
       setActiveSection("newzones");
 
-      const scheduleMsg = !activeVenueSchedules.length
-        ? "Las zonas del evento quedaron creadas. Configura la disponibilidad de sede en Preferencias para asignar horarios automaticamente."
-        : needsReviewCount > 0
-        ? `Las zonas del evento quedaron creadas con horarios asignados sin pisarse entre categorias. ${needsReviewCount} partido(s) quedaron con advertencias. Revisalos en Editar zonas.`
-        : "Las zonas del evento quedaron creadas y los horarios asignados entre todas las categorias sin pisarse.";
+      const totalScheduledCount = countScheduledMatches(finalCombinedZones);
+      const scheduleMsg = !hasSchedulableSlots
+        ? !activeVenueSchedules.length
+          ? "Se armaron las zonas del evento. Carga los horarios de las sedes en Preferencias (con el uso \"Zonas\" activado) para asignar partidos automaticamente."
+          : `Se armaron las zonas del evento, pero ninguna franja cargada tiene al menos ${currentZoneMatchDurationMinutes} minutos libres para un partido. Revisa los horarios de sede en Preferencias.`
+        : `Se armaron ${finalCombinedZones.length} zona(s) del evento y se asignaron ${totalScheduledCount} partido(s) sin pisarse entre categorias.${
+            needsReviewCount > 0 ? ` ${needsReviewCount} quedaron con advertencias: revisalos en Editar zonas.` : ""
+          }`;
 
       setFeedback({
         visible: true,
@@ -7794,7 +7817,7 @@ export default function TournamentFixtureScreen({ navigation, route }) {
         message: skippedLabels.length
           ? `${scheduleMsg} No se armaron zonas para: ${skippedLabels.join(", ")} (todavia no llegan a 6 parejas confirmadas).`
           : scheduleMsg,
-        tone: needsReviewCount > 0 || skippedLabels.length ? "warning" : "success",
+        tone: !hasSchedulableSlots || needsReviewCount > 0 || skippedLabels.length ? "warning" : "success",
       });
     } catch (error) {
       setFeedback({
@@ -7918,14 +7941,12 @@ export default function TournamentFixtureScreen({ navigation, route }) {
     const conflictCount = countZonePlanningConflicts();
 
     if (conflictCount > 0) {
-      Alert.alert(
-        "Hay conflictos de horario",
-        `Hay ${conflictCount} partido${conflictCount === 1 ? "" : "s"} con conflicto de horario. ¿Guardar igual?`,
-        [
-          { style: "cancel", text: "Cancelar" },
-          { onPress: () => performSaveZonePlanningChanges(), text: "Guardar igual" },
-        ]
-      );
+      setConfirmFixtureAction({
+        title: "Hay conflictos de horario",
+        message: `Hay ${conflictCount} partido${conflictCount === 1 ? "" : "s"} con conflicto de horario. ¿Guardar igual?`,
+        confirmLabel: "Guardar igual",
+        onConfirm: () => performSaveZonePlanningChanges(),
+      });
       return;
     }
 
@@ -8037,10 +8058,17 @@ export default function TournamentFixtureScreen({ navigation, route }) {
     const reason = result.conflictReason || result.availabilityWarning;
 
     if (reason) {
-      Alert.alert("Horario con conflicto", `${reason}. ¿Asignar igual?`, [
-        { style: "cancel", text: "Cancelar" },
-        { onPress: applyDay, text: "Asignar igual" },
-      ]);
+      // Cierra el selector de dia ANTES de mostrar la confirmacion (no la
+      // apila encima): applyDay usa variables locales (zoneId/matchKey/
+      // dayKey), no el estado del picker, asi que cerrarlo antes no rompe
+      // nada si confirman.
+      closeZonePlanningDayPicker();
+      setConfirmFixtureAction({
+        title: "Horario con conflicto",
+        message: `${reason}. ¿Asignar igual?`,
+        confirmLabel: "Asignar igual",
+        onConfirm: applyDay,
+      });
       return;
     }
 
@@ -8092,10 +8120,12 @@ export default function TournamentFixtureScreen({ navigation, route }) {
     });
 
     if (result.hasConflict) {
-      Alert.alert("Horario con conflicto", `${result.conflictReason}. ¿Asignar igual?`, [
-        { style: "cancel", text: "Cancelar" },
-        { onPress: applyVenue, text: "Asignar igual" },
-      ]);
+      setConfirmFixtureAction({
+        title: "Horario con conflicto",
+        message: `${result.conflictReason}. ¿Asignar igual?`,
+        confirmLabel: "Asignar igual",
+        onConfirm: applyVenue,
+      });
       return;
     }
 
@@ -8123,10 +8153,23 @@ export default function TournamentFixtureScreen({ navigation, route }) {
     const reason = slot.conflictReason || slot.availabilityWarning;
 
     if (reason) {
-      Alert.alert("Horario con conflicto", `${reason}. ¿Asignar igual?`, [
-        { style: "cancel", text: "Cancelar" },
-        { onPress: () => applySelectedZonePlanningSlot(slot), text: "Asignar igual" },
-      ]);
+      // applySelectedZonePlanningSlot lee zonePlanningSlotPickerTarget del
+      // estado (no variables locales), asi que hay que capturarlo ANTES de
+      // cerrar el picker (para no apilar el Modal de confirmacion encima).
+      const target = zonePlanningSlotPickerTarget;
+      setZonePlanningSlotPickerTarget(null);
+      setConfirmFixtureAction({
+        title: "Horario con conflicto",
+        message: `${reason}. ¿Asignar igual?`,
+        confirmLabel: "Asignar igual",
+        onConfirm: () =>
+          updateZonePlanningMatchSchedule(target.zoneId, target.matchKey, {
+            dayKey: slot.dayKey,
+            startTime: formatMinutesToTime(slot.startMinutes),
+            venueId: slot.venueId,
+            courtIndex: slot.courtIndex,
+          }),
+      });
       return;
     }
 
@@ -8198,10 +8241,15 @@ export default function TournamentFixtureScreen({ navigation, route }) {
     const reason = result.conflictReason || result.availabilityWarning;
 
     if (reason) {
-      Alert.alert("Horario con conflicto", `${reason}. ¿Asignar igual?`, [
-        { style: "cancel", text: "Cancelar" },
-        { onPress: applyTime, text: "Asignar igual" },
-      ]);
+      // El picker de hora se renderiza en linea (sin Modal propio, ver
+      // useTimePickerDraft.js), asi que no hay riesgo de apilar un Modal
+      // encima de otro aca.
+      setConfirmFixtureAction({
+        title: "Horario con conflicto",
+        message: `${reason}. ¿Asignar igual?`,
+        confirmLabel: "Asignar igual",
+        onConfirm: applyTime,
+      });
     } else {
       applyTime();
     }

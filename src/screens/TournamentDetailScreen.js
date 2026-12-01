@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   Image,
   Linking,
+  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -1835,6 +1835,9 @@ export default function TournamentDetailScreen({ navigation, route }) {
     message: "",
     tone: "default",
   });
+  // Modal propio (title/message/confirmLabel/onConfirm) para reemplazar el
+  // Alert.alert nativo de "cambiar de categoria con cambios sin guardar".
+  const [confirmAction, setConfirmAction] = useState(null);
   const initialTabAppliedRef = useRef(false);
   const lastOrganizerAreaPersistedRef = useRef("");
   const { categoryOptions, onSelectCategory: switchCategory } = useTournamentCategorySwitcher(
@@ -1845,18 +1848,12 @@ export default function TournamentDetailScreen({ navigation, route }) {
   const onSelectCategory = useCallback(
     (nextTournamentId) => {
       if (activeTab === "management" && managementDirty) {
-        Alert.alert(
-          "Hay cambios sin guardar",
-          "Si cambias de categoria vas a perder los cambios que no guardaste. ¿Deseas cambiar de todos modos?",
-          [
-            { text: "Cancelar", style: "cancel" },
-            {
-              text: "Cambiar de todos modos",
-              style: "destructive",
-              onPress: () => switchCategory(nextTournamentId),
-            },
-          ]
-        );
+        setConfirmAction({
+          title: "Hay cambios sin guardar",
+          message: "Si cambias de categoria vas a perder los cambios que no guardaste. ¿Deseas cambiar de todos modos?",
+          confirmLabel: "Cambiar de todos modos",
+          onConfirm: () => switchCategory(nextTournamentId),
+        });
         return;
       }
 
@@ -2594,6 +2591,36 @@ export default function TournamentDetailScreen({ navigation, route }) {
         title={feedback.title}
         visible={feedback.visible}
       />
+
+      <Modal
+        animationType="fade"
+        onRequestClose={() => setConfirmAction(null)}
+        transparent
+        visible={Boolean(confirmAction)}
+      >
+        <View style={styles.confirmOverlay}>
+          <Pressable onPress={() => setConfirmAction(null)} style={styles.confirmBackdrop} />
+          <View style={styles.confirmCard}>
+            <Text style={styles.confirmTitle}>{confirmAction?.title || "Confirmar"}</Text>
+            <Text style={styles.confirmMessage}>{confirmAction?.message || "¿Queres continuar?"}</Text>
+            <View style={styles.confirmActions}>
+              <Pressable onPress={() => setConfirmAction(null)} style={styles.confirmCancelButton}>
+                <Text style={styles.confirmCancelButtonText}>Cancelar</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => {
+                  const action = confirmAction?.onConfirm;
+                  setConfirmAction(null);
+                  action?.();
+                }}
+                style={styles.confirmAcceptButton}
+              >
+                <Text style={styles.confirmAcceptButtonText}>{confirmAction?.confirmLabel || "Confirmar"}</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
 
       <BottomQuickActionsBar />
     </SafeAreaView>
@@ -3511,6 +3538,73 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontFamily: "Inter_700Bold",
     marginTop: spacing.sm,
+  },
+  confirmOverlay: {
+    alignItems: "center",
+    backgroundColor: "rgba(15, 23, 20, 0.45)",
+    flex: 1,
+    justifyContent: "center",
+    paddingHorizontal: spacing.lg,
+  },
+  confirmBackdrop: {
+    bottom: 0,
+    left: 0,
+    position: "absolute",
+    right: 0,
+    top: 0,
+  },
+  confirmCard: {
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderRadius: 22,
+    borderWidth: 1,
+    padding: spacing.lg,
+    width: "100%",
+  },
+  confirmTitle: {
+    color: colors.text,
+    fontSize: 20,
+    fontFamily: "Inter_900Black",
+    textAlign: "center",
+  },
+  confirmMessage: {
+    color: colors.muted,
+    fontSize: 14,
+    fontFamily: "Inter_700Bold",
+    lineHeight: 20,
+    marginTop: spacing.sm,
+    textAlign: "center",
+  },
+  confirmActions: {
+    flexDirection: "row",
+    gap: spacing.sm,
+    marginTop: spacing.lg,
+  },
+  confirmCancelButton: {
+    alignItems: "center",
+    backgroundColor: "#EEF3F2",
+    borderRadius: 14,
+    flex: 1,
+    justifyContent: "center",
+    minHeight: 44,
+  },
+  confirmCancelButtonText: {
+    color: colors.primaryDark,
+    fontSize: 13,
+    fontFamily: "Inter_900Black",
+  },
+  confirmAcceptButton: {
+    alignItems: "center",
+    backgroundColor: "#B95555",
+    borderRadius: 14,
+    flex: 1,
+    justifyContent: "center",
+    minHeight: 44,
+  },
+  confirmAcceptButtonText: {
+    color: colors.surface,
+    fontSize: 13,
+    fontFamily: "Inter_900Black",
   },
 });
 

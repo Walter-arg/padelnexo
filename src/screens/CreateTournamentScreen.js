@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  Alert,
   Image,
   Modal,
   Platform,
@@ -670,6 +669,10 @@ export default function CreateTournamentScreen({ navigation, route }) {
   const [multipleConfigs, setMultipleConfigs] = useState(() => syncMultipleConfigs([], 2));
   const [submitting, setSubmitting] = useState(false);
   const [savingTemporaryComplex, setSavingTemporaryComplex] = useState(false);
+  // Modal propio (title/message/confirmLabel/onConfirm, resuelve una promesa
+  // boolean) para reemplazar el Alert.alert nativo de "franjas fuera de las
+  // nuevas fechas" en handleSubmit.
+  const [confirmAction, setConfirmAction] = useState(null);
   const [feedback, setFeedback] = useState({
     visible: false,
     title: "",
@@ -1062,14 +1065,13 @@ export default function CreateTournamentScreen({ navigation, route }) {
 
         if (outOfRangeCount > 0) {
           const confirmedDateChange = await new Promise((resolve) => {
-            Alert.alert(
-              "Franjas fuera de las nuevas fechas",
-              `Al cambiar las fechas, ${outOfRangeCount} franja${outOfRangeCount === 1 ? "" : "s"} de horario de cancha de Preferencias queda${outOfRangeCount === 1 ? "" : "n"} fuera del nuevo rango y se va${outOfRangeCount === 1 ? "" : "n"} a borrar. ¿Continuar?`,
-              [
-                { onPress: () => resolve(false), style: "cancel", text: "Cancelar" },
-                { onPress: () => resolve(true), style: "destructive", text: "Borrar y continuar" },
-              ]
-            );
+            setConfirmAction({
+              title: "Franjas fuera de las nuevas fechas",
+              message: `Al cambiar las fechas, ${outOfRangeCount} franja${outOfRangeCount === 1 ? "" : "s"} de horario de cancha de Preferencias queda${outOfRangeCount === 1 ? "" : "n"} fuera del nuevo rango y se va${outOfRangeCount === 1 ? "" : "n"} a borrar. ¿Continuar?`,
+              confirmLabel: "Borrar y continuar",
+              onCancel: () => resolve(false),
+              onConfirm: () => resolve(true),
+            });
           });
 
           if (!confirmedDateChange) {
@@ -1859,6 +1861,51 @@ export default function CreateTournamentScreen({ navigation, route }) {
         title={feedback.title}
         visible={feedback.visible}
       />
+
+      <Modal
+        animationType="fade"
+        onRequestClose={() => {
+          confirmAction?.onCancel?.();
+          setConfirmAction(null);
+        }}
+        transparent
+        visible={Boolean(confirmAction)}
+      >
+        <View style={styles.confirmOverlay}>
+          <Pressable
+            onPress={() => {
+              confirmAction?.onCancel?.();
+              setConfirmAction(null);
+            }}
+            style={styles.confirmBackdrop}
+          />
+          <View style={styles.confirmCard}>
+            <Text style={styles.confirmTitle}>{confirmAction?.title || "Confirmar"}</Text>
+            <Text style={styles.confirmMessage}>{confirmAction?.message || "¿Queres continuar?"}</Text>
+            <View style={styles.confirmActions}>
+              <Pressable
+                onPress={() => {
+                  confirmAction?.onCancel?.();
+                  setConfirmAction(null);
+                }}
+                style={styles.confirmCancelButton}
+              >
+                <Text style={styles.confirmCancelButtonText}>Cancelar</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => {
+                  const action = confirmAction?.onConfirm;
+                  setConfirmAction(null);
+                  action?.();
+                }}
+                style={styles.confirmAcceptButton}
+              >
+                <Text style={styles.confirmAcceptButtonText}>{confirmAction?.confirmLabel || "Confirmar"}</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -2386,6 +2433,69 @@ const styles = StyleSheet.create({
     fontWeight: "900",
     marginBottom: spacing.md,
     textAlign: "center",
+  },
+  confirmOverlay: {
+    alignItems: "center",
+    backgroundColor: "rgba(15, 23, 20, 0.45)",
+    flex: 1,
+    justifyContent: "center",
+    paddingHorizontal: spacing.lg,
+  },
+  confirmBackdrop: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  confirmCard: {
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderRadius: 22,
+    borderWidth: 1,
+    padding: spacing.lg,
+    width: "100%",
+  },
+  confirmTitle: {
+    color: colors.text,
+    fontSize: 20,
+    fontWeight: "900",
+    textAlign: "center",
+  },
+  confirmMessage: {
+    color: colors.muted,
+    fontSize: 14,
+    fontWeight: "700",
+    lineHeight: 20,
+    marginTop: spacing.sm,
+    textAlign: "center",
+  },
+  confirmActions: {
+    flexDirection: "row",
+    gap: spacing.sm,
+    marginTop: spacing.lg,
+  },
+  confirmCancelButton: {
+    alignItems: "center",
+    backgroundColor: "#EEF3F2",
+    borderRadius: 14,
+    flex: 1,
+    justifyContent: "center",
+    minHeight: 44,
+  },
+  confirmCancelButtonText: {
+    color: colors.primaryDark,
+    fontSize: 13,
+    fontWeight: "900",
+  },
+  confirmAcceptButton: {
+    alignItems: "center",
+    backgroundColor: "#B95555",
+    borderRadius: 14,
+    flex: 1,
+    justifyContent: "center",
+    minHeight: 44,
+  },
+  confirmAcceptButtonText: {
+    color: colors.surface,
+    fontSize: 13,
+    fontWeight: "900",
   },
 });
 

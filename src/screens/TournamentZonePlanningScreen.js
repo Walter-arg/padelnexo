@@ -1,7 +1,6 @@
 import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -862,6 +861,10 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
   const [resultEditor, setResultEditor] = useState(null);
   const [zoneDeleteTarget, setZoneDeleteTarget] = useState(null);
   const [confirmArmadoPrompt, setConfirmArmadoPrompt] = useState(null);
+  // Modal propio generico (title/message/confirmLabel/destructive/onConfirm)
+  // para reemplazar los Alert.alert nativos de esta pantalla (disponibilidad,
+  // horario con conflicto, salir sin guardar, cambiar de categoria).
+  const [confirmAction, setConfirmAction] = useState(null);
   // Datos completos (torneo + parejas + zonas) de TODAS las categorias
   // hermanas del evento, para la grilla. Disponibilidad y armado de zona se
   // pueden editar para CUALQUIER categoria desde esta misma pantalla (sin
@@ -1637,27 +1640,25 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
       const timeLabel = `${getWeekdayLabel(selectedDayKey)} ${formatMinutesToTime(hourMinutes)}`;
 
       if (wasAvailable && hasAssignedMatchHere) {
-        Alert.alert(
-          "Tiene un partido asignado",
-          `${label} tiene un partido asignado el ${timeLabel}. ¿Quitar igual esta disponibilidad?`,
-          [
-            { style: "cancel", text: "Cancelar" },
-            { onPress: () => applyToggle(), text: "Quitar igual" },
-          ]
-        );
+        setConfirmAction({
+          title: "Tiene un partido asignado",
+          message: `${label} tiene un partido asignado el ${timeLabel}. ¿Quitar igual esta disponibilidad?`,
+          confirmLabel: "Quitar igual",
+          destructive: true,
+          onConfirm: () => applyToggle(),
+        });
         return;
       }
 
-      Alert.alert(
-        wasAvailable ? "Quitar disponibilidad" : "Agregar disponibilidad",
-        wasAvailable
+      setConfirmAction({
+        title: wasAvailable ? "Quitar disponibilidad" : "Agregar disponibilidad",
+        message: wasAvailable
           ? `¿Quitar la disponibilidad de ${label} el ${timeLabel}?`
           : `¿Agregar disponibilidad para ${label} el ${timeLabel}?`,
-        [
-          { style: "cancel", text: "Cancelar" },
-          { onPress: () => applyToggle(), text: wasAvailable ? "Quitar" : "Agregar" },
-        ]
-      );
+        confirmLabel: wasAvailable ? "Quitar" : "Agregar",
+        destructive: wasAvailable,
+        onConfirm: () => applyToggle(),
+      });
     },
     [selectedDayKey, hasAssignedMatchAtHourFor, tournamentDayOptions, updateRegistrationAvailabilityFor]
   );
@@ -1668,8 +1669,9 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
   );
 
   // Aviso activo al salir con cambios sin guardar (antes solo habia un
-  // cartel pasivo, sin bloquear la navegacion). Usa Alert.alert, igual que
-  // el resto de las confirmaciones de esta pantalla.
+  // cartel pasivo, sin bloquear la navegacion). Usa el modal propio
+  // (confirmAction), igual que el resto de las confirmaciones de esta
+  // pantalla.
   useEffect(() => {
     const unsubscribe = navigation.addListener("beforeRemove", (event) => {
       if (!hasUnsavedChanges) {
@@ -1677,14 +1679,15 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
       }
 
       event.preventDefault();
-      Alert.alert(
-        "Tenes cambios sin guardar",
-        "Si salis ahora vas a perder el armado que todavia no guardaste.",
-        [
-          { style: "cancel", text: "Seguir editando" },
-          { onPress: () => navigation.dispatch(event.data.action), style: "destructive", text: "Salir sin guardar" },
-        ]
-      );
+      closeAuxiliaryPickerModals();
+      setConfirmAction({
+        title: "Tenes cambios sin guardar",
+        message: "Si salis ahora vas a perder el armado que todavia no guardaste.",
+        confirmLabel: "Salir sin guardar",
+        cancelLabel: "Seguir editando",
+        destructive: true,
+        onConfirm: () => navigation.dispatch(event.data.action),
+      });
     });
 
     return unsubscribe;
@@ -1695,7 +1698,7 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
   // pantalla), pero antes recargaba la categoria activa sin avisar: si tenia
   // cambios propios sin guardar, se perdian en silencio (a diferencia de las
   // hermanas tocadas, que quedan en touchedSiblingCategoryIds y sobreviven el
-  // cambio). Mismo mecanismo de confirmacion que el aviso al salir (Alert.alert).
+  // cambio). Mismo mecanismo de confirmacion que el aviso al salir (modal propio).
   const handleSelectCategory = useCallback(
     (nextTournamentId) => {
       if (!nextTournamentId || nextTournamentId === tournamentId) {
@@ -1708,14 +1711,15 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
         return;
       }
 
-      Alert.alert(
-        "Tenes cambios sin guardar",
-        "Si cambiás de categoría ahora vas a perder el armado que todavía no guardaste en esta categoría.",
-        [
-          { style: "cancel", text: "Seguir editando" },
-          { onPress: () => onSelectCategory(nextTournamentId), style: "destructive", text: "Cambiar sin guardar" },
-        ]
-      );
+      closeAuxiliaryPickerModals();
+      setConfirmAction({
+        title: "Tenes cambios sin guardar",
+        message: "Si cambiás de categoría ahora vas a perder el armado que todavía no guardaste en esta categoría.",
+        confirmLabel: "Cambiar sin guardar",
+        cancelLabel: "Seguir editando",
+        destructive: true,
+        onConfirm: () => onSelectCategory(nextTournamentId),
+      });
     },
     [onSelectCategory, tournamentId, zonePlanning]
   );
@@ -2213,10 +2217,25 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
     const reason = slot.conflictReason || slot.availabilityWarning;
 
     if (reason) {
-      Alert.alert("Horario con conflicto", `${reason}. ¿Asignar igual?`, [
-        { style: "cancel", text: "Cancelar" },
-        { onPress: () => applySelectedSlot(slot), text: "Asignar igual" },
-      ]);
+      // Cierra el selector de horario ANTES de mostrar la confirmacion
+      // (en vez de apilar un Modal nuevo encima, que en iOS puede quedar
+      // tapado/inoperable): por eso capturamos el target de antemano en vez
+      // de depender de slotPickerTarget (que closeSlotPicker ya vacio) para
+      // aplicar el horario si confirman.
+      const target = slotPickerTarget;
+      closeSlotPicker();
+      setConfirmAction({
+        title: "Horario con conflicto",
+        message: `${reason}. ¿Asignar igual?`,
+        confirmLabel: "Asignar igual",
+        onConfirm: () =>
+          updateZoneMatchSchedule(target.zoneId, target.matchKey, {
+            startTime: formatMinutesToTime(slot.startMinutes),
+            dayKey: slot.dayKey,
+            venueId: slot.venueId,
+            courtIndex: slot.courtIndex,
+          }),
+      });
       return;
     }
 
@@ -2432,6 +2451,24 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
 
   const closeZoneDayPicker = () => {
     setZoneDayPickerTarget(null);
+  };
+
+  const handleConfirmAction = () => {
+    const action = confirmAction?.onConfirm;
+    setConfirmAction(null);
+    action?.();
+  };
+
+  // Cierra los selectores livianos (sin datos de formulario en progreso) que
+  // podrian estar abiertos antes de mostrar una confirmacion nueva - evita
+  // que en iOS la confirmacion quede tapada o inoperable detras de otro
+  // Modal ya visible (ej. salir de la pantalla o cambiar de categoria con el
+  // selector de dia/horario abierto).
+  const closeAuxiliaryPickerModals = () => {
+    closeSlotPicker();
+    closeZoneDayPicker();
+    setStandingsModalZoneId("");
+    setZoneDeleteTarget(null);
   };
 
   const selectZoneMatchDay = (dayKey) => {
@@ -3901,6 +3938,37 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
               </Pressable>
               <Pressable onPress={confirmPromptArmado} style={styles.deleteConfirmButton}>
                 <Text style={styles.deleteConfirmButtonText}>{confirmArmadoPrompt?.confirmLabel || "Confirmar"}</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
+      <Modal
+        animationType="fade"
+        onRequestClose={() => setConfirmAction(null)}
+        transparent
+        visible={Boolean(confirmAction)}
+      >
+        <View style={styles.deleteModalOverlay}>
+          <Pressable onPress={() => setConfirmAction(null)} style={styles.resultModalBackdrop} />
+          <View style={styles.deleteModalCard}>
+            <Text style={styles.deleteModalTitle}>{confirmAction?.title || "Confirmar"}</Text>
+            <Text style={styles.deleteModalText}>{confirmAction?.message || "¿Queres continuar?"}</Text>
+            <View style={styles.deleteModalActions}>
+              <Pressable onPress={() => setConfirmAction(null)} style={styles.deleteCancelButton}>
+                <Text style={styles.deleteCancelButtonText}>{confirmAction?.cancelLabel || "Cancelar"}</Text>
+              </Pressable>
+              <Pressable
+                onPress={handleConfirmAction}
+                style={confirmAction?.destructive ? styles.deleteConfirmButton : styles.confirmModalButtonPrimary}
+              >
+                <Text
+                  style={
+                    confirmAction?.destructive ? styles.deleteConfirmButtonText : styles.confirmModalButtonPrimaryText
+                  }
+                >
+                  {confirmAction?.confirmLabel || "Confirmar"}
+                </Text>
               </Pressable>
             </View>
           </View>
@@ -5382,6 +5450,19 @@ const styles = StyleSheet.create({
     minHeight: 44,
   },
   deleteConfirmButtonText: {
+    color: colors.surface,
+    fontSize: 13,
+    fontFamily: "Inter_900Black",
+  },
+  confirmModalButtonPrimary: {
+    alignItems: "center",
+    backgroundColor: colors.primaryDark,
+    borderRadius: 14,
+    flex: 1,
+    justifyContent: "center",
+    minHeight: 44,
+  },
+  confirmModalButtonPrimaryText: {
     color: colors.surface,
     fontSize: 13,
     fontFamily: "Inter_900Black",

@@ -1185,9 +1185,7 @@ const styles = StyleSheet.create({
   },
   summaryGrid: {
     flexDirection: "row",
-    flexWrap: "wrap",
-    gap: spacing.sm,
-    justifyContent: "center",
+    gap: spacing.xs,
   },
   summaryItem: {
     alignItems: "center",
@@ -1195,8 +1193,9 @@ const styles = StyleSheet.create({
     borderColor: "#D7E8DF",
     borderRadius: 14,
     borderWidth: 1,
-    minWidth: "30%",
-    paddingHorizontal: spacing.sm,
+    flex: 1,
+    minWidth: 0,
+    paddingHorizontal: 4,
     paddingVertical: spacing.sm,
   },
   summaryLabel: {
