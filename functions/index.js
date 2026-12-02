@@ -63,6 +63,14 @@ exports.submitPublicTournamentRegistration = lazyOnRequest(
   "submitPublicTournamentRegistration"
 );
 
+// Inscripcion publica a ligas via link, sin login (mismo patron que la de
+// torneos arriba).
+exports.getPublicLeagueInfo = lazyOnRequest("./publicLeagueRegistration", "getPublicLeagueInfo");
+exports.submitPublicLeagueRegistration = lazyOnRequest(
+  "./publicLeagueRegistration",
+  "submitPublicLeagueRegistration"
+);
+
 // Permite que la web dispare el mismo aviso push al telefono que la app ya
 // dispara al mandar un mensaje interno (la web no tiene el token push).
 exports.sendPushNotification = lazyOnRequest("./sendPushNotification", "sendPushNotification");
