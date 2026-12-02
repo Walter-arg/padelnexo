@@ -13125,22 +13125,52 @@ export default function TournamentFixtureScreen({ navigation, route }) {
                         </View>
                         <View style={styles.newZoneMatchTable}>
                           <View style={styles.newZoneMatchHeader}>
-                            <AppText style={[styles.newZoneMatchHeaderText, styles.newZoneResultColumn]}>
+                            <AppText
+                              adjustsFontSizeToFit
+                              minimumFontScale={0.75}
+                              numberOfLines={1}
+                              style={[styles.newZoneMatchHeaderText, styles.newZoneResultColumn]}
+                            >
                               RESULTADOS
                             </AppText>
-                            <AppText style={[styles.newZoneMatchHeaderText, styles.newZonePairColumn]}>
+                            <AppText
+                              adjustsFontSizeToFit
+                              minimumFontScale={0.75}
+                              numberOfLines={1}
+                              style={[styles.newZoneMatchHeaderText, styles.newZonePairColumn]}
+                            >
                               PAREJAS
                             </AppText>
-                            <AppText style={[styles.newZoneMatchHeaderText, styles.newZoneDayColumn]}>
+                            <AppText
+                              adjustsFontSizeToFit
+                              minimumFontScale={0.75}
+                              numberOfLines={1}
+                              style={[styles.newZoneMatchHeaderText, styles.newZoneDayColumn]}
+                            >
                               DIA
                             </AppText>
-                            <AppText style={[styles.newZoneMatchHeaderText, styles.newZoneTimeColumn]}>
+                            <AppText
+                              adjustsFontSizeToFit
+                              minimumFontScale={0.75}
+                              numberOfLines={1}
+                              style={[styles.newZoneMatchHeaderText, styles.newZoneTimeColumn]}
+                            >
                               HORA
                             </AppText>
-                            <AppText style={[styles.newZoneMatchHeaderText, styles.newZoneCourtColumn]}>
+                            <AppText
+                              adjustsFontSizeToFit
+                              minimumFontScale={0.75}
+                              numberOfLines={1}
+                              style={[styles.newZoneMatchHeaderText, styles.newZoneCourtColumn]}
+                            >
                               CANCHA
                             </AppText>
-                            <AppText style={[styles.newZoneMatchHeaderText, styles.newZonePlaceColumn]}>
+                            <AppText
+                              adjustsFontSizeToFit
+                              minimumFontScale={0.75}
+                              numberOfLines={1}
+                              style={[styles.newZoneMatchHeaderText, styles.newZonePlaceColumn]}
+                            >
                               SEDE
                             </AppText>
                           </View>
@@ -13210,7 +13240,12 @@ export default function TournamentFixtureScreen({ navigation, route }) {
                                     !canEditFixture ? styles.newZoneEditableCellDisabled : null,
                                   ]}
                                 >
-                                  <AppText numberOfLines={1} style={styles.newZoneMatchCellText}>
+                                  <AppText
+                                    adjustsFontSizeToFit
+                                    minimumFontScale={0.8}
+                                    numberOfLines={1}
+                                    style={styles.newZoneMatchCellText}
+                                  >
                                     {match.dayLabel}
                                   </AppText>
                                 </Pressable>
@@ -13234,7 +13269,12 @@ export default function TournamentFixtureScreen({ navigation, route }) {
                                     !canEditFixture ? styles.newZoneEditableCellDisabled : null,
                                   ]}
                                 >
-                                  <AppText numberOfLines={1} style={styles.newZoneMatchCellText}>
+                                  <AppText
+                                    adjustsFontSizeToFit
+                                    minimumFontScale={0.8}
+                                    numberOfLines={1}
+                                    style={styles.newZoneMatchCellText}
+                                  >
                                     {match.timeLabel}
                                   </AppText>
                                 </Pressable>
@@ -13324,11 +13364,15 @@ export default function TournamentFixtureScreen({ navigation, route }) {
                           >
                             <View style={styles.matchProgramLine1}>
                               <AppText style={styles.matchProgramTimeText}>{row.timeDisplay}</AppText>
-                              <AppText style={styles.matchProgramPairsText} numberOfLines={1}>
-                                {row.pairALabel}{" "}
+                              <View style={styles.matchProgramPairsStack}>
+                                <AppText numberOfLines={1} style={styles.matchProgramPairsText}>
+                                  {row.pairALabel}
+                                </AppText>
                                 <AppText style={styles.matchProgramVsText}>vs</AppText>
-                                {" "}{row.pairBLabel}
-                              </AppText>
+                                <AppText numberOfLines={1} style={styles.matchProgramPairsText}>
+                                  {row.pairBLabel}
+                                </AppText>
+                              </View>
                             </View>
                             <AppText style={styles.matchProgramMetaText} numberOfLines={1}>{row.metaText}</AppText>
                           </View>
@@ -16347,14 +16391,17 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_700Bold",
     width: 62,
   },
+  matchProgramPairsStack: {
+    flex: 1,
+  },
   matchProgramPairsText: {
     color: colors.text,
-    flex: 1,
     fontSize: 10,
   },
   matchProgramVsText: {
     color: "#000",
     fontFamily: "Inter_700Bold",
+    fontSize: 9,
   },
   matchProgramMetaText: {
     color: colors.muted,
@@ -16410,6 +16457,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: 12,
     borderWidth: 1,
+    marginHorizontal: -spacing.sm,
     marginTop: spacing.sm,
     overflow: "hidden",
   },
@@ -16425,7 +16473,7 @@ const styles = StyleSheet.create({
     color: "#1F6D69",
     fontSize: 8,
     fontFamily: "Inter_900Black",
-    paddingHorizontal: 5,
+    paddingHorizontal: 3,
     paddingVertical: 7,
     textAlign: "center",
   },
@@ -16456,7 +16504,7 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontSize: 9,
     fontFamily: "Inter_800ExtraBold",
-    paddingHorizontal: 3,
+    paddingHorizontal: 2,
     textAlign: "center",
   },
   newZoneWinnerPairNumber: {
@@ -16485,7 +16533,7 @@ const styles = StyleSheet.create({
   },
   newZoneTimeColumn: {
     flex: 0.6,
-    minWidth: 34,
+    minWidth: 40,
   },
   newZoneCourtColumn: {
     flex: 0.62,

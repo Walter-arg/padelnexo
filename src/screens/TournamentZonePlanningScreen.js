@@ -3200,10 +3200,10 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                       </View>
                       <View style={styles.zoneMatchTable}>
                         <View style={styles.zoneMatchTableHeader}>
-                          <AppText style={[styles.zoneMatchTableHeaderText, styles.zoneMatchPairColumn]}>PAREJAS</AppText>
-                          <AppText style={[styles.zoneMatchTableHeaderText, styles.zoneMatchDayColumn]}>DIA</AppText>
-                          <AppText style={[styles.zoneMatchTableHeaderText, styles.zoneMatchTimeColumn]}>HORARIO</AppText>
-                          <AppText style={[styles.zoneMatchTableHeaderText, styles.zoneMatchPlaceColumn]}>LUGAR</AppText>
+                          <AppText adjustsFontSizeToFit minimumFontScale={0.75} numberOfLines={1} style={[styles.zoneMatchTableHeaderText, styles.zoneMatchPairColumn]}>PAREJAS</AppText>
+                          <AppText adjustsFontSizeToFit minimumFontScale={0.75} numberOfLines={1} style={[styles.zoneMatchTableHeaderText, styles.zoneMatchDayColumn]}>DIA</AppText>
+                          <AppText adjustsFontSizeToFit minimumFontScale={0.75} numberOfLines={1} style={[styles.zoneMatchTableHeaderText, styles.zoneMatchTimeColumn]}>HORARIO</AppText>
+                          <AppText adjustsFontSizeToFit minimumFontScale={0.75} numberOfLines={1} style={[styles.zoneMatchTableHeaderText, styles.zoneMatchPlaceColumn]}>LUGAR</AppText>
                         </View>
                         {zoneMatchRows.length ? (
                           zoneMatchRows.map((matchLabel) => {
@@ -3217,13 +3217,13 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                               (venue) => venue.id === matchSchedule.venueId
                             );
                             const matchCourtIndex = Number(matchSchedule.courtIndex || 0);
-                            const matchPlaceLabel = matchVenue?.label
-                              ? matchCourtIndex > 0
-                                ? `${matchVenue.label} · C${matchCourtIndex}`
-                                : matchVenue.label
+                            const matchVenueLabel = matchVenue?.label
+                              ? matchVenue.label
                               : tournamentVenueOptions.length
                               ? "Elegir"
                               : "Sin sede";
+                            const matchCourtLabel =
+                              matchVenue?.label && matchCourtIndex > 0 ? `C${matchCourtIndex}` : "";
                             const matchConflict = getMatchConflict(zone, matchLabel);
 
                             return (
@@ -3250,7 +3250,12 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                                     onPress={() => openZoneDayPicker(zone, matchLabel)}
                                     style={[styles.zoneMatchDayButton, styles.zoneMatchDayColumn]}
                                   >
-                                    <AppText style={styles.zoneMatchDayButtonText}>
+                                    <AppText
+                                      adjustsFontSizeToFit
+                                      minimumFontScale={0.8}
+                                      numberOfLines={1}
+                                      style={styles.zoneMatchDayButtonText}
+                                    >
                                       {getWeekdayLabel(matchSchedule.dayKey)}
                                     </AppText>
                                   </Pressable>
@@ -3267,7 +3272,12 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                                     }
                                     style={[styles.zoneMatchTimeButton, styles.zoneMatchTimeColumn]}
                                   >
-                                    <AppText style={styles.zoneMatchTimeButtonText}>
+                                    <AppText
+                                      adjustsFontSizeToFit
+                                      minimumFontScale={0.8}
+                                      numberOfLines={1}
+                                      style={styles.zoneMatchTimeButtonText}
+                                    >
                                       {matchSchedule.startTime || "Hora"}
                                     </AppText>
                                   </Pressable>
@@ -3275,9 +3285,19 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                                     onPress={() => openZoneVenuePicker(zone, matchLabel)}
                                     style={[styles.zoneMatchPlaceButton, styles.zoneMatchPlaceColumn]}
                                   >
-                                    <AppText numberOfLines={1} style={styles.zoneMatchPlaceButtonText}>
-                                      {matchPlaceLabel}
+                                    <AppText
+                                      adjustsFontSizeToFit
+                                      minimumFontScale={0.8}
+                                      numberOfLines={1}
+                                      style={styles.zoneMatchPlaceButtonText}
+                                    >
+                                      {matchVenueLabel}
                                     </AppText>
+                                    {matchCourtLabel ? (
+                                      <AppText numberOfLines={1} style={styles.zoneMatchCourtBadgeText}>
+                                        {matchCourtLabel}
+                                      </AppText>
+                                    ) : null}
                                   </Pressable>
                                 </View>
                                 {matchConflict.hasConflict ? (
@@ -4865,6 +4885,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: 12,
     borderWidth: 1,
+    marginHorizontal: -spacing.sm,
     marginTop: spacing.sm,
     overflow: "hidden",
   },
@@ -4879,7 +4900,7 @@ const styles = StyleSheet.create({
     color: colors.primaryDark,
     fontSize: 9,
     fontFamily: "Inter_900Black",
-    paddingHorizontal: 5,
+    paddingHorizontal: 3,
     paddingVertical: 7,
     textAlign: "center",
   },
@@ -4913,7 +4934,7 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontSize: 10,
     fontFamily: "Inter_800ExtraBold",
-    paddingHorizontal: 5,
+    paddingHorizontal: 3,
     textAlign: "center",
   },
   zoneMatchPairsCell: {
@@ -4951,6 +4972,7 @@ const styles = StyleSheet.create({
   },
   zoneMatchTimeColumn: {
     flex: 0.78,
+    minWidth: 42,
   },
   zoneMatchPlaceColumn: {
     flex: 1,
@@ -4992,6 +5014,13 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontSize: 9,
     fontFamily: "Inter_900Black",
+    textAlign: "center",
+  },
+  zoneMatchCourtBadgeText: {
+    color: colors.primaryDark,
+    fontSize: 9,
+    fontFamily: "Inter_900Black",
+    marginTop: 2,
     textAlign: "center",
   },
   zoneMatchTableEmpty: {
