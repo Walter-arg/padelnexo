@@ -110,6 +110,26 @@ export function normalizeZoneVenueSchedules(entries = [], tournamentDayOptions =
     .filter(Boolean);
 }
 
+// normalizeZoneVenueSchedules descarta en silencio una franja cuyo dayKey
+// no esta entre las fechas del torneo (junto con otros motivos de invalidez
+// - sede inexistente, horario invalido). Esta funcion aisla especificamente
+// ese motivo ("fuera de fecha") para poder avisarle al organizador, en vez
+// de que la franja desaparezca sin explicacion entre Armado automatico y
+// Editar zonas. Devuelve los dayKey (sin repetir) que quedaron afuera.
+export function getOutOfRangeScheduleDayKeys(entries = [], tournamentDayOptions = []) {
+  const allowedDayKeys = new Set((Array.isArray(tournamentDayOptions) ? tournamentDayOptions : []).map((day) => day.key));
+  const outOfRangeDayKeys = new Set();
+
+  (Array.isArray(entries) ? entries : []).forEach((entry) => {
+    const dayKey = String(entry?.dayKey || "").trim();
+    if (dayKey && !allowedDayKeys.has(dayKey)) {
+      outOfRangeDayKeys.add(dayKey);
+    }
+  });
+
+  return Array.from(outOfRangeDayKeys);
+}
+
 // Slots de horario/cancha concretos a partir de las franjas de sede. Cada
 // franja genera sus propios slots de forma independiente (en incrementos de
 // `durationMinutes` desde su propio "from" hasta su propio "to"), asi que

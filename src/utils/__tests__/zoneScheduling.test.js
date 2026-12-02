@@ -35,6 +35,7 @@ const {
   parseEndTimeToMinutes,
   doScheduleRangesOverlap,
   normalizeZoneVenueSchedules,
+  getOutOfRangeScheduleDayKeys,
   buildZoneMatchSchedulingSlots,
   buildAvailabilityWarningForParticipants,
   buildAutoMatchSchedules,
@@ -94,6 +95,30 @@ test("regresion: normalizeZoneVenueSchedules ya no rechaza una franja que termin
   );
   assert.equal(result.length, 1, "la franja 18:00-00:00 tiene que sobrevivir, no quedar rechazada");
   assert.equal(result[0].to, "00:00");
+});
+
+// ── getOutOfRangeScheduleDayKeys ──────────────────────────────────────────
+
+test("getOutOfRangeScheduleDayKeys: detecta el dia de una franja que cae fuera de las fechas del torneo", () => {
+  const entries = [
+    { id: "s1", venueId: "v1", dayKey: "2026-03-06", from: "16:00", to: "00:00" },
+    { id: "s2", venueId: "v1", dayKey: "2026-03-09", from: "10:00", to: "14:00" },
+  ];
+  const result = getOutOfRangeScheduleDayKeys(entries, [{ key: "2026-03-06" }, { key: "2026-03-07" }]);
+  assert.deepEqual(result, ["2026-03-09"]);
+});
+
+test("getOutOfRangeScheduleDayKeys: sin franjas fuera de fecha, devuelve vacio", () => {
+  const entries = [{ id: "s1", venueId: "v1", dayKey: "2026-03-06", from: "16:00", to: "00:00" }];
+  assert.deepEqual(getOutOfRangeScheduleDayKeys(entries, [{ key: "2026-03-06" }]), []);
+});
+
+test("getOutOfRangeScheduleDayKeys: no repite el mismo dia dos veces aunque haya varias franjas ese dia", () => {
+  const entries = [
+    { id: "s1", venueId: "v1", dayKey: "2026-03-09", from: "08:00", to: "12:00" },
+    { id: "s2", venueId: "v1", dayKey: "2026-03-09", from: "16:00", to: "00:00" },
+  ];
+  assert.deepEqual(getOutOfRangeScheduleDayKeys(entries, [{ key: "2026-03-06" }]), ["2026-03-09"]);
 });
 
 // ── Flujo completo (normalizeZoneVenueSchedules -> filtro useForZones ->

@@ -65,6 +65,7 @@ import { useTimePickerDraft } from "../hooks/useTimePickerDraft";
 import {
   doScheduleRangesOverlap,
   normalizeZoneVenueSchedules,
+  getOutOfRangeScheduleDayKeys,
   parseEndTimeToMinutes,
   buildZoneMatchSchedulingSlots as buildZoneMatchSchedulingSlotsShared,
   buildAutoMatchSchedules,
@@ -1292,6 +1293,22 @@ function countScheduledMatches(zones = []) {
     (total, zone) => total + Object.values(zone.matchSchedules || {}).filter((schedule) => schedule?.dayKey).length,
     0
   );
+}
+
+// Mensaje de aviso (no bloqueante) para franjas de sede cargadas en un dia
+// fuera de las fechas del torneo - normalizeZoneVenueSchedules ya las
+// excluye solo, pero antes desaparecian sin que el organizador se entere.
+function buildOutOfRangeScheduleMessage(outOfRangeDayKeys = [], tournamentDayOptions = []) {
+  if (!outOfRangeDayKeys.length) {
+    return "";
+  }
+
+  const labels = outOfRangeDayKeys.map((dayKey) => getTournamentDayLabel(dayKey, tournamentDayOptions, "full"));
+  const isPlural = labels.length > 1;
+
+  return `Hay horarios de sede cargados para ${labels.join(", ")}, que ${
+    isPlural ? "están" : "está"
+  } fuera de las fechas del torneo. No se usaron.`;
 }
 
 // buildAutoMatchSchedules y buildAutoMatchSchedulesAcrossZones ahora viven
@@ -5014,6 +5031,11 @@ export default function TournamentFixtureScreen({ navigation, route }) {
   const [deleteModal, setDeleteModal] = useState({ visible: false, zones: false, bracket: false });
   const [expandedVenueScheduleIds, setExpandedVenueScheduleIds] = useState([]);
   const [zoneVenueSchedules, setZoneVenueSchedules] = useState([]);
+  // Dias (dayKey) de franjas de sede cargadas que quedaron afuera porque no
+  // estan entre las fechas del torneo - normalizeZoneVenueSchedules las
+  // descarta en silencio junto con zoneVenueSchedules; esto se usa solo para
+  // avisarle al organizador antes de Armado automatico/Editar zonas.
+  const [outOfRangeScheduleDayKeys, setOutOfRangeScheduleDayKeys] = useState([]);
   const [zoneMatchPickerState, setZoneMatchPickerState] = useState({
     zoneId: "",
     matchId: "",
@@ -5491,6 +5513,7 @@ export default function TournamentFixtureScreen({ navigation, route }) {
           setZoneVenueSchedules((current) =>
             areJsonEqual(current, nextZoneVenueSchedules) ? current : nextZoneVenueSchedules
           );
+          setOutOfRangeScheduleDayKeys(getOutOfRangeScheduleDayKeys(rawSchedules, tournamentDayOptions));
         })
         .catch(() => {});
 
@@ -5508,6 +5531,7 @@ export default function TournamentFixtureScreen({ navigation, route }) {
     setZoneVenueSchedules((current) =>
       areJsonEqual(current, nextZoneVenueSchedules) ? current : nextZoneVenueSchedules
     );
+    setOutOfRangeScheduleDayKeys(getOutOfRangeScheduleDayKeys(fixtureSetup.zoneVenueSchedules, tournamentDayOptions));
   }, [
     tournament?.creationBatchId,
     fixtureSetup.zoneVenueSchedules,
@@ -7849,19 +7873,38 @@ export default function TournamentFixtureScreen({ navigation, route }) {
       ? handleCreateNewAutoZonesForEvent
       : handleCreateNewAutoZones;
 
-    if (!newZonePlanningZones.length) {
-      runAutoZones();
+    const proceed = () => {
+      if (!newZonePlanningZones.length) {
+        runAutoZones();
+        return;
+      }
+
+      setConfirmFixtureAction({
+        title: "Volver a crear zonas automaticas",
+        message: tournament?.creationBatchId
+          ? "Ya hay zonas en Nuevas zonas. Si continuas, se reemplazara el armado automatico/manual guardado de las categorias del evento que tengan 6 o mas parejas confirmadas."
+          : "Ya hay zonas en Nuevas zonas. Si continuas, se reemplazara ese armado automatico/manual guardado.",
+        confirmLabel: "Continuar",
+        onConfirm: runAutoZones,
+      });
+    };
+
+    // Antes esto desaparecia en silencio: una franja cargada para un dia
+    // fuera de las fechas del torneo se descartaba sola (normalizeZoneVenueSchedules)
+    // sin que el organizador se entere de por que "falta" esa franja.
+    if (outOfRangeScheduleDayKeys.length) {
+      setConfirmFixtureAction({
+        title: "Horarios fuera de fecha",
+        message: buildOutOfRangeScheduleMessage(outOfRangeScheduleDayKeys, tournamentDayOptions),
+        confirmLabel: "Ir a Preferencias",
+        cancelLabel: "Entendido, continuar",
+        onConfirm: () => setActiveSection("configuration"),
+        onCancel: proceed,
+      });
       return;
     }
 
-    setConfirmFixtureAction({
-      title: "Volver a crear zonas automaticas",
-      message: tournament?.creationBatchId
-        ? "Ya hay zonas en Nuevas zonas. Si continuas, se reemplazara el armado automatico/manual guardado de las categorias del evento que tengan 6 o mas parejas confirmadas."
-        : "Ya hay zonas en Nuevas zonas. Si continuas, se reemplazara ese armado automatico/manual guardado.",
-      confirmLabel: "Continuar",
-      onConfirm: runAutoZones,
-    });
+    proceed();
   };
 
   const persistZonePlanningUpdate = async (nextPlanning, options = {}) => {
@@ -7946,19 +7989,38 @@ export default function TournamentFixtureScreen({ navigation, route }) {
       return;
     }
 
-    const conflictCount = countZonePlanningConflicts();
+    const proceed = async () => {
+      const conflictCount = countZonePlanningConflicts();
 
-    if (conflictCount > 0) {
+      if (conflictCount > 0) {
+        setConfirmFixtureAction({
+          title: "Hay conflictos de horario",
+          message: `Hay ${conflictCount} partido${conflictCount === 1 ? "" : "s"} con conflicto de horario. ¿Guardar igual?`,
+          confirmLabel: "Guardar igual",
+          onConfirm: () => performSaveZonePlanningChanges(),
+        });
+        return;
+      }
+
+      await performSaveZonePlanningChanges();
+    };
+
+    // Mismo aviso que en Armado automatico: una franja fuera de las fechas
+    // del torneo se descarta en silencio, el organizador merece saberlo
+    // antes de guardar (podria explicar por que un partido no tiene horario).
+    if (outOfRangeScheduleDayKeys.length) {
       setConfirmFixtureAction({
-        title: "Hay conflictos de horario",
-        message: `Hay ${conflictCount} partido${conflictCount === 1 ? "" : "s"} con conflicto de horario. ¿Guardar igual?`,
-        confirmLabel: "Guardar igual",
-        onConfirm: () => performSaveZonePlanningChanges(),
+        title: "Horarios fuera de fecha",
+        message: buildOutOfRangeScheduleMessage(outOfRangeScheduleDayKeys, tournamentDayOptions),
+        confirmLabel: "Ir a Preferencias",
+        cancelLabel: "Entendido, continuar",
+        onConfirm: () => setActiveSection("configuration"),
+        onCancel: proceed,
       });
       return;
     }
 
-    await performSaveZonePlanningChanges();
+    await proceed();
   };
 
   const performSaveZonePlanningChanges = async () => {
@@ -8636,6 +8698,12 @@ export default function TournamentFixtureScreen({ navigation, route }) {
 
   const handleConfirmFixtureAction = () => {
     const nextAction = confirmFixtureAction?.onConfirm;
+    setConfirmFixtureAction(null);
+    nextAction?.();
+  };
+
+  const handleCancelFixtureAction = () => {
+    const nextAction = confirmFixtureAction?.onCancel;
     setConfirmFixtureAction(null);
     nextAction?.();
   };
@@ -14728,12 +14796,12 @@ export default function TournamentFixtureScreen({ navigation, route }) {
 
       <Modal
         animationType="fade"
-        onRequestClose={() => setConfirmFixtureAction(null)}
+        onRequestClose={handleCancelFixtureAction}
         transparent
         visible={Boolean(confirmFixtureAction)}
       >
         <View style={styles.confirmOverlay}>
-          <Pressable onPress={() => setConfirmFixtureAction(null)} style={styles.confirmBackdrop} />
+          <Pressable onPress={handleCancelFixtureAction} style={styles.confirmBackdrop} />
           <View style={styles.confirmCard}>
             <View style={styles.confirmWarningIcon}>
               <Text style={styles.confirmWarningIconText}>!</Text>
@@ -14742,14 +14810,16 @@ export default function TournamentFixtureScreen({ navigation, route }) {
             <Text style={styles.confirmMessage}>{confirmFixtureAction?.message}</Text>
             <View style={styles.confirmActions}>
               <Pressable
-                onPress={() => setConfirmFixtureAction(null)}
+                onPress={handleCancelFixtureAction}
                 style={({ pressed }) => [
                   styles.confirmModalButton,
                   styles.confirmModalButtonSecondary,
                   pressed ? styles.primaryButtonPressed : null,
                 ]}
               >
-                <Text style={styles.confirmModalButtonSecondaryText}>Cancelar</Text>
+                <Text style={styles.confirmModalButtonSecondaryText}>
+                  {confirmFixtureAction?.cancelLabel || "Cancelar"}
+                </Text>
               </Pressable>
               <Pressable
                 onPress={handleConfirmFixtureAction}
