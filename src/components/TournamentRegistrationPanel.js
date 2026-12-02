@@ -2398,6 +2398,42 @@ export default function TournamentRegistrationPanel({
               </Pressable>
             </View>
 
+            {playerCategoryFilter || playerSexFilter || playerCityFilter ? (
+              <View style={styles.pickerActiveFiltersRow}>
+                {playerCategoryFilter ? (
+                  <Pressable
+                    onPress={() => setPlayerCategoryFilter("")}
+                    style={styles.pickerActiveFilterChip}
+                  >
+                    <Text style={styles.pickerActiveFilterChipText}>
+                      Categoría: {playerCategoryFilter}
+                    </Text>
+                    <Ionicons color="#1A7F5A" name="close" size={12} />
+                  </Pressable>
+                ) : null}
+                {playerSexFilter ? (
+                  <Pressable
+                    onPress={() => setPlayerSexFilter("")}
+                    style={styles.pickerActiveFilterChip}
+                  >
+                    <Text style={styles.pickerActiveFilterChipText}>Sexo: {playerSexFilter}</Text>
+                    <Ionicons color="#1A7F5A" name="close" size={12} />
+                  </Pressable>
+                ) : null}
+                {playerCityFilter ? (
+                  <Pressable
+                    onPress={() => setPlayerCityFilter("")}
+                    style={styles.pickerActiveFilterChip}
+                  >
+                    <Text style={styles.pickerActiveFilterChipText}>
+                      Ciudad: {playerCityFilter}
+                    </Text>
+                    <Ionicons color="#1A7F5A" name="close" size={12} />
+                  </Pressable>
+                ) : null}
+              </View>
+            ) : null}
+
             {playerFilterVisible ? (
               <View style={styles.pickerFilterPanel}>
                 {playerCategoryOptions.length > 0 ? (
@@ -2446,6 +2482,13 @@ export default function TournamentRegistrationPanel({
                     value={playerCityFilter}
                   />
                 </View>
+
+                <Pressable
+                  onPress={() => setPlayerFilterVisible(false)}
+                  style={styles.pickerFilterDoneButton}
+                >
+                  <Text style={styles.pickerFilterDoneButtonText}>Listo</Text>
+                </Pressable>
               </View>
             ) : null}
 
@@ -3399,6 +3442,40 @@ const styles = StyleSheet.create({
     fontSize: 13,
     paddingHorizontal: 10,
     paddingVertical: 6,
+  },
+  pickerFilterDoneButton: {
+    alignItems: "center",
+    backgroundColor: "#1A7F5A",
+    borderRadius: 10,
+    paddingVertical: 9,
+  },
+  pickerFilterDoneButtonText: {
+    color: "#FFFFFF",
+    fontSize: 13,
+    fontFamily: "Inter_700Bold",
+    letterSpacing: 0.3,
+  },
+  pickerActiveFiltersRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 6,
+    marginTop: 8,
+  },
+  pickerActiveFilterChip: {
+    alignItems: "center",
+    backgroundColor: "#EAF7EF",
+    borderColor: "#BFE5CD",
+    borderRadius: 99,
+    borderWidth: 1,
+    flexDirection: "row",
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  pickerActiveFilterChipText: {
+    color: "#1A7F5A",
+    fontSize: 12,
+    fontFamily: "Inter_600SemiBold",
   },
   guestSexRow: {
     flexDirection: "row",

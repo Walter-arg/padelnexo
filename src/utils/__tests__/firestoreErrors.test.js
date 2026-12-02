@@ -31,15 +31,15 @@ const { getFriendlyFirestoreErrorMessage } = require("../firestoreErrors.js");
 
 test("getFriendlyFirestoreErrorMessage: permission-denied devuelve el mensaje entendible por defecto", () => {
   const message = getFriendlyFirestoreErrorMessage({ code: "permission-denied", message: "Missing or insufficient permissions." });
-  assert.equal(message, "No tenes permiso para hacer este cambio.");
+  assert.equal(message, "No tenés permiso para hacer este cambio.");
 });
 
 test("getFriendlyFirestoreErrorMessage: permission-denied usa el mensaje personalizado si se pasa uno", () => {
   const message = getFriendlyFirestoreErrorMessage(
     { code: "permission-denied" },
-    { permissionDeniedMessage: "No tenes permiso para editar esta liga." }
+    { permissionDeniedMessage: "No tenés permiso para editar esta liga." }
   );
-  assert.equal(message, "No tenes permiso para editar esta liga.");
+  assert.equal(message, "No tenés permiso para editar esta liga.");
 });
 
 test("getFriendlyFirestoreErrorMessage: otro codigo de error devuelve error.message tal cual", () => {
@@ -54,5 +54,5 @@ test("getFriendlyFirestoreErrorMessage: sin message ni code conocido, devuelve e
 
 test("getFriendlyFirestoreErrorMessage: error undefined no explota, devuelve el fallback por defecto", () => {
   const message = getFriendlyFirestoreErrorMessage(undefined);
-  assert.equal(message, "Intenta nuevamente en unos instantes.");
+  assert.equal(message, "Intentá nuevamente en unos instantes.");
 });

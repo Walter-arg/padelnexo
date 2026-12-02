@@ -7,7 +7,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   TextInput,
   View,
 } from "react-native";
@@ -16,6 +15,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
+import AppText from "../components/AppText";
 import BottomQuickActionsBar, {
   BOTTOM_QUICK_ACTIONS_SPACE,
 } from "../components/BottomQuickActionsBar";
@@ -770,18 +770,18 @@ const PairNameCell = memo(function PairNameCell({
       ]}
     >
       <View style={styles.pairNameCellTopRow}>
-        <Text numberOfLines={2} style={[styles.pairNameCellText, { color: registration.color?.text || colors.text }]}>
+        <AppText numberOfLines={2} style={[styles.pairNameCellText, { color: registration.color?.text || colors.text }]}>
           {registration.shortDisplayLabel || registration.displayLabel}
-        </Text>
+        </AppText>
         {zoneLetter ? (
           <View style={styles.pairNameZoneBadge}>
-            <Text style={styles.pairNameZoneBadgeText}>{zoneLetter}</Text>
+            <AppText style={styles.pairNameZoneBadgeText}>{zoneLetter}</AppText>
           </View>
         ) : null}
       </View>
-      <Text numberOfLines={1} style={[styles.pairNameStatusText, { color: statusColor }]}>
+      <AppText numberOfLines={1} style={[styles.pairNameStatusText, { color: statusColor }]}>
         {hoursStatus.label}
-      </Text>
+      </AppText>
       {isSelected ? (
         <View style={styles.pairNameSelectedBadge}>
           <Ionicons color={colors.surface} name="checkmark" size={10} />
@@ -2766,7 +2766,7 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
         {loading ? (
           <View style={styles.loaderWrap}>
             <ActivityIndicator color={colors.primaryDark} />
-            <Text style={styles.loaderText}>Cargando disponibilidad...</Text>
+            <AppText style={styles.loaderText}>Cargando disponibilidad...</AppText>
           </View>
         ) : (
           <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
@@ -2792,9 +2792,9 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                 .join(":")}
               venue={tournament?.venueLabel || ""}
             >
-              <Text style={styles.helperText}>
+              <AppText style={styles.helperText}>
                 Selecciona las parejas y arma las zonas manualmente.
-              </Text>
+              </AppText>
             </TournamentHeaderCard>
 
             <ScrollView
@@ -2812,21 +2812,21 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                       onPress={() => setSelectedDayKey(day.key)}
                       style={[styles.dayChip, isActive ? styles.dayChipActive : null]}
                     >
-                      <Text style={[styles.dayChipText, isActive ? styles.dayChipTextActive : null]}>
+                      <AppText style={[styles.dayChipText, isActive ? styles.dayChipTextActive : null]}>
                         {getWeekdayLabel(day.key)}
-                      </Text>
-                      <Text style={[styles.dayChipDateText, isActive ? styles.dayChipTextActive : null]}>
+                      </AppText>
+                      <AppText style={[styles.dayChipDateText, isActive ? styles.dayChipTextActive : null]}>
                         {getDayNumberMonthLabel(day.key)}
-                      </Text>
+                      </AppText>
                     </Pressable>
                   );
                 })}
               </View>
             </ScrollView>
 
-            <Text style={styles.instantSaveNote}>
+            <AppText style={styles.instantSaveNote}>
               Los cambios de horario se guardan al instante.
-            </Text>
+            </AppText>
 
             <ScrollView
               horizontal
@@ -2838,9 +2838,9 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                   onPress={() => setGridFilter({ type: "all" })}
                   style={[styles.filterChip, gridFilter.type === "all" ? styles.filterChipActive : null]}
                 >
-                  <Text style={[styles.filterChipText, gridFilter.type === "all" ? styles.filterChipTextActive : null]}>
+                  <AppText style={[styles.filterChipText, gridFilter.type === "all" ? styles.filterChipTextActive : null]}>
                     Todas
-                  </Text>
+                  </AppText>
                 </Pressable>
                 {categoryFilterOptions.map((option) => {
                   const isActive = gridFilter.type === "category" && gridFilter.tournamentId === option.tournamentId;
@@ -2855,9 +2855,9 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                         isActive ? styles.filterChipActive : null,
                       ]}
                     >
-                      <Text style={[styles.filterChipText, isActive ? styles.filterChipTextActive : null]}>
+                      <AppText style={[styles.filterChipText, isActive ? styles.filterChipTextActive : null]}>
                         {option.label} ({option.count})
-                      </Text>
+                      </AppText>
                     </Pressable>
                   );
                 })}
@@ -2865,33 +2865,33 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                   onPress={() => setGridFilter({ type: "problems" })}
                   style={[styles.filterChip, gridFilter.type === "problems" ? styles.filterChipActive : null]}
                 >
-                  <Text style={[styles.filterChipText, gridFilter.type === "problems" ? styles.filterChipTextActive : null]}>
+                  <AppText style={[styles.filterChipText, gridFilter.type === "problems" ? styles.filterChipTextActive : null]}>
                     Con problemas
-                  </Text>
+                  </AppText>
                 </Pressable>
                 <Pressable
                   onPress={() => setGridFilter({ type: "unassigned" })}
                   style={[styles.filterChip, gridFilter.type === "unassigned" ? styles.filterChipActive : null]}
                 >
-                  <Text style={[styles.filterChipText, gridFilter.type === "unassigned" ? styles.filterChipTextActive : null]}>
+                  <AppText style={[styles.filterChipText, gridFilter.type === "unassigned" ? styles.filterChipTextActive : null]}>
                     Sin zona
-                  </Text>
+                  </AppText>
                 </Pressable>
               </View>
             </ScrollView>
 
             {!selectedDayKey ? null : hourColumns.length === 0 ? (
               <View style={styles.gridEmptyWrap}>
-                <Text style={styles.gridEmptyText}>
+                <AppText style={styles.gridEmptyText}>
                   Configura la disponibilidad de sedes/canchas para este dia en Preferencias para ver la grilla.
-                </Text>
+                </AppText>
               </View>
             ) : (
               <View style={styles.newGridCard}>
                 <View style={styles.newGridRow}>
                   <View style={styles.newGridFixedColumn}>
                     <View style={styles.newGridCornerCell}>
-                      <Text style={styles.newGridCornerText}>PAREJA</Text>
+                      <AppText style={styles.newGridCornerText}>PAREJA</AppText>
                     </View>
                     {gridRows.map((row) => {
                       if (row.type === "category-header") {
@@ -2904,13 +2904,13 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                           >
                             <View style={[styles.categoryHeaderBar, { backgroundColor: getCategoryColor(row.colorIndex) }]} />
                             <View style={styles.categoryHeaderTextWrap}>
-                              <Text numberOfLines={1} style={styles.categoryHeaderTitle}>
+                              <AppText numberOfLines={1} style={styles.categoryHeaderTitle}>
                                 {row.block.categoryLabel || (row.block.isActive ? "Esta categoria" : "Categoria")}
-                              </Text>
-                              <Text numberOfLines={1} style={styles.categoryHeaderSubtitle}>
+                              </AppText>
+                              <AppText numberOfLines={1} style={styles.categoryHeaderSubtitle}>
                                 {row.block.confirmedRegistrations.length} pareja
                                 {row.block.confirmedRegistrations.length === 1 ? "" : "s"}
-                              </Text>
+                              </AppText>
                             </View>
                             {!row.block.isActive ? (
                               <Ionicons
@@ -2940,18 +2940,18 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                       if (row.type === "coinciden") {
                         return (
                           <View key={row.key} style={styles.coincidenFixedCell}>
-                            <Text numberOfLines={1} style={styles.coincidenFixedText}>
+                            <AppText numberOfLines={1} style={styles.coincidenFixedText}>
                               Coinciden
-                            </Text>
+                            </AppText>
                           </View>
                         );
                       }
 
                       return (
                         <View key={row.key} style={styles.canchasOcupadasFixedCell}>
-                          <Text numberOfLines={1} style={styles.canchasOcupadasFixedText}>
+                          <AppText numberOfLines={1} style={styles.canchasOcupadasFixedText}>
                             Canchas ocupadas
-                          </Text>
+                          </AppText>
                         </View>
                       );
                     })}
@@ -2965,9 +2965,9 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                             key={hour.minutes}
                             style={[styles.hourHeaderCell, hour.covered === false ? styles.hourHeaderCellGap : null]}
                           >
-                            <Text style={[styles.hourHeaderText, hour.covered === false ? styles.hourHeaderTextGap : null]}>
+                            <AppText style={[styles.hourHeaderText, hour.covered === false ? styles.hourHeaderTextGap : null]}>
                               {hour.label}
-                            </Text>
+                            </AppText>
                           </View>
                         ))}
                       </View>
@@ -3001,7 +3001,7 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                                 if (hour.covered === false) {
                                   return (
                                     <View key={hour.minutes} style={[styles.coincidenCell, styles.hourCellGap]}>
-                                      <Text style={styles.hourHeaderTextGap}>—</Text>
+                                      <AppText style={styles.hourHeaderTextGap}>—</AppText>
                                     </View>
                                   );
                                 }
@@ -3019,7 +3019,7 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                                         : null,
                                     ]}
                                   >
-                                    <Text style={styles.coincidenCellText}>{count || ""}</Text>
+                                    <AppText style={styles.coincidenCellText}>{count || ""}</AppText>
                                   </View>
                                 );
                               })}
@@ -3043,7 +3043,7 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                                     hour.covered === false ? styles.hourCellGap : null,
                                   ]}
                                 >
-                                  <Text
+                                  <AppText
                                     style={[
                                       styles.canchasOcupadasCellText,
                                       isFull ? styles.canchasOcupadasCellTextFull : null,
@@ -3051,7 +3051,7 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                                     ]}
                                   >
                                     {matches}/{courts}
-                                  </Text>
+                                  </AppText>
                                 </View>
                               );
                             })}
@@ -3065,28 +3065,28 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
             )}
 
             <View style={styles.selectionCard}>
-              <Text style={styles.selectionTitle}>
+              <AppText style={styles.selectionTitle}>
                 {selectedRegistrations.length
                   ? `${selectedRegistrations.length} pareja${selectedRegistrations.length === 1 ? "" : "s"} seleccionada${selectedRegistrations.length === 1 ? "" : "s"}`
                   : "Sin parejas seleccionadas"}
-              </Text>
+              </AppText>
               {selectedRegistrations.length ? (
-                <Text style={styles.selectionText}>
+                <AppText style={styles.selectionText}>
                   {selectedRegistrations
                     .map((registration) => registration.shortDisplayLabel || registration.displayLabel)
                     .join(" / ")}
-                </Text>
+                </AppText>
               ) : null}
               <View style={styles.actionRow}>
                 <Pressable onPress={createZoneFromSelection} style={styles.primaryAction}>
                   <Ionicons color={colors.surface} name="layers-outline" size={17} />
-                  <Text style={styles.primaryActionText}>Armar zona</Text>
+                  <AppText style={styles.primaryActionText}>Armar zona</AppText>
                 </Pressable>
                 <Pressable
                   onPress={() => setSelectedRegistrationIds([])}
                   style={styles.secondaryAction}
                 >
-                  <Text style={styles.secondaryActionText}>Limpiar</Text>
+                  <AppText style={styles.secondaryActionText}>Limpiar</AppText>
                 </Pressable>
               </View>
               {(() => {
@@ -3097,7 +3097,7 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                 return selectedRegistrations.length === 1 && activeSelectedId && (zonePlanning.zones || []).length;
               })() ? (
                 <View style={styles.addToZoneWrap}>
-                  <Text style={styles.addToZoneLabel}>Agregar a zona existente</Text>
+                  <AppText style={styles.addToZoneLabel}>Agregar a zona existente</AppText>
                   <View style={styles.addToZoneRow}>
                     {(zonePlanning.zones || []).map((zone, zoneIndex) => {
                       const selectedKey = selectedRegistrationIds.find(
@@ -3116,14 +3116,14 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                             !validation.ok ? styles.addToZoneChipDisabled : null,
                           ]}
                         >
-                          <Text
+                          <AppText
                             style={[
                               styles.addToZoneChipText,
                               !validation.ok ? styles.addToZoneChipTextDisabled : null,
                             ]}
                           >
                             {zone.label || `Zona ${ZONE_LETTERS[zoneIndex] || zoneIndex + 1}`}
-                          </Text>
+                          </AppText>
                         </Pressable>
                       );
                     })}
@@ -3149,19 +3149,19 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                       {hasUnscheduledMatches ? (
                         <View style={styles.zoneUnscheduledBanner}>
                           <Ionicons color={colors.danger} name="warning-outline" size={13} />
-                          <Text style={styles.zoneUnscheduledBannerText}>Atención: hay partidos sin horario designado</Text>
+                          <AppText style={styles.zoneUnscheduledBannerText}>Atención: hay partidos sin horario designado</AppText>
                         </View>
                       ) : null}
                       <View style={styles.zoneHeader}>
                         <View style={styles.zoneHeaderMain}>
                           {tournamentCategoryLabel ? (
                             <View style={styles.zoneCategoryBadge}>
-                              <Text style={styles.zoneCategoryBadgeText}>{tournamentCategoryLabel}</Text>
+                              <AppText style={styles.zoneCategoryBadgeText}>{tournamentCategoryLabel}</AppText>
                             </View>
                           ) : null}
-                          <Text style={styles.zoneTitle}>
+                          <AppText style={styles.zoneTitle}>
                             {zone.label || `Zona ${ZONE_LETTERS[zoneIndex] || zoneIndex + 1}`}
-                          </Text>
+                          </AppText>
                           <View style={styles.zoneCompactPairs}>
                             {zoneRegistrations.map((registration, registrationIndex) => (
                               <View key={`${zone.id}-compact-${registration.id}`} style={styles.zoneCompactPairRow}>
@@ -3174,16 +3174,16 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                                     },
                                   ]}
                                 >
-                                  <Text style={[styles.zoneCompactPairNumberText, { color: registration.color.text }]}>
+                                  <AppText style={[styles.zoneCompactPairNumberText, { color: registration.color.text }]}>
                                     {registrationIndex + 1}
-                                  </Text>
+                                  </AppText>
                                 </View>
-                                <Text
+                                <AppText
                                   numberOfLines={1}
                                   style={[styles.zoneCompactPairName, { color: registration.color.text }]}
                                 >
                                   {registration.shortDisplayLabel}
-                                </Text>
+                                </AppText>
                                 <Pressable
                                   onPress={() => removePairFromZone(zone.id, registration.id)}
                                   style={styles.zoneCompactPairRemove}
@@ -3200,10 +3200,10 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                       </View>
                       <View style={styles.zoneMatchTable}>
                         <View style={styles.zoneMatchTableHeader}>
-                          <Text style={[styles.zoneMatchTableHeaderText, styles.zoneMatchPairColumn]}>PAREJAS</Text>
-                          <Text style={[styles.zoneMatchTableHeaderText, styles.zoneMatchDayColumn]}>DIA</Text>
-                          <Text style={[styles.zoneMatchTableHeaderText, styles.zoneMatchTimeColumn]}>HORARIO</Text>
-                          <Text style={[styles.zoneMatchTableHeaderText, styles.zoneMatchPlaceColumn]}>LUGAR</Text>
+                          <AppText adjustsFontSizeToFit minimumFontScale={0.75} numberOfLines={1} style={[styles.zoneMatchTableHeaderText, styles.zoneMatchPairColumn]}>PAREJAS</AppText>
+                          <AppText adjustsFontSizeToFit minimumFontScale={0.75} numberOfLines={1} style={[styles.zoneMatchTableHeaderText, styles.zoneMatchDayColumn]}>DIA</AppText>
+                          <AppText adjustsFontSizeToFit minimumFontScale={0.75} numberOfLines={1} style={[styles.zoneMatchTableHeaderText, styles.zoneMatchTimeColumn]}>HORARIO</AppText>
+                          <AppText adjustsFontSizeToFit minimumFontScale={0.75} numberOfLines={1} style={[styles.zoneMatchTableHeaderText, styles.zoneMatchPlaceColumn]}>LUGAR</AppText>
                         </View>
                         {zoneMatchRows.length ? (
                           zoneMatchRows.map((matchLabel) => {
@@ -3217,13 +3217,13 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                               (venue) => venue.id === matchSchedule.venueId
                             );
                             const matchCourtIndex = Number(matchSchedule.courtIndex || 0);
-                            const matchPlaceLabel = matchVenue?.label
-                              ? matchCourtIndex > 0
-                                ? `${matchVenue.label} · C${matchCourtIndex}`
-                                : matchVenue.label
+                            const matchVenueLabel = matchVenue?.label
+                              ? matchVenue.label
                               : tournamentVenueOptions.length
                               ? "Elegir"
                               : "Sin sede";
+                            const matchCourtLabel =
+                              matchVenue?.label && matchCourtIndex > 0 ? `C${matchCourtIndex}` : "";
                             const matchConflict = getMatchConflict(zone, matchLabel);
 
                             return (
@@ -3238,21 +3238,26 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                                     {String(displayMatchLabel || "")
                                       .split(/(\s+vs\s+)/i)
                                       .map((part, index) => (
-                                        <Text
+                                        <AppText
                                           key={`${matchLabel}-${part}-${index}`}
                                           style={styles.zoneMatchTableCellText}
                                         >
                                           {part}
-                                        </Text>
+                                        </AppText>
                                       ))}
                                   </View>
                                   <Pressable
                                     onPress={() => openZoneDayPicker(zone, matchLabel)}
                                     style={[styles.zoneMatchDayButton, styles.zoneMatchDayColumn]}
                                   >
-                                    <Text style={styles.zoneMatchDayButtonText}>
+                                    <AppText
+                                      adjustsFontSizeToFit
+                                      minimumFontScale={0.8}
+                                      numberOfLines={1}
+                                      style={styles.zoneMatchDayButtonText}
+                                    >
                                       {getWeekdayLabel(matchSchedule.dayKey)}
-                                    </Text>
+                                    </AppText>
                                   </Pressable>
                                   <Pressable
                                     onPress={() =>
@@ -3267,53 +3272,68 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                                     }
                                     style={[styles.zoneMatchTimeButton, styles.zoneMatchTimeColumn]}
                                   >
-                                    <Text style={styles.zoneMatchTimeButtonText}>
+                                    <AppText
+                                      adjustsFontSizeToFit
+                                      minimumFontScale={0.8}
+                                      numberOfLines={1}
+                                      style={styles.zoneMatchTimeButtonText}
+                                    >
                                       {matchSchedule.startTime || "Hora"}
-                                    </Text>
+                                    </AppText>
                                   </Pressable>
                                   <Pressable
                                     onPress={() => openZoneVenuePicker(zone, matchLabel)}
                                     style={[styles.zoneMatchPlaceButton, styles.zoneMatchPlaceColumn]}
                                   >
-                                    <Text numberOfLines={1} style={styles.zoneMatchPlaceButtonText}>
-                                      {matchPlaceLabel}
-                                    </Text>
+                                    <AppText
+                                      adjustsFontSizeToFit
+                                      minimumFontScale={0.8}
+                                      numberOfLines={1}
+                                      style={styles.zoneMatchPlaceButtonText}
+                                    >
+                                      {matchVenueLabel}
+                                    </AppText>
+                                    {matchCourtLabel ? (
+                                      <AppText numberOfLines={1} style={styles.zoneMatchCourtBadgeText}>
+                                        {matchCourtLabel}
+                                      </AppText>
+                                    ) : null}
                                   </Pressable>
                                 </View>
                                 {matchConflict.hasConflict ? (
                                   <View style={styles.zoneMatchConflictRow}>
                                     <Ionicons color="#A86500" name="warning-outline" size={12} />
-                                    <Text numberOfLines={2} style={styles.zoneMatchConflictText}>
+                                    <AppText numberOfLines={2} style={styles.zoneMatchConflictText}>
                                       {matchConflict.conflictReason}
-                                    </Text>
+                                    </AppText>
                                   </View>
                                 ) : null}
                               </View>
                             );
                           })
                         ) : (
-                          <Text style={styles.zoneMatchTableEmpty}>
+                          <AppText style={styles.zoneMatchTableEmpty}>
                             Agrega 2, 3 o 4 parejas para ver los cruces de la zona.
-                          </Text>
+                          </AppText>
                         )}
                       </View>
                       <View style={styles.hiddenSection}>
                         <View style={styles.zoneQualifiersTextWrap}>
                           {qualifiers.map((qualifier, qualifierIndex) => (
-                            <Text
+                            <AppText
                               key={`${zone.id}-qualifier-${qualifierIndex}`}
                               style={styles.zoneQualifierText}
                               numberOfLines={1}
                             >
                               {qualifierIndex + 1}° {qualifier ? qualifier.shortName : "Pendiente"}
-                            </Text>
+                            </AppText>
                           ))}
                         </View>
                         <Pressable
                           onPress={() => setStandingsModalZoneId(zone.id)}
                           style={styles.zoneStandingsButton}
                         >
-                          <Text style={styles.zoneStandingsButtonText}>PUNTAJES</Text>
+                          <AppText style={styles.zoneStandingsButtonText}>PUNTAJES</AppText>
                         </Pressable>
                       </View>
                     </View>
@@ -3321,7 +3341,7 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                 })
               ) : (
                 <View style={styles.zoneCard}>
-                  <Text style={styles.emptyText}>Todavia no armaste zonas.</Text>
+                  <AppText style={styles.emptyText}>Todavia no armaste zonas.</AppText>
                 </View>
               )}
             </View>
@@ -3332,14 +3352,14 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                 onPress={() => requestSaveArmado(false)}
                 style={[styles.saveAction, saving ? styles.actionDisabled : null]}
               >
-                <Text style={styles.saveActionText}>{saving ? "Guardando..." : "Guardar Borrador"}</Text>
+                <AppText style={styles.saveActionText}>{saving ? "Guardando..." : "Guardar Borrador"}</AppText>
               </Pressable>
               <Pressable
                 disabled={saving}
                 onPress={() => requestSaveArmado(true)}
                 style={[styles.confirmAction, saving ? styles.actionDisabled : null]}
               >
-                <Text style={styles.confirmActionText}>Establecer Cambios</Text>
+                <AppText style={styles.confirmActionText}>Establecer Cambios</AppText>
               </Pressable>
             </View>
             <View style={styles.quickPairAddWrap}>
@@ -3381,7 +3401,7 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
               onPress={zoneTimePicker.confirm}
               style={styles.timePickerDoneButton}
             >
-              <Text style={styles.timePickerDoneButtonText}>Listo</Text>
+              <AppText style={styles.timePickerDoneButtonText}>Listo</AppText>
             </Pressable>
           ) : null}
         </View>
@@ -3395,13 +3415,13 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
         <View style={styles.slotPickerOverlay}>
           <Pressable onPress={closeSlotPicker} style={styles.slotPickerBackdrop} />
           <View style={[styles.slotPickerCard, { paddingBottom: Math.max(28, insets.bottom + 16) }]}>
-            <Text style={styles.slotPickerTitle}>Horarios disponibles</Text>
-            <Text style={styles.slotPickerSubtitle}>Seleccionar</Text>
+            <AppText style={styles.slotPickerTitle}>Horarios disponibles</AppText>
+            <AppText style={styles.slotPickerSubtitle}>Seleccionar</AppText>
 
             {slotsByDay.length === 0 ? (
-              <Text style={styles.slotPickerEmptyText}>
+              <AppText style={styles.slotPickerEmptyText}>
                 No hay horarios disponibles. Configurá franjas horarias en las preferencias del fixture para verlos acá.
-              </Text>
+              </AppText>
             ) : (() => {
               const effectiveDay = slotPickerActiveDay || slotsByDay[0]?.dayKey || "";
               const dayGroup = slotsByDay.find((g) => g.dayKey === effectiveDay);
@@ -3422,9 +3442,9 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                           onPress={() => { setSlotPickerActiveDay(group.dayKey); setSlotPickerActiveVenueId(""); }}
                           style={[styles.slotPickerDayChip, isActive ? styles.slotPickerDayChipActive : null]}
                         >
-                          <Text style={[styles.slotPickerDayChipText, isActive ? styles.slotPickerDayChipTextActive : null]}>
+                          <AppText style={[styles.slotPickerDayChipText, isActive ? styles.slotPickerDayChipTextActive : null]}>
                             {group.dayLabel}
-                          </Text>
+                          </AppText>
                         </Pressable>
                       );
                     })}
@@ -3434,7 +3454,7 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                   {uniqueVenues.length === 1 ? (
                     <View style={styles.slotPickerSingleVenueRow}>
                       <Ionicons color={colors.primaryDark} name="location-outline" size={13} />
-                      <Text style={styles.slotPickerSingleVenueText} numberOfLines={1}>{uniqueVenues[0].name}</Text>
+                      <AppText style={styles.slotPickerSingleVenueText} numberOfLines={1}>{uniqueVenues[0].name}</AppText>
                     </View>
                   ) : uniqueVenues.length > 1 ? (
                     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.slotPickerVenueRow} contentContainerStyle={styles.slotPickerVenueRowContent}>
@@ -3442,7 +3462,7 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                         onPress={() => setSlotPickerActiveVenueId("")}
                         style={[styles.slotPickerVenueChip, !effectiveVenueId ? styles.slotPickerVenueChipActive : null]}
                       >
-                        <Text style={[styles.slotPickerVenueChipText, !effectiveVenueId ? styles.slotPickerVenueChipTextActive : null]}>Todos</Text>
+                        <AppText style={[styles.slotPickerVenueChipText, !effectiveVenueId ? styles.slotPickerVenueChipTextActive : null]}>Todos</AppText>
                       </Pressable>
                       {uniqueVenues.map((venue) => {
                         const isVenueActive = effectiveVenueId === venue.id;
@@ -3452,7 +3472,7 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                             onPress={() => setSlotPickerActiveVenueId(venue.id)}
                             style={[styles.slotPickerVenueChip, isVenueActive ? styles.slotPickerVenueChipActive : null]}
                           >
-                            <Text style={[styles.slotPickerVenueChipText, isVenueActive ? styles.slotPickerVenueChipTextActive : null]} numberOfLines={1}>{venue.name}</Text>
+                            <AppText style={[styles.slotPickerVenueChipText, isVenueActive ? styles.slotPickerVenueChipTextActive : null]} numberOfLines={1}>{venue.name}</AppText>
                           </Pressable>
                         );
                       })}
@@ -3460,12 +3480,12 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                   ) : null}
 
                   {/* Slots label */}
-                  <Text style={styles.slotPickerSlotsLabel}>Tocá un horario para asignarlo</Text>
+                  <AppText style={styles.slotPickerSlotsLabel}>Tocá un horario para asignarlo</AppText>
 
                   {/* Slots list */}
                   <ScrollView showsVerticalScrollIndicator={false} style={styles.slotPickerSlotsScroll}>
                     {visibleSlots.length === 0 ? (
-                      <Text style={styles.slotPickerEmptyText}>No hay horarios disponibles para este filtro.</Text>
+                      <AppText style={styles.slotPickerEmptyText}>No hay horarios disponibles para este filtro.</AppText>
                     ) : (
                       visibleSlots.map((slot) => {
                         const isSelected =
@@ -3489,18 +3509,18 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                               {slotReason ? (
                                 <Ionicons color="#A86500" name="warning-outline" size={13} />
                               ) : null}
-                              <Text style={[styles.slotPickerSlotTime, isSelected ? styles.slotPickerSlotTimeSelected : null]}>
+                              <AppText style={[styles.slotPickerSlotTime, isSelected ? styles.slotPickerSlotTimeSelected : null]}>
                                 {formatMinutesToTime(slot.startMinutes)} hs
-                              </Text>
-                              <Text style={[styles.slotPickerSlotCourt, isSelected ? styles.slotPickerSlotCourtSelected : null]}>
+                              </AppText>
+                              <AppText style={[styles.slotPickerSlotCourt, isSelected ? styles.slotPickerSlotCourtSelected : null]}>
                                 Cancha {slot.courtIndex}
-                              </Text>
+                              </AppText>
                               {isSelected ? <Ionicons color="#1B5D92" name="checkmark-circle" size={17} /> : null}
                             </View>
                             {slotReason ? (
-                              <Text numberOfLines={2} style={styles.slotPickerSlotReasonText}>
+                              <AppText numberOfLines={2} style={styles.slotPickerSlotReasonText}>
                                 {slotReason}
-                              </Text>
+                              </AppText>
                             ) : null}
                           </Pressable>
                         );
@@ -3515,7 +3535,7 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
             <View style={styles.slotPickerFooter}>
               <Pressable onPress={handleClearSlot} style={styles.slotPickerClearButton}>
                 <Ionicons color="#B04040" name="close-circle-outline" size={14} />
-                <Text style={styles.slotPickerClearButtonText}>Sin horario</Text>
+                <AppText style={styles.slotPickerClearButtonText}>Sin horario</AppText>
               </Pressable>
               <Pressable
                 onPress={() => {
@@ -3535,10 +3555,10 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                 style={styles.slotPickerDefineButton}
               >
                 <Ionicons color={colors.surface} name="time-outline" size={14} />
-                <Text style={styles.slotPickerDefineButtonText}>Definir horario</Text>
+                <AppText style={styles.slotPickerDefineButtonText}>Definir horario</AppText>
               </Pressable>
               <Pressable onPress={closeSlotPicker} style={styles.slotPickerCancelButton}>
-                <Text style={styles.slotPickerCancelText}>Cancelar</Text>
+                <AppText style={styles.slotPickerCancelText}>Cancelar</AppText>
               </Pressable>
             </View>
           </View>
@@ -3562,14 +3582,14 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
             <View style={styles.customScheduleOverlay}>
               <Pressable onPress={() => setCustomScheduleModal(null)} style={styles.slotPickerBackdrop} />
               <View style={[styles.customScheduleCard, { paddingBottom: Math.max(20, insets.bottom + 12) }]}>
-                <Text style={styles.customScheduleTitle}>Definir horario</Text>
+                <AppText style={styles.customScheduleTitle}>Definir horario</AppText>
                 <View style={styles.customScheduleSummary}>
-                  <Text style={styles.customScheduleDayText}>{dayOption?.fullLabel || customScheduleModal.dayKey || "Sin dia"}</Text>
-                  <Text style={styles.customScheduleTimeText}>{customScheduleModal.startTime} hs</Text>
+                  <AppText style={styles.customScheduleDayText}>{dayOption?.fullLabel || customScheduleModal.dayKey || "Sin dia"}</AppText>
+                  <AppText style={styles.customScheduleTimeText}>{customScheduleModal.startTime} hs</AppText>
                 </View>
                 {tournamentVenueOptions.length > 1 ? (
                   <View>
-                    <Text style={styles.customScheduleLabel}>Sede</Text>
+                    <AppText style={styles.customScheduleLabel}>Sede</AppText>
                     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.customScheduleChipRow}>
                       {tournamentVenueOptions.map((venue) => {
                         const isActive = effectiveVenueId === venue.id;
@@ -3579,7 +3599,7 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                             onPress={() => setCustomScheduleModal((prev) => ({ ...prev, venueId: venue.id, courtIndex: 1 }))}
                             style={[styles.customScheduleChip, isActive ? styles.customScheduleChipActive : null]}
                           >
-                            <Text style={[styles.customScheduleChipText, isActive ? styles.customScheduleChipTextActive : null]} numberOfLines={1}>{venue.label}</Text>
+                            <AppText style={[styles.customScheduleChipText, isActive ? styles.customScheduleChipTextActive : null]} numberOfLines={1}>{venue.label}</AppText>
                           </Pressable>
                         );
                       })}
@@ -3588,11 +3608,11 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                 ) : tournamentVenueOptions.length === 1 ? (
                   <View style={styles.slotPickerSingleVenueRow}>
                     <Ionicons color={colors.primaryDark} name="location-outline" size={13} />
-                    <Text style={styles.slotPickerSingleVenueText} numberOfLines={1}>{tournamentVenueOptions[0].label}</Text>
+                    <AppText style={styles.slotPickerSingleVenueText} numberOfLines={1}>{tournamentVenueOptions[0].label}</AppText>
                   </View>
                 ) : null}
                 <View>
-                  <Text style={styles.customScheduleLabel}>Cancha</Text>
+                  <AppText style={styles.customScheduleLabel}>Cancha</AppText>
                   <View style={styles.customScheduleCourtRow}>
                     {Array.from({ length: maxCourts }, (_, i) => i + 1).map((n) => {
                       const isActive = customScheduleModal.courtIndex === n;
@@ -3602,7 +3622,7 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                           onPress={() => setCustomScheduleModal((prev) => ({ ...prev, courtIndex: n }))}
                           style={[styles.customScheduleCourtChip, isActive ? styles.customScheduleCourtChipActive : null]}
                         >
-                          <Text style={[styles.customScheduleCourtText, isActive ? styles.customScheduleCourtTextActive : null]}>{n}</Text>
+                          <AppText style={[styles.customScheduleCourtText, isActive ? styles.customScheduleCourtTextActive : null]}>{n}</AppText>
                         </Pressable>
                       );
                     })}
@@ -3611,12 +3631,12 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                 {conflictOrWarning ? (
                   <View style={styles.customScheduleConflictRow}>
                     <Ionicons color="#A86500" name="warning-outline" size={15} />
-                    <Text style={styles.customScheduleConflictText}>{conflictOrWarning}</Text>
+                    <AppText style={styles.customScheduleConflictText}>{conflictOrWarning}</AppText>
                   </View>
                 ) : null}
                 <View style={styles.customScheduleActions}>
                   <Pressable onPress={() => setCustomScheduleModal(null)} style={styles.customScheduleCancelButton}>
-                    <Text style={styles.customScheduleCancelText}>Cancelar</Text>
+                    <AppText style={styles.customScheduleCancelText}>Cancelar</AppText>
                   </Pressable>
                   <Pressable
                     onPress={handleConfirmCustomSchedule}
@@ -3625,9 +3645,9 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                       conflictOrWarning ? styles.customScheduleConfirmWarning : null,
                     ]}
                   >
-                    <Text style={styles.customScheduleConfirmText}>
+                    <AppText style={styles.customScheduleConfirmText}>
                       {conflictOrWarning ? "Asignar igual" : "Confirmar"}
-                    </Text>
+                    </AppText>
                   </Pressable>
                 </View>
               </View>
@@ -3639,12 +3659,12 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
         <View style={styles.dayPickerModalOverlay}>
           <Pressable onPress={closeZoneDayPicker} style={styles.resultModalBackdrop} />
           <View style={styles.dayPickerModalCard}>
-            <Text style={styles.dayPickerModalTitle}>Seleccionar dia</Text>
+            <AppText style={styles.dayPickerModalTitle}>Seleccionar dia</AppText>
             {zoneDayPickerTarget?.participants?.length ? (
               <View style={styles.dayPickerMatchPreview}>
                 {zoneDayPickerTarget.participants.map((participant, index) => (
                   <Fragment key={`day-picker-participant-${participant.id}-${index}`}>
-                    {index > 0 ? <Text style={styles.dayPickerVsText}>vs</Text> : null}
+                    {index > 0 ? <AppText style={styles.dayPickerVsText}>vs</AppText> : null}
                     <View
                       style={[
                         styles.dayPickerParticipantRow,
@@ -3663,16 +3683,16 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                           },
                         ]}
                       >
-                        <Text
+                        <AppText
                           style={[
                             styles.dayPickerParticipantNumberText,
                             { color: participant.color?.text || colors.primaryDark },
                           ]}
                         >
                           {participant.number}
-                        </Text>
+                        </AppText>
                       </View>
-                      <Text
+                      <AppText
                         numberOfLines={1}
                         style={[
                           styles.dayPickerParticipantName,
@@ -3680,7 +3700,7 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                         ]}
                       >
                         {participant.name}
-                      </Text>
+                      </AppText>
                     </View>
                   </Fragment>
                 ))}
@@ -3696,7 +3716,7 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                     onPress={() => selectZoneMatchDay(day.key)}
                     style={[styles.dayPickerOption, isSelected ? styles.dayPickerOptionSelected : null]}
                   >
-                    <Text
+                    <AppText
                       numberOfLines={1}
                       style={[
                         styles.dayPickerOptionText,
@@ -3704,21 +3724,21 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                       ]}
                     >
                       {getWeekdayLabel(day.key)}
-                    </Text>
-                    <Text
+                    </AppText>
+                    <AppText
                       style={[
                         styles.dayPickerOptionMeta,
                         isSelected ? styles.dayPickerOptionTextSelected : null,
                       ]}
                     >
                       {getDayNumberMonthLabel(day.key)}
-                    </Text>
+                    </AppText>
                   </Pressable>
                 );
               })}
             </View>
             <Pressable onPress={closeZoneDayPicker} style={styles.dayPickerCancelButton}>
-              <Text style={styles.dayPickerCancelButtonText}>Cancelar</Text>
+              <AppText style={styles.dayPickerCancelButtonText}>Cancelar</AppText>
             </Pressable>
           </View>
         </View>
@@ -3735,10 +3755,10 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
             showsVerticalScrollIndicator={false}
           >
             <View style={styles.resultModalCard}>
-              <Text style={styles.resultModalTitle}>Resultado</Text>
-              <Text style={styles.resultModalSubtitle}>
+              <AppText style={styles.resultModalTitle}>Resultado</AppText>
+              <AppText style={styles.resultModalSubtitle}>
                 Selecciona ganador y carga los sets del partido.
-              </Text>
+              </AppText>
               {(resultEditor?.participants || []).length ? (
                 <View style={styles.winnerOptions}>
                   {(resultEditor?.participants || []).map((participant, index) => {
@@ -3762,7 +3782,7 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                           isSelected ? styles.winnerOptionSelected : null,
                         ]}
                       >
-                        <Text
+                        <AppText
                           numberOfLines={1}
                           style={[
                             styles.winnerOptionText,
@@ -3770,18 +3790,18 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                           ]}
                         >
                           {index + 1}. {participant.shortDisplayLabel || participant.displayLabel}
-                        </Text>
+                        </AppText>
                         {isSelected ? (
-                          <Text style={styles.winnerBadgeText}>GANADOR</Text>
+                          <AppText style={styles.winnerBadgeText}>GANADOR</AppText>
                         ) : null}
                       </Pressable>
                     );
                   })}
                 </View>
               ) : (
-                <Text style={styles.resultNoWinnerText}>
+                <AppText style={styles.resultNoWinnerText}>
                   Este cruce no permite seleccionar ganador directo todavia.
-                </Text>
+                </AppText>
               )}
               <View style={styles.setsGrid}>
                 {[0, 1, 2].map((setIndex) => {
@@ -3793,9 +3813,9 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
 
                   return (
                     <View key={`set-${setIndex}`} style={styles.setRow}>
-                      <Text style={[styles.setLabel, isSuperTieBreakSet ? styles.superTieBreakSetLabel : null]}>
+                      <AppText style={[styles.setLabel, isSuperTieBreakSet ? styles.superTieBreakSetLabel : null]}>
                         {isSuperTieBreakSet ? "SUPER TIE BREAK" : `SET ${setIndex + 1}`}
-                      </Text>
+                      </AppText>
                       <TextInput
                         inputAccessoryViewID={
                           Platform.OS === "ios" ? NUMERIC_KEYBOARD_ACCESSORY_ID : undefined
@@ -3812,10 +3832,10 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
               </View>
               <View style={styles.resultModalActions}>
                 <Pressable onPress={closeResultEditor} style={styles.resultCancelButton}>
-                  <Text style={styles.resultCancelButtonText}>Cancelar</Text>
+                  <AppText style={styles.resultCancelButtonText}>Cancelar</AppText>
                 </Pressable>
                 <Pressable onPress={saveResultEditor} style={styles.resultSaveButton}>
-                  <Text style={styles.resultSaveButtonText}>Guardar</Text>
+                  <AppText style={styles.resultSaveButtonText}>Guardar</AppText>
                 </Pressable>
               </View>
             </View>
@@ -3843,36 +3863,36 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
         <View style={styles.standingsModalOverlay}>
           <Pressable onPress={() => setStandingsModalZoneId("")} style={styles.resultModalBackdrop} />
           <View style={styles.standingsModalCard}>
-            <Text style={styles.standingsModalTitle}>
+            <AppText style={styles.standingsModalTitle}>
               Puntajes {standingsModalZone?.label || ""}
-            </Text>
+            </AppText>
             <View style={styles.standingsTable}>
               <View style={styles.standingsHeaderRow}>
-                <Text style={[styles.standingsHeaderText, styles.standingsPairColumn]}>PAREJA</Text>
+                <AppText style={[styles.standingsHeaderText, styles.standingsPairColumn]}>PAREJA</AppText>
                 {["PJ", "PG", "PP", "SF", "SC", "DIF", "DG"].map((label) => (
-                  <Text key={label} style={styles.standingsHeaderText}>{label}</Text>
+                  <AppText key={label} style={styles.standingsHeaderText}>{label}</AppText>
                 ))}
               </View>
               {standingsModalRows.map((row, index) => (
                 <View key={`standings-${row.registration.id}`} style={styles.standingsRow}>
-                  <Text
+                  <AppText
                     numberOfLines={1}
                     style={[styles.standingsCellText, styles.standingsPairColumn]}
                   >
                     {index + 1}. {row.shortName}
-                  </Text>
-                  <Text style={styles.standingsCellText}>{row.PJ}</Text>
-                  <Text style={styles.standingsCellText}>{row.PG}</Text>
-                  <Text style={styles.standingsCellText}>{row.PP}</Text>
-                  <Text style={styles.standingsCellText}>{row.SF}</Text>
-                  <Text style={styles.standingsCellText}>{row.SC}</Text>
-                  <Text style={styles.standingsCellText}>{formatSignedValue(row.DIF)}</Text>
-                  <Text style={styles.standingsCellText}>{formatSignedValue(row.DG)}</Text>
+                  </AppText>
+                  <AppText style={styles.standingsCellText}>{row.PJ}</AppText>
+                  <AppText style={styles.standingsCellText}>{row.PG}</AppText>
+                  <AppText style={styles.standingsCellText}>{row.PP}</AppText>
+                  <AppText style={styles.standingsCellText}>{row.SF}</AppText>
+                  <AppText style={styles.standingsCellText}>{row.SC}</AppText>
+                  <AppText style={styles.standingsCellText}>{formatSignedValue(row.DIF)}</AppText>
+                  <AppText style={styles.standingsCellText}>{formatSignedValue(row.DG)}</AppText>
                 </View>
               ))}
             </View>
             <View style={styles.standingsLegendCard}>
-              <Text style={styles.standingsLegendTitle}>Referencias</Text>
+              <AppText style={styles.standingsLegendTitle}>Referencias</AppText>
               <View style={styles.standingsLegendGrid}>
                 {[
                   "PJ: Partido jugado",
@@ -3883,14 +3903,14 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
                   "DIF: Diferencia de sets",
                   "DG: Diferencia de games",
                 ].map((item) => (
-                  <Text key={item} style={styles.standingsLegendItem}>
+                  <AppText key={item} style={styles.standingsLegendItem}>
                     {item}
-                  </Text>
+                  </AppText>
                 ))}
               </View>
             </View>
             <Pressable onPress={() => setStandingsModalZoneId("")} style={styles.standingsCloseButton}>
-              <Text style={styles.standingsCloseButtonText}>Cerrar</Text>
+              <AppText style={styles.standingsCloseButtonText}>Cerrar</AppText>
             </Pressable>
           </View>
         </View>
@@ -3904,16 +3924,16 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
         <View style={styles.deleteModalOverlay}>
           <Pressable onPress={() => setZoneDeleteTarget(null)} style={styles.resultModalBackdrop} />
           <View style={styles.deleteModalCard}>
-            <Text style={styles.deleteModalTitle}>Eliminar zona</Text>
-            <Text style={styles.deleteModalText}>
+            <AppText style={styles.deleteModalTitle}>Eliminar zona</AppText>
+            <AppText style={styles.deleteModalText}>
               ¿Estas seguro de eliminar {zoneDeleteTarget?.label || "esta zona"}?
-            </Text>
+            </AppText>
             <View style={styles.deleteModalActions}>
               <Pressable onPress={() => setZoneDeleteTarget(null)} style={styles.deleteCancelButton}>
-                <Text style={styles.deleteCancelButtonText}>Cancelar</Text>
+                <AppText style={styles.deleteCancelButtonText}>Cancelar</AppText>
               </Pressable>
               <Pressable onPress={() => removeZone(zoneDeleteTarget?.id)} style={styles.deleteConfirmButton}>
-                <Text style={styles.deleteConfirmButtonText}>Eliminar</Text>
+                <AppText style={styles.deleteConfirmButtonText}>Eliminar</AppText>
               </Pressable>
             </View>
           </View>
@@ -3928,16 +3948,16 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
         <View style={styles.deleteModalOverlay}>
           <Pressable onPress={() => setConfirmArmadoPrompt(null)} style={styles.resultModalBackdrop} />
           <View style={styles.deleteModalCard}>
-            <Text style={styles.deleteModalTitle}>{confirmArmadoPrompt?.title || "Establecer Cambios"}</Text>
-            <Text style={styles.deleteModalText}>
+            <AppText style={styles.deleteModalTitle}>{confirmArmadoPrompt?.title || "Establecer Cambios"}</AppText>
+            <AppText style={styles.deleteModalText}>
               {confirmArmadoPrompt?.message || "¿Queres continuar?"}
-            </Text>
+            </AppText>
             <View style={styles.deleteModalActions}>
               <Pressable onPress={() => setConfirmArmadoPrompt(null)} style={styles.deleteCancelButton}>
-                <Text style={styles.deleteCancelButtonText}>Cancelar</Text>
+                <AppText style={styles.deleteCancelButtonText}>Cancelar</AppText>
               </Pressable>
               <Pressable onPress={confirmPromptArmado} style={styles.deleteConfirmButton}>
-                <Text style={styles.deleteConfirmButtonText}>{confirmArmadoPrompt?.confirmLabel || "Confirmar"}</Text>
+                <AppText style={styles.deleteConfirmButtonText}>{confirmArmadoPrompt?.confirmLabel || "Confirmar"}</AppText>
               </Pressable>
             </View>
           </View>
@@ -3952,23 +3972,23 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
         <View style={styles.deleteModalOverlay}>
           <Pressable onPress={() => setConfirmAction(null)} style={styles.resultModalBackdrop} />
           <View style={styles.deleteModalCard}>
-            <Text style={styles.deleteModalTitle}>{confirmAction?.title || "Confirmar"}</Text>
-            <Text style={styles.deleteModalText}>{confirmAction?.message || "¿Queres continuar?"}</Text>
+            <AppText style={styles.deleteModalTitle}>{confirmAction?.title || "Confirmar"}</AppText>
+            <AppText style={styles.deleteModalText}>{confirmAction?.message || "¿Queres continuar?"}</AppText>
             <View style={styles.deleteModalActions}>
               <Pressable onPress={() => setConfirmAction(null)} style={styles.deleteCancelButton}>
-                <Text style={styles.deleteCancelButtonText}>{confirmAction?.cancelLabel || "Cancelar"}</Text>
+                <AppText style={styles.deleteCancelButtonText}>{confirmAction?.cancelLabel || "Cancelar"}</AppText>
               </Pressable>
               <Pressable
                 onPress={handleConfirmAction}
                 style={confirmAction?.destructive ? styles.deleteConfirmButton : styles.confirmModalButtonPrimary}
               >
-                <Text
+                <AppText
                   style={
                     confirmAction?.destructive ? styles.deleteConfirmButtonText : styles.confirmModalButtonPrimaryText
                   }
                 >
                   {confirmAction?.confirmLabel || "Confirmar"}
-                </Text>
+                </AppText>
               </Pressable>
             </View>
           </View>
@@ -3985,7 +4005,7 @@ export default function TournamentZonePlanningScreen({ navigation, route }) {
       {hasUnsavedChanges ? (
         <View style={[styles.unsavedChangesBanner, { bottom: BOTTOM_QUICK_ACTIONS_SPACE + Math.max(insets.bottom, 6) + 16 }]}>
           <Ionicons color="#A84F00" name="alert-circle" size={15} />
-          <Text style={styles.unsavedChangesText}>Hay cambios sin guardar</Text>
+          <AppText style={styles.unsavedChangesText}>Hay cambios sin guardar</AppText>
         </View>
       ) : null}
       {Platform.OS === "ios" ? (
@@ -4865,6 +4885,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: 12,
     borderWidth: 1,
+    marginHorizontal: -spacing.sm,
     marginTop: spacing.sm,
     overflow: "hidden",
   },
@@ -4879,7 +4900,7 @@ const styles = StyleSheet.create({
     color: colors.primaryDark,
     fontSize: 9,
     fontFamily: "Inter_900Black",
-    paddingHorizontal: 5,
+    paddingHorizontal: 3,
     paddingVertical: 7,
     textAlign: "center",
   },
@@ -4913,7 +4934,7 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontSize: 10,
     fontFamily: "Inter_800ExtraBold",
-    paddingHorizontal: 5,
+    paddingHorizontal: 3,
     textAlign: "center",
   },
   zoneMatchPairsCell: {
@@ -4951,6 +4972,7 @@ const styles = StyleSheet.create({
   },
   zoneMatchTimeColumn: {
     flex: 0.78,
+    minWidth: 42,
   },
   zoneMatchPlaceColumn: {
     flex: 1,
@@ -4992,6 +5014,13 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontSize: 9,
     fontFamily: "Inter_900Black",
+    textAlign: "center",
+  },
+  zoneMatchCourtBadgeText: {
+    color: colors.primaryDark,
+    fontSize: 9,
+    fontFamily: "Inter_900Black",
+    marginTop: 2,
     textAlign: "center",
   },
   zoneMatchTableEmpty: {

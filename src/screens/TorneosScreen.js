@@ -535,10 +535,14 @@ function getRegistrationChipMeta(registration = null, isRegistrationClosed = fal
   };
 }
 
-function getPlayerStatusBadgeMeta(isOpen) {
-  return isOpen
-    ? { label: "Inscripciones Abiertas", tint: "#E3F9E8", accent: "#1B8A47" }
-    : { label: "Inscripciones Cerradas", tint: "#EDF2F5", accent: "#5F7D8A" };
+function getPlayerStatusBadgeMeta(status) {
+  if (status === "registration_open") {
+    return { label: "Inscripciones Abiertas", tint: "#E3F9E8", accent: "#1B8A47" };
+  }
+  if (status === "published") {
+    return { label: "Inscripción próximamente", tint: "#EEF5FF", accent: "#356CB8" };
+  }
+  return { label: "Inscripciones Cerradas", tint: "#EDF2F5", accent: "#5F7D8A" };
 }
 
 // Tarjeta del torneo para el jugador: encabezado con el club, estado de
@@ -558,7 +562,7 @@ function PlayerTournamentCard({
 }) {
   const titleColor = getTournamentTitleColor(representative);
   const title = representative.baseName || representative.name || "Nombre del torneo";
-  const statusBadge = getPlayerStatusBadgeMeta(isOpenForRegistration);
+  const statusBadge = getPlayerStatusBadgeMeta(representative.displayStatus || representative.status);
 
   return (
     <View style={styles.cardShell}>
@@ -841,7 +845,13 @@ function TournamentCard({
     let ctaTextColor = "#FFFFFF";
 
     if (isCardDisabled) {
-      ctaLabel = isWithdrawnRegistration ? "BAJA CONFIRMADA" : "INSCRIPCIONES CERRADAS";
+      if (isWithdrawnRegistration) {
+        ctaLabel = "BAJA CONFIRMADA";
+      } else if ((item.displayStatus || item.status) === "published") {
+        ctaLabel = "INSCRIPCIÓN PRÓXIMAMENTE";
+      } else {
+        ctaLabel = "INSCRIPCIONES CERRADAS";
+      }
       ctaBackgroundColor = "#E6EAED";
       ctaTextColor = "#8A99A3";
     } else if (hasRegistration) {
