@@ -11,8 +11,8 @@
 // node --test.
 export function getFriendlyFirestoreErrorMessage(error, options = {}) {
   const {
-    permissionDeniedMessage = "No tenes permiso para hacer este cambio.",
-    fallbackMessage = "Intenta nuevamente en unos instantes.",
+    permissionDeniedMessage = "No tenés permiso para hacer este cambio.",
+    fallbackMessage = "Intentá nuevamente en unos instantes.",
   } = options;
 
   if (error?.code === "permission-denied") {

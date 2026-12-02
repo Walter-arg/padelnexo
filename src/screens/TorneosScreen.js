@@ -540,7 +540,7 @@ function getPlayerStatusBadgeMeta(status) {
     return { label: "Inscripciones Abiertas", tint: "#E3F9E8", accent: "#1B8A47" };
   }
   if (status === "published") {
-    return { label: "Inscripcion Proximamente", tint: "#EEF5FF", accent: "#356CB8" };
+    return { label: "Inscripción próximamente", tint: "#EEF5FF", accent: "#356CB8" };
   }
   return { label: "Inscripciones Cerradas", tint: "#EDF2F5", accent: "#5F7D8A" };
 }
@@ -848,7 +848,7 @@ function TournamentCard({
       if (isWithdrawnRegistration) {
         ctaLabel = "BAJA CONFIRMADA";
       } else if ((item.displayStatus || item.status) === "published") {
-        ctaLabel = "INSCRIPCION PROXIMAMENTE";
+        ctaLabel = "INSCRIPCIÓN PRÓXIMAMENTE";
       } else {
         ctaLabel = "INSCRIPCIONES CERRADAS";
       }

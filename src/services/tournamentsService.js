@@ -2104,8 +2104,8 @@ export async function registerPairToTournament(tournamentId, payload = {}) {
     const conflictingName = getConflictingPlayerName(alreadyRegistered, playerIdsToCheck);
     throw new Error(
       conflictingName
-        ? `${conflictingName} ya esta inscripto en este torneo.`
-        : "Uno de los jugadores ya esta inscripto en este torneo."
+        ? `${conflictingName} ya está inscripto en este torneo.`
+        : "Uno de los jugadores ya está inscripto en este torneo."
     );
   }
 
@@ -2133,8 +2133,8 @@ export async function registerPairToTournament(tournamentId, payload = {}) {
         const conflictingName = getConflictingPlayerName(alreadyInSibling, playerIdsToCheck);
         throw new Error(
           conflictingName
-            ? `${conflictingName} ya esta inscripto en ${siblingCategoryLabel} de este evento. Un jugador solo puede participar en una categoria.`
-            : `Uno de los jugadores ya esta inscripto en ${siblingCategoryLabel} de este evento. Un jugador solo puede participar en una categoria.`
+            ? `${conflictingName} ya está inscripto en ${siblingCategoryLabel} de este evento. Un jugador solo puede participar en una categoría.`
+            : `Uno de los jugadores ya está inscripto en ${siblingCategoryLabel} de este evento. Un jugador solo puede participar en una categoría.`
         );
       }
     }
@@ -2259,8 +2259,8 @@ export async function updateTournamentRegistration(tournamentId, registrationId,
     const conflictingName = getConflictingPlayerName(conflictingRegistration, playerIdsToCheck);
     throw new Error(
       conflictingName
-        ? `${conflictingName} ya esta inscripto en este torneo.`
-        : "Uno de los jugadores ya esta inscripto en este torneo."
+        ? `${conflictingName} ya está inscripto en este torneo.`
+        : "Uno de los jugadores ya está inscripto en este torneo."
     );
   }
 

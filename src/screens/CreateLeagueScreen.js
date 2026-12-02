@@ -1036,7 +1036,7 @@ export default function CreateLeagueScreen({ navigation, route }) {
       showFeedback(
         isEditing ? "No pudimos actualizar la liga" : "No pudimos crear la liga",
         getFriendlyFirestoreErrorMessage(error, {
-          permissionDeniedMessage: "No tenes permiso para editar esta liga.",
+          permissionDeniedMessage: "No tenés permiso para editar esta liga.",
         }),
         "danger"
       );

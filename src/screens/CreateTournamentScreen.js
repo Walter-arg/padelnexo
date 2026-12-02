@@ -1219,7 +1219,7 @@ export default function CreateTournamentScreen({ navigation, route }) {
       showFeedback(
         isEditingDraft ? "No pudimos guardar los cambios" : "No pudimos crear el torneo",
         getFriendlyFirestoreErrorMessage(error, {
-          permissionDeniedMessage: "No tenes permiso para editar este torneo.",
+          permissionDeniedMessage: "No tenés permiso para editar este torneo.",
         }),
         "danger"
       );
@@ -1809,7 +1809,7 @@ export default function CreateTournamentScreen({ navigation, route }) {
                 {form.startDateMillis ? formatDateLabel(form.startDateMillis) : "Elegir fecha"}
               </AppText>
               <AppText style={styles.datePickerSelect}>
-                {form.startDateMillis ? "Toca para cambiar" : "Toca para elegir"}
+                {form.startDateMillis ? "Tocá para cambiar" : "Tocá para elegir"}
               </AppText>
             </Pressable>
 
@@ -1823,7 +1823,7 @@ export default function CreateTournamentScreen({ navigation, route }) {
                 {form.endDateMillis ? formatDateLabel(form.endDateMillis) : "Elegir fecha"}
               </AppText>
               <AppText style={styles.datePickerSelect}>
-                {form.endDateMillis ? "Toca para cambiar" : "Toca para elegir"}
+                {form.endDateMillis ? "Tocá para cambiar" : "Tocá para elegir"}
               </AppText>
             </Pressable>
           </View>
