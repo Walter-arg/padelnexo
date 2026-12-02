@@ -6,7 +6,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
 import DateTimePicker from "@react-native-community/datetimepicker";
@@ -16,6 +15,7 @@ import * as ImagePicker from "expo-image-picker";
 
 import AppButton from "../components/AppButton";
 import AppInput from "../components/AppInput";
+import AppText from "../components/AppText";
 import FeedbackModal from "../components/FeedbackModal";
 import SectionHeader from "../components/SectionHeader";
 import SelectField from "../components/SelectField";
@@ -179,8 +179,8 @@ function buildInitialForm(userData = {}) {
     recommendedGroupSize: 3,
     startDateMillis: "",
     endDateMillis: "",
-    minPairs: "",
-    maxPairs: "",
+    minPairs: "12",
+    maxPairs: "24",
   };
 }
 
@@ -349,7 +349,7 @@ function buildPayloadFromForm(
     matchFormat: "best_of_3",
     thirdSetMode: "super_tiebreak",
     fixtureSetup: normalizeTournamentFixtureDefaults(tournamentFixtureDefaults || {}),
-    status: "draft",
+    status: "published",
     registrationStatus: "closed",
     maxPairs,
     minPairs,
@@ -423,7 +423,7 @@ function ToggleCard({ active, compact = false, description, label, onPress }) {
         active && styles.toggleCardActive,
       ]}
     >
-      <Text
+      <AppText
         style={[
           styles.toggleCardTitle,
           compact && styles.toggleCardTitleCompact,
@@ -431,8 +431,8 @@ function ToggleCard({ active, compact = false, description, label, onPress }) {
         ]}
       >
         {label}
-      </Text>
-      <Text
+      </AppText>
+      <AppText
         numberOfLines={compact ? 1 : undefined}
         style={[
           styles.toggleCardDescription,
@@ -441,7 +441,7 @@ function ToggleCard({ active, compact = false, description, label, onPress }) {
         ]}
       >
         {description}
-      </Text>
+      </AppText>
     </Pressable>
   );
 }
@@ -538,9 +538,9 @@ function ChipGroup({ onToggle, options, selectedValues }) {
             onPress={() => onToggle(option.value)}
             style={[styles.chip, isActive && styles.chipActive]}
           >
-            <Text style={[styles.chipText, isActive && styles.chipTextActive]}>
+            <AppText style={[styles.chipText, isActive && styles.chipTextActive]}>
               {option.label}
-            </Text>
+            </AppText>
           </Pressable>
         );
       })}
@@ -559,7 +559,7 @@ function VenueChip({ active, label, onPress, tint = "default" }) {
         active && tint === "temporary" ? styles.venueChipTemporaryActive : null,
       ]}
     >
-      <Text
+      <AppText
         style={[
           styles.venueChipText,
           active && styles.venueChipTextActive,
@@ -568,7 +568,7 @@ function VenueChip({ active, label, onPress, tint = "default" }) {
         ]}
       >
         {label}
-      </Text>
+      </AppText>
     </Pressable>
   );
 }
@@ -593,7 +593,7 @@ function TemporaryComplexModal({
       <View style={styles.modalOverlay}>
         <Pressable onPress={onClose} style={styles.modalBackdrop} />
         <View style={styles.modalCard}>
-          <Text style={styles.modalTitle}>Agregar lugar temporal</Text>
+          <AppText style={styles.modalTitle}>Agregar lugar temporal</AppText>
           <ScrollView showsVerticalScrollIndicator={false}>
             <AppInput
               label="Nombre del complejo"
@@ -1258,8 +1258,8 @@ export default function CreateTournamentScreen({ navigation, route }) {
           subtitle={isEditingDraft ? "Editar torneo" : "Crear torneo"}
         />
         <View style={styles.restrictedWrap}>
-          <Text style={styles.restrictedTitle}>Acceso restringido</Text>
-          <Text style={styles.restrictedText}>{getOrganizerRestrictionMessage(userData)}</Text>
+          <AppText style={styles.restrictedTitle}>Acceso restringido</AppText>
+          <AppText style={styles.restrictedText}>{getOrganizerRestrictionMessage(userData)}</AppText>
         </View>
       </SafeAreaView>
     );
@@ -1273,15 +1273,15 @@ export default function CreateTournamentScreen({ navigation, route }) {
       />
 
       {hasUnsavedChanges ? (
-        <Text style={styles.unsavedChangesText}>
+        <AppText style={styles.unsavedChangesText}>
           Hay cambios sin guardar en los detalles del torneo.
-        </Text>
+        </AppText>
       ) : null}
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.sectionCard}>
           <View style={styles.posterPickerHeader}>
-            <Text style={styles.posterPickerTitle}>SUBIR AFICHE O FLYER</Text>
+            <AppText style={styles.posterPickerTitle}>SUBIR AFICHE O FLYER</AppText>
             <Pressable
               onPress={handlePickCoverImage}
               style={({ pressed }) => [
@@ -1293,15 +1293,15 @@ export default function CreateTournamentScreen({ navigation, route }) {
             </Pressable>
           </View>
 
-          <Text style={styles.posterPickerHint}>Recomendado 1080 x 1350 px, hasta 2 MB.</Text>
+          <AppText style={styles.posterPickerHint}>Recomendado 1080 x 1350 px, hasta 2 MB.</AppText>
 
           {form.coverImage ? (
             <View style={styles.posterPreviewCard}>
               <Image source={{ uri: form.coverImage }} style={styles.posterPreviewImage} />
               <View style={styles.posterPreviewActions}>
-                <Text style={styles.posterPreviewLabel}>Afiche cargado</Text>
+                <AppText style={styles.posterPreviewLabel}>Afiche cargado</AppText>
                 <Pressable onPress={() => updateField("coverImage", "")} hitSlop={8}>
-                  <Text style={styles.posterRemoveText}>Quitar</Text>
+                  <AppText style={styles.posterRemoveText}>Quitar</AppText>
                 </Pressable>
               </View>
             </View>
@@ -1321,7 +1321,7 @@ export default function CreateTournamentScreen({ navigation, route }) {
         </View>
 
         <View style={styles.sectionCard}>
-          <Text style={styles.sectionTitle}>TIPO DE TORNEO</Text>
+          <AppText style={styles.sectionTitle}>TIPO DE TORNEO</AppText>
           <View style={styles.confirmationList}>
             {TOURNAMENT_RULESET_OPTIONS.map((option) => {
               const isActive = form.tournamentRuleSet === option.value;
@@ -1343,21 +1343,21 @@ export default function CreateTournamentScreen({ navigation, route }) {
                       isActive && styles.confirmationBulletActive,
                     ]}
                   />
-                  <Text
+                  <AppText
                     style={[
                       styles.confirmationOptionText,
                       isActive && styles.confirmationOptionTextActive,
                     ]}
                   >
                     {option.label} ({option.subtitle})
-                  </Text>
+                  </AppText>
                 </Pressable>
               );
             })}
           </View>
-          <Text style={styles.confirmationDescription}>
+          <AppText style={styles.confirmationDescription}>
             {getTournamentRuleSetOptionMeta(form.tournamentRuleSet).description}
-          </Text>
+          </AppText>
 
           <Pressable
             onPress={() => setRuleSetInfoExpanded((current) => !current)}
@@ -1367,28 +1367,28 @@ export default function CreateTournamentScreen({ navigation, route }) {
             ]}
           >
             <Ionicons color={colors.primaryDark} name="information-circle" size={18} />
-            <Text style={styles.ruleSetInfoToggleText}>
+            <AppText style={styles.ruleSetInfoToggleText}>
               {ruleSetInfoExpanded ? "Ocultar explicacion" : "Como se arman las zonas y llaves"}
-            </Text>
+            </AppText>
           </Pressable>
           {ruleSetInfoExpanded ? (
             <View style={styles.ruleSetInfoBox}>
-              <Text style={styles.ruleSetInfoText}>
-                <Text style={styles.ruleSetInfoBold}>Torneo FAP: </Text>
+              <AppText style={styles.ruleSetInfoText}>
+                <AppText style={styles.ruleSetInfoBold}>Torneo FAP: </AppText>
                 de cada zona de 4 parejas avanzan 3 a la fase eliminatoria. Al clasificar mas
                 parejas por zona, el cuadro final es mas grande y el torneo tiene mas partidos y
                 fechas, ideal si queres que casi todos jueguen mas de una ronda eliminatoria.
-              </Text>
-              <Text style={[styles.ruleSetInfoText, styles.ruleSetInfoTextSpaced]}>
-                <Text style={styles.ruleSetInfoBold}>Torneo APA: </Text>
+              </AppText>
+              <AppText style={[styles.ruleSetInfoText, styles.ruleSetInfoTextSpaced]}>
+                <AppText style={styles.ruleSetInfoBold}>Torneo APA: </AppText>
                 de cada zona de 4 parejas avanzan solo 2 a la fase eliminatoria. El cuadro final
                 es mas chico, por lo que el torneo se resuelve en menos partidos y fechas, ideal
                 para torneos mas cortos o con menos dias de juego.
-              </Text>
-              <Text style={[styles.ruleSetInfoText, styles.ruleSetInfoTextSpaced]}>
+              </AppText>
+              <AppText style={[styles.ruleSetInfoText, styles.ruleSetInfoTextSpaced]}>
                 Si una zona no llega a tener 4 parejas completas, clasifican 2 en cualquiera de
                 los dos formatos.
-              </Text>
+              </AppText>
             </View>
           ) : null}
         </View>
@@ -1396,7 +1396,7 @@ export default function CreateTournamentScreen({ navigation, route }) {
         <View style={styles.sectionCard}>
           {!isEditingDraft ? (
             <View style={styles.quantityHeaderRow}>
-              <Text style={styles.quantityHeaderText}>Crear</Text>
+              <AppText style={styles.quantityHeaderText}>Crear</AppText>
               <SelectField
                 containerStyle={styles.quantityFieldContainer}
                 fieldStyle={styles.quantityField}
@@ -1409,9 +1409,9 @@ export default function CreateTournamentScreen({ navigation, route }) {
                 value={form.quantity}
                 visible={quantityPickerVisible}
               />
-              <Text style={styles.quantityHeaderText}>
+              <AppText style={styles.quantityHeaderText}>
                 {Number(form.quantity) > 1 ? "Torneos" : "Torneo"}
-              </Text>
+              </AppText>
             </View>
           ) : null}
 
@@ -1422,11 +1422,11 @@ export default function CreateTournamentScreen({ navigation, route }) {
 
                 return (
                   <View key={`config-${index + 1}`} style={styles.multipleTournamentCard}>
-                    <Text style={styles.multipleTournamentTitle}>{`TORNEO ${index + 1}`}</Text>
+                    <AppText style={styles.multipleTournamentTitle}>{`TORNEO ${index + 1}`}</AppText>
                     {form.name.trim() ? (
-                      <Text style={styles.multipleTournamentNamePreview}>
+                      <AppText style={styles.multipleTournamentNamePreview}>
                         {buildTournamentNameWithCategory(form.name, config)}
-                      </Text>
+                      </AppText>
                     ) : null}
 
                     <View style={styles.confirmationList}>
@@ -1464,21 +1464,21 @@ export default function CreateTournamentScreen({ navigation, route }) {
                                 isActive && styles.confirmationBulletActive,
                               ]}
                             />
-                            <Text
+                            <AppText
                               style={[
                                 styles.confirmationOptionText,
                                 isActive && styles.confirmationOptionTextActive,
                               ]}
                             >
                               {optionMeta.label}
-                            </Text>
+                            </AppText>
                           </Pressable>
                         );
                       })}
                     </View>
-                    <Text style={styles.confirmationDescription}>
+                    <AppText style={styles.confirmationDescription}>
                       {getCategoryModeOptionMeta(configCategoryMode).description}
-                    </Text>
+                    </AppText>
 
                     <SelectField
                       label="Genero"
@@ -1580,21 +1580,21 @@ export default function CreateTournamentScreen({ navigation, route }) {
                           isActive && styles.confirmationBulletActive,
                         ]}
                       />
-                      <Text
+                      <AppText
                         style={[
                           styles.confirmationOptionText,
                           isActive && styles.confirmationOptionTextActive,
                         ]}
                       >
                         {optionMeta.label}
-                      </Text>
+                      </AppText>
                     </Pressable>
                   );
                 })}
               </View>
-              <Text style={styles.confirmationDescription}>
+              <AppText style={styles.confirmationDescription}>
                 {getCategoryModeOptionMeta(categoryMode).description}
-              </Text>
+              </AppText>
 
               <SelectField
                 label="Genero"
@@ -1655,7 +1655,7 @@ export default function CreateTournamentScreen({ navigation, route }) {
         </View>
 
         <View style={styles.sectionCard}>
-          <Text style={styles.sectionTitle}>CONFIRMAR LA INSCRIPCION DE UNA PAREJA</Text>
+          <AppText style={styles.sectionTitle}>CONFIRMAR LA INSCRIPCION DE UNA PAREJA</AppText>
           <View style={styles.confirmationList}>
             {TOURNAMENT_PAIR_CONFIRMATION_OPTIONS.map((option) => {
               const optionMeta = getPairConfirmationOptionMeta(option.value);
@@ -1671,21 +1671,21 @@ export default function CreateTournamentScreen({ navigation, route }) {
                   ]}
                 >
                   <View style={[styles.confirmationBullet, isActive && styles.confirmationBulletActive]} />
-                  <Text
+                  <AppText
                     style={[
                       styles.confirmationOptionText,
                       isActive && styles.confirmationOptionTextActive,
                     ]}
                   >
                     {optionMeta.label}
-                  </Text>
+                  </AppText>
                 </Pressable>
               );
             })}
           </View>
-          <Text style={styles.confirmationDescription}>
+          <AppText style={styles.confirmationDescription}>
             {getPairConfirmationOptionMeta(form.pairConfirmationMode).description}
-          </Text>
+          </AppText>
         </View>
 
         <View style={styles.sectionCard}>
@@ -1712,7 +1712,7 @@ export default function CreateTournamentScreen({ navigation, route }) {
         </View>
 
         <View style={styles.sectionCard}>
-          <Text style={styles.sectionTitle}>SELECCIONAR LUGARES DE JUEGO</Text>
+          <AppText style={styles.sectionTitle}>SELECCIONAR LUGARES DE JUEGO</AppText>
           <View style={styles.confirmationList}>
             {VENUE_MODE_OPTIONS.map((option) => {
               const optionMeta = getVenueModeOptionMeta(option.value);
@@ -1742,23 +1742,23 @@ export default function CreateTournamentScreen({ navigation, route }) {
                       isActive && styles.confirmationBulletActive,
                     ]}
                   />
-                  <Text
+                  <AppText
                     style={[
                       styles.confirmationOptionText,
                       isActive && styles.confirmationOptionTextActive,
                     ]}
                   >
                     {optionMeta.label}
-                  </Text>
+                  </AppText>
                 </Pressable>
               );
             })}
           </View>
-          <Text style={styles.confirmationDescription}>
+          <AppText style={styles.confirmationDescription}>
             {getVenueModeOptionMeta(form.venueMode).description}
-          </Text>
+          </AppText>
 
-          <Text style={styles.inputLabel}>Complejos aprobados</Text>
+          <AppText style={styles.inputLabel}>Complejos aprobados</AppText>
           <View style={styles.chipRow}>
             {organizerComplexes.map((complex) => (
               <VenueChip
@@ -1770,7 +1770,7 @@ export default function CreateTournamentScreen({ navigation, route }) {
             ))}
           </View>
 
-          <Text style={[styles.inputLabel, styles.secondLabel]}>Lugares temporales</Text>
+          <AppText style={[styles.inputLabel, styles.secondLabel]}>Lugares temporales</AppText>
           <View style={styles.chipRow}>
             {tournamentComplexes.map((complex) => (
               <VenueChip
@@ -1796,31 +1796,35 @@ export default function CreateTournamentScreen({ navigation, route }) {
         </View>
 
         <View style={styles.sectionCard}>
-          <Text style={styles.sectionTitle}>DURACIÓN DEL TORNEO</Text>
+          <AppText style={styles.sectionTitle}>DURACIÓN DEL TORNEO</AppText>
 
           <View style={styles.datesRow}>
             <Pressable
               onPress={() => setDatePickerTarget("startDateMillis")}
               style={({ pressed }) => [styles.datePicker, pressed && styles.datePickerPressed]}
             >
-              <Text style={styles.datePickerTitle}>{"EL TORNEO\nCOMIENZA"}</Text>
+              <AppText style={styles.datePickerTitle}>{"EL TORNEO\nCOMIENZA"}</AppText>
               <Ionicons color={colors.primaryDark} name="calendar-outline" size={20} />
-              <Text style={styles.datePickerSelect}>Seleccionar</Text>
-              <Text style={form.startDateMillis ? styles.datePickerValue : styles.datePickerPlaceholder}>
-                {formatDateLabel(form.startDateMillis)}
-              </Text>
+              <AppText style={form.startDateMillis ? styles.datePickerValue : styles.datePickerPlaceholder}>
+                {form.startDateMillis ? formatDateLabel(form.startDateMillis) : "Elegir fecha"}
+              </AppText>
+              <AppText style={styles.datePickerSelect}>
+                {form.startDateMillis ? "Toca para cambiar" : "Toca para elegir"}
+              </AppText>
             </Pressable>
 
             <Pressable
               onPress={() => setDatePickerTarget("endDateMillis")}
               style={({ pressed }) => [styles.datePicker, pressed && styles.datePickerPressed]}
             >
-              <Text style={styles.datePickerTitle}>{"EL TORNEO\nFINALIZA"}</Text>
+              <AppText style={styles.datePickerTitle}>{"EL TORNEO\nFINALIZA"}</AppText>
               <Ionicons color={colors.primaryDark} name="calendar-outline" size={20} />
-              <Text style={styles.datePickerSelect}>Seleccionar</Text>
-              <Text style={form.endDateMillis ? styles.datePickerValue : styles.datePickerPlaceholder}>
-                {formatDateLabel(form.endDateMillis)}
-              </Text>
+              <AppText style={form.endDateMillis ? styles.datePickerValue : styles.datePickerPlaceholder}>
+                {form.endDateMillis ? formatDateLabel(form.endDateMillis) : "Elegir fecha"}
+              </AppText>
+              <AppText style={styles.datePickerSelect}>
+                {form.endDateMillis ? "Toca para cambiar" : "Toca para elegir"}
+              </AppText>
             </Pressable>
           </View>
         </View>
@@ -1884,8 +1888,8 @@ export default function CreateTournamentScreen({ navigation, route }) {
             style={styles.confirmBackdrop}
           />
           <View style={styles.confirmCard}>
-            <Text style={styles.confirmTitle}>{confirmAction?.title || "Confirmar"}</Text>
-            <Text style={styles.confirmMessage}>{confirmAction?.message || "¿Queres continuar?"}</Text>
+            <AppText style={styles.confirmTitle}>{confirmAction?.title || "Confirmar"}</AppText>
+            <AppText style={styles.confirmMessage}>{confirmAction?.message || "¿Queres continuar?"}</AppText>
             <View style={styles.confirmActions}>
               <Pressable
                 onPress={() => {
@@ -1894,7 +1898,7 @@ export default function CreateTournamentScreen({ navigation, route }) {
                 }}
                 style={styles.confirmCancelButton}
               >
-                <Text style={styles.confirmCancelButtonText}>Cancelar</Text>
+                <AppText style={styles.confirmCancelButtonText}>Cancelar</AppText>
               </Pressable>
               <Pressable
                 onPress={() => {
@@ -1904,7 +1908,7 @@ export default function CreateTournamentScreen({ navigation, route }) {
                 }}
                 style={styles.confirmAcceptButton}
               >
-                <Text style={styles.confirmAcceptButtonText}>{confirmAction?.confirmLabel || "Confirmar"}</Text>
+                <AppText style={styles.confirmAcceptButtonText}>{confirmAction?.confirmLabel || "Confirmar"}</AppText>
               </Pressable>
             </View>
           </View>
@@ -2056,7 +2060,7 @@ const styles = StyleSheet.create({
   quantityField: {
     justifyContent: "center",
     minHeight: 40,
-    minWidth: 64,
+    minWidth: 78,
     paddingHorizontal: spacing.sm,
   },
   centeredMoneyInput: {
@@ -2293,17 +2297,22 @@ const styles = StyleSheet.create({
   datePicker: {
     alignItems: "center",
     backgroundColor: "#F4FAF7",
-    borderColor: colors.border,
-    borderRadius: 10,
-    borderWidth: 1,
+    borderColor: colors.primaryLight,
+    borderRadius: 14,
+    borderWidth: 1.5,
     flex: 1,
     gap: 4,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.xs,
+    shadowColor: colors.shadow,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 2,
   },
   datePickerPressed: {
     backgroundColor: "#E8F5EE",
-    borderColor: colors.primaryLight,
+    borderColor: colors.primary,
   },
   datePickerTitle: {
     color: colors.text,
@@ -2317,16 +2326,18 @@ const styles = StyleSheet.create({
     color: colors.primaryDark,
     fontSize: 11,
     fontWeight: "700",
+    marginTop: 1,
   },
   datePickerValue: {
     color: colors.primaryDark,
-    fontSize: 12,
+    fontSize: 15,
     fontWeight: "800",
     textAlign: "center",
   },
   datePickerPlaceholder: {
     color: colors.muted,
-    fontSize: 11,
+    fontSize: 13,
+    fontWeight: "700",
     textAlign: "center",
   },
   chipRow: {

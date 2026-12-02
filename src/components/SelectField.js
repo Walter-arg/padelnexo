@@ -1,5 +1,6 @@
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
 
+import AppText from "./AppText";
 import { colors, spacing } from "../config/theme";
 
 export default function SelectField({
@@ -35,7 +36,7 @@ export default function SelectField({
     <View style={styles.modalOverlay}>
       <Pressable onPress={onClose} style={styles.modalBackdrop} />
       <View style={styles.modalCard}>
-        <Text style={styles.modalTitle}>{label}</Text>
+        <AppText style={styles.modalTitle}>{label}</AppText>
         <ScrollView showsVerticalScrollIndicator={false}>
           {options.map((option) => {
             const isSelected = option.value === value;
@@ -49,11 +50,11 @@ export default function SelectField({
                 }}
                 style={[styles.optionRow, isSelected && styles.optionRowSelected]}
               >
-                <Text
+                <AppText
                   style={[styles.optionText, isSelected && styles.optionTextSelected]}
                 >
                   {option.label}
-                </Text>
+                </AppText>
               </Pressable>
             );
           })}
@@ -67,12 +68,12 @@ export default function SelectField({
 
   const trigger = (
     <View style={[styles.wrapper, containerStyle]}>
-      <Text style={[styles.label, labelStyle]}>{label}</Text>
+      {label ? <AppText style={[styles.label, labelStyle]}>{label}</AppText> : null}
       <Pressable onPress={onOpen} style={[styles.field, fieldStyle]}>
-        <Text style={[styles.value, !selectedOption && styles.placeholder]}>
+        <AppText style={[styles.value, !selectedOption && styles.placeholder]}>
           {displayValue}
-        </Text>
-        <Text style={styles.chevron}>+</Text>
+        </AppText>
+        <AppText style={styles.chevron}>+</AppText>
       </Pressable>
     </View>
   );
@@ -131,6 +132,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 16,
     fontWeight: "600",
+    lineHeight: 20,
   },
   placeholder: {
     color: colors.muted,
