@@ -26,6 +26,7 @@ import {
 } from "./leaguesService";
 import { buildPublicationMercadoPagoConfig } from "./mercadoPagoConfigService";
 import { buildTournamentDayOptions, normalizeTournamentAvailability } from "./tournamentAvailabilityService";
+import { getConflictingPlayerName } from "../utils/registrationConflict";
 
 export const TOURNAMENT_STATUS_OPTIONS = [
   { label: "Borrador", value: "draft" },
@@ -2100,7 +2101,12 @@ export async function registerPairToTournament(tournamentId, payload = {}) {
   );
 
   if (alreadyRegistered) {
-    throw new Error("Uno de los jugadores ya esta inscripto en este torneo.");
+    const conflictingName = getConflictingPlayerName(alreadyRegistered, playerIdsToCheck);
+    throw new Error(
+      conflictingName
+        ? `${conflictingName} ya esta inscripto en este torneo.`
+        : "Uno de los jugadores ya esta inscripto en este torneo."
+    );
   }
 
   // Si el torneo es parte de un evento multi-categoria (creationBatchId), un
@@ -2124,8 +2130,11 @@ export async function registerPairToTournament(tournamentId, payload = {}) {
       if (alreadyInSibling) {
         const siblingCategoryLabel =
           sibling.compositionConfig?.label || sibling.compositionLabel || sibling.name || "otra categoria";
+        const conflictingName = getConflictingPlayerName(alreadyInSibling, playerIdsToCheck);
         throw new Error(
-          `Uno de los jugadores ya esta inscripto en ${siblingCategoryLabel} de este evento. Un jugador solo puede participar en una categoria.`
+          conflictingName
+            ? `${conflictingName} ya esta inscripto en ${siblingCategoryLabel} de este evento. Un jugador solo puede participar en una categoria.`
+            : `Uno de los jugadores ya esta inscripto en ${siblingCategoryLabel} de este evento. Un jugador solo puede participar en una categoria.`
         );
       }
     }
@@ -2247,7 +2256,12 @@ export async function updateTournamentRegistration(tournamentId, registrationId,
   });
 
   if (conflictingRegistration) {
-    throw new Error("Uno de los jugadores ya esta inscripto en este torneo.");
+    const conflictingName = getConflictingPlayerName(conflictingRegistration, playerIdsToCheck);
+    throw new Error(
+      conflictingName
+        ? `${conflictingName} ya esta inscripto en este torneo.`
+        : "Uno de los jugadores ya esta inscripto en este torneo."
+    );
   }
 
   const availability = normalizeRegistrationAvailability(payload.availability || {}, tournament);
