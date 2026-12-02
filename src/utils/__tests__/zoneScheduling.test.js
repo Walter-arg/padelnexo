@@ -39,6 +39,8 @@ const {
   buildAvailabilityWarningForParticipants,
   buildAutoMatchSchedules,
   buildAutoMatchSchedulesAcrossZones,
+  getPlanningMatchPairNumbers,
+  buildCrossCategoryMatchSummary,
   parseTimeToMinutes,
 } = require("../zoneScheduling.js");
 
@@ -456,4 +458,129 @@ test("buildAutoMatchSchedules: zona de 2 (sin G vs G ni P vs P) no agrega esas c
   const { zones: scheduled } = buildAutoMatchSchedules(zones, registrationsById, venueSchedules, 75);
   assert.equal(scheduled[0].matchSchedules["G vs G"], undefined);
   assert.equal(scheduled[0].matchSchedules["P vs P"], undefined);
+});
+
+// ── getPlanningMatchPairNumbers ────────────────────────────────────────────
+
+test("getPlanningMatchPairNumbers: partido numerico devuelve los numeros directo del label", () => {
+  assert.deepEqual(getPlanningMatchPairNumbers({}, ["p1", "p2"], "1 vs 2"), ["1", "2"]);
+});
+
+test("getPlanningMatchPairNumbers: G vs G sin resultados cargados de 1 vs 2 / 3 vs 4 devuelve vacio (zona incompleta)", () => {
+  const zone = { matchSchedules: {} };
+  const registrations = [{ id: "p1" }, { id: "p2" }, { id: "p3" }, { id: "p4" }];
+  assert.deepEqual(getPlanningMatchPairNumbers(zone, registrations, "G vs G"), []);
+});
+
+test("getPlanningMatchPairNumbers: G vs G con los dos resultados cargados devuelve los 2 ganadores", () => {
+  const zone = {
+    matchSchedules: {
+      "1 vs 2": { result: { winnerRegistrationId: "p1" } },
+      "3 vs 4": { result: { winnerRegistrationId: "p4" } },
+    },
+  };
+  const registrations = [{ id: "p1" }, { id: "p2" }, { id: "p3" }, { id: "p4" }];
+  assert.deepEqual(getPlanningMatchPairNumbers(zone, registrations, "G vs G"), ["1", "4"]);
+});
+
+test("getPlanningMatchPairNumbers: P vs P con los dos resultados cargados devuelve los 2 perdedores", () => {
+  const zone = {
+    matchSchedules: {
+      "1 vs 2": { result: { winnerRegistrationId: "p1" } },
+      "3 vs 4": { result: { winnerRegistrationId: "p4" } },
+    },
+  };
+  const registrations = [{ id: "p1" }, { id: "p2" }, { id: "p3" }, { id: "p4" }];
+  assert.deepEqual(getPlanningMatchPairNumbers(zone, registrations, "P vs P"), ["2", "3"]);
+});
+
+// ── buildCrossCategoryMatchSummary ─────────────────────────────────────────
+
+test("buildCrossCategoryMatchSummary: junta partidos agendados de 2 categorias distintas, ordenados cronologicamente", () => {
+  const categoryA = {
+    tournamentId: "t-7ma",
+    categoryLabel: "7ma",
+    categoryColor: { bg: "#fff", text: "#000" },
+    zones: [
+      {
+        id: "zone-a",
+        label: "Zona A",
+        registrationIds: ["p1", "p2"],
+        matchSchedules: { "1 vs 2": { dayKey: "2026-03-06", startTime: "18:00", venueId: "v1", courtIndex: 1 } },
+      },
+    ],
+    registrationsById: new Map([
+      ["p1", { id: "p1", pairLabel: "Lopez / Diaz" }],
+      ["p2", { id: "p2", pairLabel: "Ruiz / Sosa" }],
+    ]),
+  };
+  const categoryB = {
+    tournamentId: "t-5ta",
+    categoryLabel: "5ta",
+    categoryColor: { bg: "#eee", text: "#111" },
+    zones: [
+      {
+        id: "zone-x",
+        label: "Zona X",
+        registrationIds: ["p3", "p4"],
+        matchSchedules: { "1 vs 2": { dayKey: "2026-03-06", startTime: "09:00", venueId: "v1", courtIndex: 2 } },
+      },
+    ],
+    registrationsById: new Map([
+      ["p3", { id: "p3", pairLabel: "Fernandez / Castro" }],
+      ["p4", { id: "p4", pairLabel: "Gomez / Paz" }],
+    ]),
+  };
+
+  const rows = buildCrossCategoryMatchSummary([categoryA, categoryB]);
+
+  assert.equal(rows.length, 2);
+  // 09:00 (5ta) tiene que salir ANTES que 18:00 (7ma), aunque 7ma se haya
+  // pasado primero en el array de entrada - el orden es cronologico, no por
+  // categoria.
+  assert.equal(rows[0].categoryLabel, "5ta");
+  assert.equal(rows[0].matchupLabel, "Fernandez / Castro vs Gomez / Paz");
+  assert.equal(rows[1].categoryLabel, "7ma");
+  assert.equal(rows[1].matchupLabel, "Lopez / Diaz vs Ruiz / Sosa");
+});
+
+test("buildCrossCategoryMatchSummary: un partido sin dia u horario cargado no entra en el resumen", () => {
+  const category = {
+    tournamentId: "t-1",
+    categoryLabel: "6ta",
+    zones: [
+      {
+        id: "zone-a",
+        label: "Zona A",
+        registrationIds: ["p1", "p2"],
+        matchSchedules: {},
+      },
+    ],
+    registrationsById: new Map([
+      ["p1", { id: "p1", pairLabel: "A" }],
+      ["p2", { id: "p2", pairLabel: "B" }],
+    ]),
+  };
+
+  assert.deepEqual(buildCrossCategoryMatchSummary([category]), []);
+});
+
+test("buildCrossCategoryMatchSummary: funciona con registrationsById como objeto plano (no solo Map)", () => {
+  const category = {
+    tournamentId: "t-1",
+    categoryLabel: "6ta",
+    zones: [
+      {
+        id: "zone-a",
+        label: "Zona A",
+        registrationIds: ["p1", "p2"],
+        matchSchedules: { "1 vs 2": { dayKey: "2026-03-06", startTime: "10:00", venueId: "v1", courtIndex: 1 } },
+      },
+    ],
+    registrationsById: { p1: { id: "p1", pairLabel: "A" }, p2: { id: "p2", pairLabel: "B" } },
+  };
+
+  const rows = buildCrossCategoryMatchSummary([category]);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].matchupLabel, "A vs B");
 });
