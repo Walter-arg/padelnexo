@@ -96,6 +96,107 @@ test("regresion: normalizeZoneVenueSchedules ya no rechaza una franja que termin
   assert.equal(result[0].to, "00:00");
 });
 
+// ── Flujo completo (normalizeZoneVenueSchedules -> filtro useForZones ->
+// buildAutoMatchSchedules), igual que lo hace TournamentFixtureScreen.js en
+// handleCreateNewAutoZones. Regresion puntual pedida por el organizador:
+// sospecho que una franja que termina a medianoche ("00:00") en el camino
+// real del armado automatico se seguia interpretando como minuto 0 (fin de
+// dia = inicio de dia -> duracion negativa -> cero horarios). Estos tests
+// prueban el pipeline COMPLETO (no solo buildZoneMatchSchedulingSlots en
+// aislado) con franjas reales que terminan a medianoche.
+const VENUES_FIXTURE = [{ id: "v1", name: "Club Central" }];
+const DAY_OPTIONS_FIXTURE = [{ key: "2026-03-06" }, { key: "2026-03-07" }];
+
+function fullAutoMatchPipeline(rawSchedules, zones, registrationsById, durationMinutes = 75) {
+  const normalized = normalizeZoneVenueSchedules(rawSchedules, DAY_OPTIONS_FIXTURE, VENUES_FIXTURE);
+  const activeVenueSchedules = normalized.filter((s) => s.useForZones);
+  return { normalized, activeVenueSchedules, ...buildAutoMatchSchedules(zones, registrationsById, activeVenueSchedules, durationMinutes) };
+}
+
+test("flujo completo: franja unica 16:00 a 00:00 (termina a medianoche) agenda TODOS los partidos, ninguno queda sin horario", () => {
+  const registrationsById = new Map(
+    ["p1", "p2", "p3", "p4"].map((id) => [id, { availability: {} }])
+  );
+  const zones = [makeZone("zone-a", "Zona A", ["p1", "p2", "p3", "p4"])];
+  const rawSchedules = [
+    { id: "s1", venueId: "v1", dayKey: "2026-03-06", from: "16:00", to: "00:00", courts: 2, useForZones: true },
+  ];
+
+  const { normalized, activeVenueSchedules, zones: scheduled, needsReviewCount } = fullAutoMatchPipeline(
+    rawSchedules,
+    zones,
+    registrationsById
+  );
+
+  assert.equal(normalized.length, 1, "la franja 16:00-00:00 tiene que sobrevivir la normalizacion");
+  assert.equal(activeVenueSchedules.length, 1);
+  assert.equal(needsReviewCount, 0);
+  for (const matchKey of ["1 vs 2", "3 vs 4", "G vs G", "P vs P"]) {
+    const match = scheduled[0].matchSchedules[matchKey];
+    assert.ok(
+      match?.dayKey && match?.startTime && match?.venueId,
+      `${matchKey} deberia tener dia/hora/cancha/sede asignados (franja 16:00-00:00)`
+    );
+  }
+});
+
+test("flujo completo: dos franjas el mismo dia (08:00-12:00 y 16:00-00:00, con hueco de por medio) agendan todos los partidos de 2 zonas", () => {
+  const registrationsById = new Map(
+    ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8"].map((id) => [id, { availability: {} }])
+  );
+  const zones = [
+    makeZone("zone-a", "Zona A", ["p1", "p2", "p3", "p4"]),
+    makeZone("zone-b", "Zona B", ["p5", "p6", "p7", "p8"]),
+  ];
+  const rawSchedules = [
+    { id: "s1", venueId: "v1", dayKey: "2026-03-06", from: "08:00", to: "12:00", courts: 2, useForZones: true },
+    { id: "s2", venueId: "v1", dayKey: "2026-03-06", from: "16:00", to: "00:00", courts: 2, useForZones: true },
+  ];
+
+  const { normalized, zones: scheduled, needsReviewCount } = fullAutoMatchPipeline(rawSchedules, zones, registrationsById);
+
+  assert.equal(normalized.length, 2, "las dos franjas del mismo dia tienen que sobrevivir, ninguna se pisa (08-12 y 16-00)");
+  // Con solo 2 canchas y 2 zonas de 4 (8 partidos) compitiendo por el mismo
+  // pool, es ESPERABLE que algun "G vs G"/"P vs P" no pueda arrancar justo
+  // cuando termina su partido ancla (11:45) porque ahi no hay ningun slot
+  // (el hueco real de 12 a 16) y tenga que correrse al proximo libre (16:00,
+  // nivel 2) -> eso es un needsReview LEGITIMO, no un bug. Lo que importa
+  // (los asserts de abajo) es que ESE partido de todos modos quede con
+  // dia/hora/cancha asignados, nunca vacio.
+  assert.ok(needsReviewCount <= 1, `needsReviewCount inesperadamente alto: ${needsReviewCount}`);
+  for (const zone of scheduled) {
+    for (const matchKey of ["1 vs 2", "3 vs 4", "G vs G", "P vs P"]) {
+      const match = zone.matchSchedules[matchKey];
+      assert.ok(match?.dayKey && match?.startTime && match?.venueId, `${zone.id} ${matchKey} deberia tener horario`);
+    }
+  }
+});
+
+test("flujo completo: dos dias distintos, cada uno con su propia franja que termina a medianoche, agendan todos los partidos", () => {
+  const registrationsById = new Map(
+    ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8"].map((id) => [id, { availability: {} }])
+  );
+  const zones = [
+    makeZone("zone-a", "Zona A", ["p1", "p2", "p3", "p4"]),
+    makeZone("zone-b", "Zona B", ["p5", "p6", "p7", "p8"]),
+  ];
+  const rawSchedules = [
+    { id: "s1", venueId: "v1", dayKey: "2026-03-06", from: "16:00", to: "00:00", courts: 2, useForZones: true },
+    { id: "s2", venueId: "v1", dayKey: "2026-03-07", from: "16:00", to: "00:00", courts: 2, useForZones: true },
+  ];
+
+  const { normalized, zones: scheduled, needsReviewCount } = fullAutoMatchPipeline(rawSchedules, zones, registrationsById);
+
+  assert.equal(normalized.length, 2);
+  assert.equal(needsReviewCount, 0);
+  for (const zone of scheduled) {
+    for (const matchKey of ["1 vs 2", "3 vs 4", "G vs G", "P vs P"]) {
+      const match = zone.matchSchedules[matchKey];
+      assert.ok(match?.dayKey && match?.startTime && match?.venueId, `${zone.id} ${matchKey} deberia tener horario`);
+    }
+  }
+});
+
 test("regresion: varias franjas para la misma sede y dia sobreviven (no se dedupean/reemplazan)", () => {
   const result = normalizeZoneVenueSchedules(
     [

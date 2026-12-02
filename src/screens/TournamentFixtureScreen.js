@@ -415,7 +415,11 @@ function expandAvailabilityWindowsForDay(dayAvailability = {}) {
 
 function isSlotInsideWindow(slotStartMinutes, slotEndMinutes, window = {}, extensionMinutes = 0) {
   const rawStart = parseTimeToMinutes(window.from);
-  const rawEnd = parseTimeToMinutes(window.to);
+  // "00:00" como fin de ventana es fin de dia (1440), no medianoche como
+  // minuto 0 (ver zoneScheduling.js:parseEndTimeToMinutes, la misma regla):
+  // antes, una disponibilidad cargada hasta la medianoche quedaba con
+  // rawEnd=0 <= rawStart, descartada entera como si no existiera.
+  const rawEnd = parseEndTimeToMinutes(window.to);
 
   if (rawEnd <= rawStart) {
     return false;
@@ -1167,7 +1171,11 @@ function getDayTimeRanges(dayAvailability = {}) {
   });
   (dayAvailability.customSlots || []).forEach((slot) => {
     const from = parseTimeToMinutes(slot.from);
-    const to = parseTimeToMinutes(slot.to);
+    // Mismo motivo que isSlotInsideWindow: "00:00" de fin es fin de dia, no
+    // minuto 0 (una pareja "disponible de 20 a 00" quedaba con 0 minutos de
+    // disponibilidad cargada para ese dia, afectando el agrupado por
+    // disponibilidad del armado automatico - groupRegistrationsByAvailability).
+    const to = parseEndTimeToMinutes(slot.to);
     if (to > from) ranges.push({ from, to });
   });
   return ranges;

@@ -164,10 +164,9 @@ const styles = StyleSheet.create({
   title: {
     color: "#4F8FC8",
     flexShrink: 1,
-    fontFamily: "serif",
     fontSize: 21,
     fontWeight: "800",
-    letterSpacing: 0.2,
+    letterSpacing: 0.3,
     lineHeight: 25,
     textAlign: "center",
   },
