@@ -2,7 +2,13 @@ const { onRequest } = require("firebase-functions/v2/https");
 
 const { admin, applyCors, getDb, handlePreflight, logger } = require("./mercadoPagoShared");
 
-const OPEN_STATUSES = new Set(["published", "registration_open"]);
+// "published" significa que el organizador ya publico el torneo pero las
+// inscripciones todavia estan cerradas (ver CreateTournamentScreen.js y
+// app/dashboard/torneos/nueva/page.tsx: el torneo nace "published" con
+// registrationStatus "closed"); el mismo criterio que usa la inscripcion
+// desde la app (TournamentRegistrationPanel.js: registrationIsOpen =
+// status === "registration_open") tiene que valer aca.
+const OPEN_STATUSES = new Set(["registration_open"]);
 const QUICK_SLOT_KEYS = new Set(["morning", "afternoon", "night", "late_night"]);
 const DAY_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_PATTERN = /^\d{2}:\d{2}$/;
@@ -145,10 +151,33 @@ async function resolveOrganizerLogoUrl(db, tournament) {
   return normalizeString(organizerData.organizerLogoUrl);
 }
 
+function isTournamentRegistrationOpenStatus(status = "") {
+  return OPEN_STATUSES.has(String(status || ""));
+}
+
+// Pura (sin Firestore), para poder testear el criterio de apertura sin
+// depender del SDK de admin.
+function resolveTournamentOpenState(tournament = {}, activeCount = 0) {
+  const status = String(tournament?.status || "");
+  const maxPairs = Number(tournament?.maxPairs || 0);
+
+  if (!isTournamentRegistrationOpenStatus(status)) {
+    // "published" es un cierre temporal (el organizador todavia no abrio);
+    // cualquier otro estado (draft, registration_closed, building,
+    // in_progress, finished, cancelled) es un cierre por otro motivo.
+    return { open: false, reason: status === "published" ? "not_open_yet" : "closed" };
+  }
+
+  if (maxPairs > 0 && activeCount >= maxPairs) {
+    return { open: false, reason: "full" };
+  }
+
+  return { open: true, reason: "" };
+}
+
 function buildPublicTournamentInfo(tournamentId, tournament, activeCount, organizerLogoUrl, categories = []) {
   const maxPairs = Number(tournament.maxPairs || 0);
-  const isOpenStatus = OPEN_STATUSES.has(String(tournament.status || ""));
-  const isFull = maxPairs > 0 && activeCount >= maxPairs;
+  const { open, reason } = resolveTournamentOpenState(tournament, activeCount);
   const composition = tournament.compositionConfig || {};
 
   return {
@@ -178,8 +207,8 @@ function buildPublicTournamentInfo(tournamentId, tournament, activeCount, organi
     organizerLogoUrl: normalizeString(organizerLogoUrl),
     rules: String(tournament.rules || ""),
     status: tournament.status || "draft",
-    open: isOpenStatus && !isFull,
-    reason: !isOpenStatus ? "closed" : isFull ? "full" : "",
+    open,
+    reason,
   };
 }
 
@@ -273,8 +302,12 @@ const submitPublicTournamentRegistration = onRequest({ invoker: "public" }, asyn
 
     const tournament = tournamentSnapshot.data() || {};
 
-    if (!OPEN_STATUSES.has(String(tournament.status || ""))) {
-      res.status(409).json({ error: "La inscripcion de este torneo no esta disponible." });
+    if (!isTournamentRegistrationOpenStatus(tournament.status)) {
+      const message =
+        String(tournament.status || "") === "published"
+          ? "Las inscripciones todavia no estan abiertas."
+          : "La inscripcion de este torneo no esta disponible.";
+      res.status(409).json({ error: message });
       return;
     }
 
@@ -358,4 +391,6 @@ const submitPublicTournamentRegistration = onRequest({ invoker: "public" }, asyn
 module.exports = {
   getPublicTournamentInfo,
   submitPublicTournamentRegistration,
+  resolveTournamentOpenState,
+  isTournamentRegistrationOpenStatus,
 };
