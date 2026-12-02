@@ -95,6 +95,7 @@ function mapLeagueRegistrationRequest(docSnapshot) {
     partner: data.partner || null,
     status: data.status || "pending",
     teamType: data.teamType || "pair",
+    registrationSource: data.registrationSource || "",
     createdAtMillis: data.createdAtMillis || 0,
   };
 }

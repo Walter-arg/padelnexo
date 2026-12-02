@@ -1004,6 +1004,7 @@ export default function LeaguePlayersScreen({ navigation, route }) {
               <Text style={styles.playerName}>{formatPlayerShortName(player)}</Text>
               <Text style={styles.playerMeta}>
                 {player.type === "registered" ? "Toca para ver perfil" : "Solo visible en esta liga"}
+                {player.registrationSource === "public_link" ? " - Via link" : ""}
               </Text>
             </View>
           </Pressable>
@@ -1039,21 +1040,28 @@ export default function LeaguePlayersScreen({ navigation, route }) {
     );
   };
 
-  const buildLeaguePlayerFromRequestPlayer = (player = {}, pairNumber = null) => ({
-    id: `registered-${player.linkedUserId || player.id}`,
-    type: "registered",
-    linkedUserId: player.linkedUserId || player.id || "",
-    nombre: player.nombre || "Jugador",
-    apellido: player.apellido || "",
-    categoria: player.categoria || "",
-    sexo: player.sexo || "",
-    ciudad: player.ciudad || "",
-    provincia: player.provincia || "",
-    foto: player.foto || "",
-    ladoJuego: player.ladoJuego || "ambos",
-    ladoPreferido: player.ladoPreferido || "Ambos lados",
-    pairNumber: normalizePairNumber(pairNumber),
-  });
+  const buildLeaguePlayerFromRequestPlayer = (player = {}, pairNumber = null, requestIndex = 0) => {
+    const linkedUserId = player.linkedUserId || player.id || "";
+
+    return {
+      id: linkedUserId ? `registered-${linkedUserId}` : `guest-${Date.now()}-${requestIndex}`,
+      type: linkedUserId ? "registered" : "guest",
+      linkedUserId,
+      nombre: player.nombre || "Jugador",
+      apellido: player.apellido || "",
+      telefono: player.telefono || "",
+      email: player.email || "",
+      categoria: player.categoria || "",
+      sexo: player.sexo || "",
+      ciudad: player.ciudad || "",
+      provincia: player.provincia || "",
+      foto: player.foto || "",
+      ladoJuego: player.ladoJuego || "ambos",
+      ladoPreferido: player.ladoPreferido || "Ambos lados",
+      pairNumber: normalizePairNumber(pairNumber),
+      registrationSource: player.registrationSource || "",
+    };
+  };
 
   const notifyLeagueRegistrationConfirmed = async (request) => {
     const organizerId = userData?.uid || "";
@@ -1112,10 +1120,10 @@ export default function LeaguePlayersScreen({ navigation, route }) {
     const playersToAdd =
       isPairLeague && request.partner
         ? [
-            buildLeaguePlayerFromRequestPlayer(request.requester, nextPairNumber),
-            buildLeaguePlayerFromRequestPlayer(request.partner, nextPairNumber),
+            buildLeaguePlayerFromRequestPlayer(request.requester, nextPairNumber, 0),
+            buildLeaguePlayerFromRequestPlayer(request.partner, nextPairNumber, 1),
           ]
-        : [buildLeaguePlayerFromRequestPlayer(request.requester)];
+        : [buildLeaguePlayerFromRequestPlayer(request.requester, null, 0)];
 
     try {
       setSaving(true);
@@ -1265,6 +1273,12 @@ export default function LeaguePlayersScreen({ navigation, route }) {
                     {request.teamType === "pair" ? "Pareja fija" : "Individual"}
                     {requesterHasProfile ? " - Toca para ver perfil" : ""}
                   </Text>
+                  {request.registrationSource === "public_link" ? (
+                    <View style={styles.registrationSourceTag}>
+                      <Ionicons color="#4A78C0" name="link-outline" size={10} />
+                      <Text style={styles.registrationSourceTagText}>Inscripto via link</Text>
+                    </View>
+                  ) : null}
                 </View>
                 <View style={styles.requestActions}>
                   <Pressable

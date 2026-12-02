@@ -483,7 +483,7 @@ export default function OrganizerRegistrationsScreen({ navigation }) {
           </Text>
         </View>
 
-        {!isLeague && item.registrationSource === "public_link" ? (
+        {item.registrationSource === "public_link" ? (
           <View style={styles.registrationSourceTag}>
             <Ionicons color="#4A78C0" name="link-outline" size={11} />
             <Text style={styles.registrationSourceTagText}>Inscripto via link</Text>
