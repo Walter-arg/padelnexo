@@ -36,6 +36,7 @@ import {
   MATCH_FORMAT_OPTIONS,
   normalizeLeagueDefaults,
   updateLeague,
+  updateLeaguePublicLinkConfig,
 } from "../services/leaguesService";
 import {
   buildPublicationMercadoPagoConfig,
@@ -87,6 +88,11 @@ const FIXTURE_ROUND_MODE_OPTIONS = [
 const REGISTRATION_FEE_OPTIONS = [
   { label: "Sin inscripcion", value: "no" },
   { label: "Con inscripcion inicial", value: "yes" },
+];
+
+const MANUAL_APPROVAL_OPTIONS = [
+  { label: "Si", value: "yes" },
+  { label: "No, automatica", value: "no" },
 ];
 
 const MATCH_DAY_OPTIONS = [
@@ -157,6 +163,7 @@ function buildInitialForm(userData) {
     registrationFeeMode: paymentDefaults.registrationFeeEnabled ? "yes" : "no",
     registrationFeeAmount:
       paymentDefaults.registrationFeeAmount > 0 ? String(paymentDefaults.registrationFeeAmount) : "",
+    manualApprovalMode: "yes",
     roundPricePerPlayer:
       paymentDefaults.roundPricePerPlayer > 0 ? String(paymentDefaults.roundPricePerPlayer) : "",
     branch: defaults.branch,
@@ -233,6 +240,7 @@ function buildFormFromLeague(league, userData) {
       league?.paymentConfig?.registrationFeeAmount > 0
         ? String(league.paymentConfig.registrationFeeAmount)
         : "",
+    manualApprovalMode: league?.publicLinkConfig?.manualApproval === false ? "no" : "yes",
     roundPricePerPlayer: resolvedRoundPrice > 0 ? String(resolvedRoundPrice) : "",
     branch: defaults.branch,
     teamType: defaults.teamType,
@@ -989,13 +997,20 @@ export default function CreateLeagueScreen({ navigation, route }) {
 
       if (isEditing) {
         await updateLeague(leagueId, userData, payload, editingLeague);
+        await updateLeaguePublicLinkConfig(leagueId, {
+          ...(editingLeague?.publicLinkConfig || {}),
+          manualApproval: form.manualApprovalMode === "yes",
+        });
         showFeedback(
           "Liga actualizada",
           "Los cambios se guardaron solo para esta liga.",
           "success"
         );
       } else {
-        await createLeague(userData, payload);
+        const createdLeague = await createLeague(userData, payload);
+        await updateLeaguePublicLinkConfig(createdLeague.id, {
+          manualApproval: form.manualApprovalMode === "yes",
+        });
 
         await updateProfile({
           leagueDefaults: normalizeLeagueDefaults({
@@ -1544,6 +1559,22 @@ export default function CreateLeagueScreen({ navigation, route }) {
               : "Estos importes se guardan como predeterminados para tus proximas ligas."}
           </Text>
 
+        </View>
+
+        <View style={styles.card}>
+          <Text style={styles.sectionTitleCentered}>Inscripciones</Text>
+          <Text style={styles.subsectionLabel}>Aprobar inscripciones manualmente</Text>
+          <ChipGroup
+            onChange={(value) => updateField("manualApprovalMode", value)}
+            options={MANUAL_APPROVAL_OPTIONS}
+            value={form.manualApprovalMode}
+            wrapStyle={styles.secondaryChipGroup}
+          />
+          <Text style={styles.helperInlineText}>
+            {form.manualApprovalMode === "no"
+              ? "Las inscripciones por el link publico se cargan directo, sin que las revises."
+              : "Vos aceptas o rechazas cada inscripcion por el link publico antes de que quede cargada en la liga."}
+          </Text>
         </View>
 
         <Pressable

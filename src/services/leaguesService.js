@@ -473,6 +473,20 @@ function normalizeFixtureConfig({
   };
 }
 
+// Link publico de inscripcion/seguimiento de la liga (ver publicLeagueRegistration
+// en functions/ y app/inscripcion-liga en la web). Por defecto la inscripcion por
+// link esta CERRADA (el organizador la abre cuando quiere), y tanto la aprobacion
+// manual como "seguir la liga desde el link" arrancan activados.
+function normalizePublicLinkConfig({ publicLinkConfig } = {}) {
+  const currentConfig = publicLinkConfig || {};
+
+  return {
+    registrationEnabled: currentConfig.registrationEnabled === true,
+    manualApproval: currentConfig.manualApproval !== false,
+    followEnabled: currentConfig.followEnabled !== false,
+  };
+}
+
 function normalizePaymentConfig({
   registrationFeeEnabled,
   registrationFeeAmount,
@@ -516,6 +530,7 @@ function normalizePlayerEntry(player = {}) {
     nombre: player.nombre || "Jugador",
     apellido: player.apellido || player.lastName || "",
     telefono: player.telefono || player.celular || player.phone || player.whatsapp || "",
+    email: player.email || "",
     categoria: player.categoria || "",
     sexo: player.sexo || "",
     ciudad: player.ciudad || "",
@@ -524,6 +539,10 @@ function normalizePlayerEntry(player = {}) {
     ladoJuego: normalizePlayerSide(player.ladoJuego),
     ladoPreferido: player.ladoPreferido || formatPlayerSideLabel(player.ladoJuego),
     pairNumber: normalizeCount(player.pairNumber, 0),
+    // Se completa con "public_link" cuando el jugador se agrego por el link
+    // publico (con o sin cuenta de la app), para mostrar el tag "Inscripto
+    // via link" igual que en torneos.
+    registrationSource: player.registrationSource || "",
   };
 }
 
@@ -826,6 +845,7 @@ export function buildLeaguePayload({
     paymentConfig,
     fixture: createEmptyFixture(),
     players: [],
+    publicLinkConfig: normalizePublicLinkConfig({}),
     roundPayments: createEmptyRoundPayments(),
     tieBreakMode:
       normalizedDefaults.matchFormat === "two_sets_super_tiebreak"
@@ -977,6 +997,9 @@ export function mapLeagueDoc(docSnapshot) {
   const paymentConfig = normalizePaymentConfig({
     paymentConfig: data.paymentConfig || {},
   });
+  const publicLinkConfig = normalizePublicLinkConfig({
+    publicLinkConfig: data.publicLinkConfig || {},
+  });
 
   return {
     id: docSnapshot.id,
@@ -1042,6 +1065,7 @@ export function mapLeagueDoc(docSnapshot) {
     },
     scoringSettings: normalizeScoringSettings(data.scoringSettings, teamType),
     paymentConfig,
+    publicLinkConfig,
     organizerId: data.organizerId || data.createdBy || "",
     organizerName: data.organizerName || data.createdByName || "",
     createdAt: data.createdAt || null,
@@ -1631,6 +1655,7 @@ function mapLeagueRegistrationRequest(docSnapshot) {
     partner: data.partner || null,
     status: data.status || "pending",
     teamType: data.teamType || "pair",
+    registrationSource: data.registrationSource || "",
     createdAtMillis: data.createdAtMillis || 0,
   };
 }
@@ -1967,6 +1992,13 @@ export async function updateLeagueFixture(leagueId, fixture = createEmptyFixture
 export async function updateLeagueRules(leagueId, rules = "") {
   await updateDoc(doc(db, "leagues", leagueId), {
     rules: String(rules || ""),
+    updatedAt: serverTimestamp(),
+  });
+}
+
+export async function updateLeaguePublicLinkConfig(leagueId, publicLinkConfig = {}) {
+  await updateDoc(doc(db, "leagues", leagueId), {
+    publicLinkConfig: normalizePublicLinkConfig({ publicLinkConfig }),
     updatedAt: serverTimestamp(),
   });
 }

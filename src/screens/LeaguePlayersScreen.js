@@ -8,6 +8,7 @@ import {
   Pressable,
   ScrollView,
   SectionList,
+  Share as NativeShare,
   StyleSheet,
   Text,
   TextInput,
@@ -34,8 +35,10 @@ import {
   listLeagueRegistrationRequests,
   updateLeagueRegistrationRequestStatus,
   updateLeaguePlayers,
+  updateLeaguePublicLinkConfig,
 } from "../services/leaguesService";
 import { listPlayers } from "../services/playersService";
+import { buildLeagueShareMessage } from "../utils/leagueShareMessage";
 import { formatPlayerShortName } from "../utils/playerDisplayName";
 
 const DEFAULT_MINIMUM_LEAGUE_PLAYERS = 8;
@@ -168,6 +171,7 @@ export default function LeaguePlayersScreen({ navigation, route }) {
   const leagueId = route?.params?.leagueId || "";
   const fallbackLeagueName = route?.params?.leagueName || "Liga";
   const [league, setLeague] = useState(null);
+  const [linkSettingsSaving, setLinkSettingsSaving] = useState(false);
   const [registeredPlayers, setRegisteredPlayers] = useState([]);
   const [registrationRequests, setRegistrationRequests] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -1004,6 +1008,7 @@ export default function LeaguePlayersScreen({ navigation, route }) {
               <Text style={styles.playerName}>{formatPlayerShortName(player)}</Text>
               <Text style={styles.playerMeta}>
                 {player.type === "registered" ? "Toca para ver perfil" : "Solo visible en esta liga"}
+                {player.registrationSource === "public_link" ? " - Via link" : ""}
               </Text>
             </View>
           </Pressable>
@@ -1039,21 +1044,28 @@ export default function LeaguePlayersScreen({ navigation, route }) {
     );
   };
 
-  const buildLeaguePlayerFromRequestPlayer = (player = {}, pairNumber = null) => ({
-    id: `registered-${player.linkedUserId || player.id}`,
-    type: "registered",
-    linkedUserId: player.linkedUserId || player.id || "",
-    nombre: player.nombre || "Jugador",
-    apellido: player.apellido || "",
-    categoria: player.categoria || "",
-    sexo: player.sexo || "",
-    ciudad: player.ciudad || "",
-    provincia: player.provincia || "",
-    foto: player.foto || "",
-    ladoJuego: player.ladoJuego || "ambos",
-    ladoPreferido: player.ladoPreferido || "Ambos lados",
-    pairNumber: normalizePairNumber(pairNumber),
-  });
+  const buildLeaguePlayerFromRequestPlayer = (player = {}, pairNumber = null, requestIndex = 0) => {
+    const linkedUserId = player.linkedUserId || player.id || "";
+
+    return {
+      id: linkedUserId ? `registered-${linkedUserId}` : `guest-${Date.now()}-${requestIndex}`,
+      type: linkedUserId ? "registered" : "guest",
+      linkedUserId,
+      nombre: player.nombre || "Jugador",
+      apellido: player.apellido || "",
+      telefono: player.telefono || "",
+      email: player.email || "",
+      categoria: player.categoria || "",
+      sexo: player.sexo || "",
+      ciudad: player.ciudad || "",
+      provincia: player.provincia || "",
+      foto: player.foto || "",
+      ladoJuego: player.ladoJuego || "ambos",
+      ladoPreferido: player.ladoPreferido || "Ambos lados",
+      pairNumber: normalizePairNumber(pairNumber),
+      registrationSource: player.registrationSource || "",
+    };
+  };
 
   const notifyLeagueRegistrationConfirmed = async (request) => {
     const organizerId = userData?.uid || "";
@@ -1112,10 +1124,10 @@ export default function LeaguePlayersScreen({ navigation, route }) {
     const playersToAdd =
       isPairLeague && request.partner
         ? [
-            buildLeaguePlayerFromRequestPlayer(request.requester, nextPairNumber),
-            buildLeaguePlayerFromRequestPlayer(request.partner, nextPairNumber),
+            buildLeaguePlayerFromRequestPlayer(request.requester, nextPairNumber, 0),
+            buildLeaguePlayerFromRequestPlayer(request.partner, nextPairNumber, 1),
           ]
-        : [buildLeaguePlayerFromRequestPlayer(request.requester)];
+        : [buildLeaguePlayerFromRequestPlayer(request.requester, null, 0)];
 
     try {
       setSaving(true);
@@ -1144,6 +1156,45 @@ export default function LeaguePlayersScreen({ navigation, route }) {
       );
     } catch (error) {
       showFeedback("No pudimos rechazar", "Intenta nuevamente en unos instantes.", "danger");
+    }
+  };
+
+  const publicLinkConfig = league?.publicLinkConfig || {
+    registrationEnabled: false,
+    manualApproval: true,
+    followEnabled: true,
+  };
+  const leagueRegistrationUrl = league?.id
+    ? `https://www.padelnexo.com.ar/inscripcion-liga/${league.id}`
+    : "";
+
+  const handleTogglePublicLinkSetting = async (key) => {
+    if (!league || linkSettingsSaving) {
+      return;
+    }
+
+    const nextConfig = { ...publicLinkConfig, [key]: !publicLinkConfig[key] };
+
+    try {
+      setLinkSettingsSaving(true);
+      await updateLeaguePublicLinkConfig(league.id, nextConfig);
+      setLeague((current) => ({ ...current, publicLinkConfig: nextConfig }));
+    } catch (error) {
+      showFeedback("No pudimos guardar", "Intenta nuevamente en unos instantes.", "danger");
+    } finally {
+      setLinkSettingsSaving(false);
+    }
+  };
+
+  const handleShareLeagueLink = async () => {
+    if (!league) {
+      return;
+    }
+
+    try {
+      await NativeShare.share({ message: buildLeagueShareMessage(league, leagueRegistrationUrl) });
+    } catch (error) {
+      // El usuario cerro el panel de compartir; no hace falta avisar nada.
     }
   };
 
@@ -1239,6 +1290,81 @@ export default function LeaguePlayersScreen({ navigation, route }) {
           </View>
         ) : null}
 
+        {canManage && league ? (
+          <View style={styles.linkSettingsCard}>
+            <Text style={styles.linkSettingsTitle}>Link de la liga</Text>
+
+            <Pressable
+              onPress={handleShareLeagueLink}
+              style={({ pressed }) => [
+                styles.shareLinkButton,
+                pressed ? styles.shareLinkButtonPressed : null,
+              ]}
+            >
+              <Ionicons color={colors.primaryDark} name="link-outline" size={18} />
+              <Text style={styles.shareLinkButtonText}>Compartir link de inscripcion</Text>
+            </Pressable>
+
+            <View style={styles.linkSettingRow}>
+              <View style={styles.linkSettingCopy}>
+                <Text style={styles.linkSettingLabel}>Inscripcion por link</Text>
+                <Text style={styles.linkSettingHelper}>
+                  Los jugadores pueden anotarse desde el link, sin descargar la app.
+                </Text>
+              </View>
+              <Pressable
+                disabled={linkSettingsSaving}
+                onPress={() => handleTogglePublicLinkSetting("registrationEnabled")}
+                style={[
+                  styles.linkSettingSwitch,
+                  publicLinkConfig.registrationEnabled ? styles.linkSettingSwitchOn : null,
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.linkSettingSwitchText,
+                    publicLinkConfig.registrationEnabled ? styles.linkSettingSwitchTextOn : null,
+                  ]}
+                >
+                  {publicLinkConfig.registrationEnabled ? "Activado" : "Desactivado"}
+                </Text>
+              </Pressable>
+            </View>
+
+            {/* "Seguir la liga desde el link" (followEnabled) queda en el
+            modelo (publicLinkConfig) pero oculto hasta implementar el
+            punto 11 (pagina publica de posiciones/fixture/resultados). */}
+
+            <View style={styles.linkSettingRow}>
+              <View style={styles.linkSettingCopy}>
+                <Text style={styles.linkSettingLabel}>Aprobar inscripciones manualmente</Text>
+                <Text style={styles.linkSettingHelper}>
+                  {publicLinkConfig.manualApproval
+                    ? "Aceptas o rechazas cada inscripcion por el link antes de que quede cargada."
+                    : "Las inscripciones por el link se cargan directo, sin que las revises."}
+                </Text>
+              </View>
+              <Pressable
+                disabled={linkSettingsSaving}
+                onPress={() => handleTogglePublicLinkSetting("manualApproval")}
+                style={[
+                  styles.linkSettingSwitch,
+                  publicLinkConfig.manualApproval ? styles.linkSettingSwitchOn : null,
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.linkSettingSwitchText,
+                    publicLinkConfig.manualApproval ? styles.linkSettingSwitchTextOn : null,
+                  ]}
+                >
+                  {publicLinkConfig.manualApproval ? "Si" : "No"}
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        ) : null}
+
         {canManage && pendingRegistrationRequests.length ? (
           <View style={styles.requestsCard}>
             <Text style={styles.requestsTitle}>Solicitudes de inscripcion</Text>
@@ -1265,6 +1391,12 @@ export default function LeaguePlayersScreen({ navigation, route }) {
                     {request.teamType === "pair" ? "Pareja fija" : "Individual"}
                     {requesterHasProfile ? " - Toca para ver perfil" : ""}
                   </Text>
+                  {request.registrationSource === "public_link" ? (
+                    <View style={styles.registrationSourceTag}>
+                      <Ionicons color="#4A78C0" name="link-outline" size={10} />
+                      <Text style={styles.registrationSourceTagText}>Inscripto via link</Text>
+                    </View>
+                  ) : null}
                 </View>
                 <View style={styles.requestActions}>
                   <Pressable
@@ -1632,6 +1764,84 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: "700",
     lineHeight: 18,
+  },
+  linkSettingsCard: {
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderRadius: 18,
+    borderWidth: 1,
+    marginTop: spacing.sm,
+    padding: spacing.md,
+  },
+  linkSettingsTitle: {
+    color: colors.text,
+    fontSize: 15,
+    fontWeight: "800",
+    marginBottom: spacing.sm,
+  },
+  shareLinkButton: {
+    alignItems: "center",
+    backgroundColor: "#F0F7F4",
+    borderColor: colors.border,
+    borderRadius: 16,
+    borderWidth: 1,
+    flexDirection: "row",
+    gap: 8,
+    justifyContent: "center",
+    minHeight: 46,
+    marginBottom: spacing.sm,
+    paddingHorizontal: spacing.md,
+  },
+  shareLinkButtonPressed: {
+    opacity: 0.7,
+  },
+  shareLinkButtonText: {
+    color: colors.primaryDark,
+    fontSize: 13,
+    fontWeight: "800",
+  },
+  linkSettingRow: {
+    alignItems: "center",
+    borderTopColor: colors.border,
+    borderTopWidth: 1,
+    flexDirection: "row",
+    gap: spacing.sm,
+    paddingTop: spacing.sm,
+    marginTop: spacing.sm,
+  },
+  linkSettingCopy: {
+    flex: 1,
+  },
+  linkSettingLabel: {
+    color: colors.text,
+    fontSize: 13,
+    fontWeight: "800",
+  },
+  linkSettingHelper: {
+    color: colors.muted,
+    fontSize: 11,
+    fontWeight: "500",
+    lineHeight: 15,
+    marginTop: 2,
+  },
+  linkSettingSwitch: {
+    backgroundColor: "#F1F1F1",
+    borderRadius: 999,
+    minWidth: 78,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 8,
+  },
+  linkSettingSwitchOn: {
+    backgroundColor: colors.secondary,
+  },
+  linkSettingSwitchText: {
+    color: colors.muted,
+    fontSize: 12,
+    fontWeight: "800",
+    textAlign: "center",
+  },
+  linkSettingSwitchTextOn: {
+    color: colors.primaryDark,
   },
   requestsCard: {
     backgroundColor: "#F2FBF4",
