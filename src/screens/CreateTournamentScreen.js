@@ -48,6 +48,7 @@ import {
 } from "../services/leaguesService";
 import { createEmptyComplex, normalizeComplex } from "../services/organizerService";
 import { buildTournamentDayOptions } from "../services/tournamentAvailabilityService";
+import { getFriendlyFirestoreErrorMessage } from "../utils/firestoreErrors";
 import { auth } from "../../services/firebaseConfig";
 
 const CATEGORY_MODE_OPTIONS = [
@@ -1214,9 +1215,12 @@ export default function CreateTournamentScreen({ navigation, route }) {
         navigation.navigate("Torneos", navigationPayload);
       }
     } catch (error) {
+      console.error("[CreateTournamentScreen] no se pudo guardar el torneo", error);
       showFeedback(
         isEditingDraft ? "No pudimos guardar los cambios" : "No pudimos crear el torneo",
-        error?.message || "Intenta nuevamente en unos instantes.",
+        getFriendlyFirestoreErrorMessage(error, {
+          permissionDeniedMessage: "No tenes permiso para editar este torneo.",
+        }),
         "danger"
       );
     } finally {
