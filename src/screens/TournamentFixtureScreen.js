@@ -7880,10 +7880,10 @@ export default function TournamentFixtureScreen({ navigation, route }) {
       }
 
       setConfirmFixtureAction({
-        title: "Volver a crear zonas automaticas",
+        title: "Volver a crear zonas automáticas",
         message: tournament?.creationBatchId
-          ? "Ya hay zonas en Nuevas zonas. Si continuas, se reemplazara el armado automatico/manual guardado de las categorias del evento que tengan 6 o mas parejas confirmadas."
-          : "Ya hay zonas en Nuevas zonas. Si continuas, se reemplazara ese armado automatico/manual guardado.",
+          ? "Ya hay zonas en Nuevas zonas. Si continuás, se reemplazará el armado automático/manual guardado de las categorías del evento que tengan 6 o más parejas confirmadas."
+          : "Ya hay zonas en Nuevas zonas. Si continuás, se reemplazará ese armado automático/manual guardado.",
         confirmLabel: "Continuar",
         onConfirm: runAutoZones,
       });
