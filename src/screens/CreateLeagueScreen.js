@@ -47,6 +47,7 @@ import {
   isApprovedOrganizer,
 } from "../services/roleService";
 import { buildDateFromTime, isValidTimeValue } from "../utils/timeOfDay";
+import { getFriendlyFirestoreErrorMessage } from "../utils/firestoreErrors";
 import { useTimePickerDraft } from "../hooks/useTimePickerDraft";
 
 const NUMERIC_KEYBOARD_ACCESSORY_ID = "createLeagueNumericDone";
@@ -1031,9 +1032,12 @@ export default function CreateLeagueScreen({ navigation, route }) {
         );
       }
     } catch (error) {
+      console.error("[CreateLeagueScreen] no se pudo guardar la liga", error);
       showFeedback(
         isEditing ? "No pudimos actualizar la liga" : "No pudimos crear la liga",
-        error?.message || "Intenta nuevamente en unos instantes.",
+        getFriendlyFirestoreErrorMessage(error, {
+          permissionDeniedMessage: "No tenes permiso para editar esta liga.",
+        }),
         "danger"
       );
     } finally {

@@ -82,7 +82,7 @@ service cloud.firestore {
     match /leagues/{leagueId} {
       allow read: if isAuth();
       allow create: if isAuth();
-      allow update, delete: if isOrganizer(resource);
+      allow update, delete: if isOrganizer(resource) || esAdmin();
     }
 
     // Ranking de torneos por organizador: un documento por torneo ya
@@ -97,7 +97,7 @@ service cloud.firestore {
     match /tournaments/{tournamentId} {
       allow read: if isAuth();
       allow create: if isAuth();
-      allow update, delete: if isOrganizer(resource);
+      allow update, delete: if isOrganizer(resource) || esAdmin();
 
       match /registrations/{regId} {
         allow read: if isAuth();

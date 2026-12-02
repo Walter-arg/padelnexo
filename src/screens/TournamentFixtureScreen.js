@@ -69,6 +69,8 @@ import {
   buildZoneMatchSchedulingSlots as buildZoneMatchSchedulingSlotsShared,
   buildAutoMatchSchedules,
   buildAutoMatchSchedulesAcrossZones,
+  getPlanningMatchPairNumbers,
+  buildCrossCategoryMatchSummary,
 } from "../utils/zoneScheduling";
 
 const NUMERIC_KEYBOARD_ACCESSORY_ID = "tournamentFixtureNumericDone";
@@ -150,6 +152,18 @@ const VENUE_SCHEDULE_COLOR_KEYS = ["blue", "sky", "lilac"];
 const BRACKET_DOUBLE_TAP_DELAY = 280;
 const CLOSE_MATCH_VENUE_GAP_MINUTES = 90;
 const FIXTURE_SECTION_KEYS = ["configuration", "newzones", "bracket"];
+// Paleta fija para distinguir categorias en el resumen cronologico de
+// partidos de "Nuevas zonas" (antes mostraba solo la categoria activa). Se
+// asigna por orden de creacion de la categoria (mas vieja primero), para que
+// el color de cada una se mantenga estable entre renders.
+const CATEGORY_SUMMARY_COLORS = [
+  { bg: "#E8F5EE", text: "#0F5F37" },
+  { bg: "#EAF3FF", text: "#1F5B99" },
+  { bg: "#FFF4E3", text: "#895A00" },
+  { bg: "#F3EEFF", text: "#5B3EA0" },
+  { bg: "#E8FAFA", text: "#146C68" },
+  { bg: "#FFF0F4", text: "#9B314B" },
+];
 
 function clamp(value, min, max) {
   return Math.min(Math.max(value, min), max);
@@ -1332,45 +1346,9 @@ function getZoneQualifiersCount(ruleSet = "fap", pairCount = 0) {
   return Math.min(2, Number(pairCount || 0));
 }
 
-function getPlanningMatchPairNumbers(zone = {}, registrations = [], matchLabel = "") {
-  const directParts = String(matchLabel || "").match(/^(\d+)\s+vs\s+(\d+)$/i);
-
-  if (directParts) {
-    return [directParts[1], directParts[2]];
-  }
-
-  if (registrations.length !== 4 || !["G vs G", "P vs P"].includes(matchLabel)) {
-    return [];
-  }
-
-  const openingMatches = ["1 vs 2", "3 vs 4"].map((openingMatchLabel) => {
-    const openingParts = openingMatchLabel.match(/^(\d+)\s+vs\s+(\d+)$/i);
-    const openingParticipants = openingParts
-      ? [registrations[Number(openingParts[1]) - 1], registrations[Number(openingParts[2]) - 1]]
-      : [];
-    const winnerId = String(zone.matchSchedules?.[openingMatchLabel]?.result?.winnerRegistrationId || "");
-    const winnerIndex = openingParticipants.findIndex(
-      (participant) => String(participant?.id || "") === winnerId
-    );
-
-    if (!openingParts || winnerIndex < 0) {
-      return null;
-    }
-
-    return {
-      loser: openingParts[winnerIndex === 0 ? 2 : 1],
-      winner: openingParts[winnerIndex + 1],
-    };
-  });
-
-  if (openingMatches.some((entry) => !entry)) {
-    return [];
-  }
-
-  return matchLabel === "G vs G"
-    ? openingMatches.map((entry) => entry.winner)
-    : openingMatches.map((entry) => entry.loser);
-}
+// getPlanningMatchPairNumbers ahora vive en src/utils/zoneScheduling.js
+// (importada arriba), compartida con buildCrossCategoryMatchSummary - antes
+// esta pantalla tenia su propia copia idéntica.
 
 // Ids de registracion de las dos parejas de un partido de zona (identificado
 // por zona + matchLabel, ej "1 vs 2" o "G vs G"). Devuelve [] si todavia no
@@ -5556,6 +5534,56 @@ export default function TournamentFixtureScreen({ navigation, route }) {
     };
   }, [tournament?.creationBatchId, tournament?.id]);
 
+  // Identidad + zonas + inscripciones (para poder mostrar nombres de pareja)
+  // de las categorias HERMANAS del evento, para el resumen cronologico de
+  // partidos de "Nuevas zonas" (antes solo mostraba la categoria activa).
+  // Distinto de siblingZonesForOccupancy (esa no necesita nombres, solo
+  // ocupacion de cancha): se fetchea una sola vez por evento/torneo, no en
+  // cada edicion - la categoria activa se combina en vivo aparte, mas abajo.
+  const [siblingCategorySummaryEntries, setSiblingCategorySummaryEntries] = useState([]);
+
+  useEffect(() => {
+    const eventBatchId = tournament?.creationBatchId || "";
+
+    if (!eventBatchId) {
+      setSiblingCategorySummaryEntries([]);
+      return undefined;
+    }
+
+    let isMounted = true;
+
+    listTournamentsByBatchId(eventBatchId)
+      .then(async (siblings) => {
+        const others = siblings.filter((sibling) => sibling.id !== tournament?.id);
+        const entries = await Promise.all(
+          others.map(async (sibling) => {
+            const siblingRegistrations = await listTournamentRegistrations(sibling.id);
+            const confirmed = siblingRegistrations.filter((registration) =>
+              isRegistrationConfirmed(registration, sibling)
+            );
+            return {
+              tournamentId: sibling.id,
+              createdAtMillis: Number(sibling.createdAtMillis || 0),
+              categoryLabel: sibling.compositionConfig?.label || sibling.compositionLabel || sibling.name || "Categoria",
+              zones: Array.isArray(sibling.fixtureSetup?.zonePlanning?.zones)
+                ? sibling.fixtureSetup.zonePlanning.zones
+                : [],
+              registrationsById: new Map(confirmed.map((registration) => [registration.id, registration])),
+            };
+          })
+        );
+        if (isMounted) setSiblingCategorySummaryEntries(entries);
+      })
+      .catch(() => {
+        if (isMounted) setSiblingCategorySummaryEntries([]);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [tournament?.creationBatchId, tournament?.id]);
+
+
   useEffect(() => {
     const defaultDayKey = tournamentDayOptions[0]?.key || "";
     const isSingleVenue = tournamentVenueOptions.length === 1;
@@ -6342,6 +6370,61 @@ export default function TournamentFixtureScreen({ navigation, route }) {
     () => tournament?.compositionConfig?.label || tournament?.compositionLabel || "",
     [tournament?.compositionConfig?.label, tournament?.compositionLabel]
   );
+
+  // Todas las categorias del evento (la activa + las hermanas), ordenadas
+  // por fecha de creacion para que el color asignado a cada una se mantenga
+  // estable entre renders.
+  const allCategorySummaryEntries = useMemo(() => {
+    const activeEntry = {
+      tournamentId: tournament?.id || "",
+      createdAtMillis: Number(tournament?.createdAtMillis || 0),
+      categoryLabel: zoneShareCategoryLabel || "Categoria",
+      zones: activeZonePlanning?.zones || [],
+      registrationsById,
+    };
+
+    return [activeEntry, ...siblingCategorySummaryEntries]
+      .sort((first, second) => first.createdAtMillis - second.createdAtMillis)
+      .map((entry, index) => ({
+        ...entry,
+        categoryColor: CATEGORY_SUMMARY_COLORS[index % CATEGORY_SUMMARY_COLORS.length],
+      }));
+  }, [
+    tournament?.id,
+    tournament?.createdAtMillis,
+    zoneShareCategoryLabel,
+    activeZonePlanning,
+    registrationsById,
+    siblingCategorySummaryEntries,
+  ]);
+
+  // Lista plana y cronologica de partidos YA AGENDADOS de TODAS las
+  // categorias del evento (antes el resumen de "Nuevas zonas" solo mostraba
+  // la categoria activa). dayLabel/timeLabel/venueLabel/courtLabel se
+  // resuelven aca (dependen de tournamentDayOptions/tournamentVenueOptions,
+  // especificos de esta pantalla) a partir de lo que ya devuelve
+  // buildCrossCategoryMatchSummary (puro, testeado, sin esa dependencia).
+  const allCategoryUpcomingMatches = useMemo(() => {
+    return buildCrossCategoryMatchSummary(allCategorySummaryEntries, currentZoneMatchDurationMinutes).map((row) => {
+      const effectiveVenue = tournamentVenueOptions.find((venue) => venue.id === row.venueId);
+      return {
+        ...row,
+        dayLabel: formatScheduleWeekdayDisplay(row.dayKey, tournamentDayOptions),
+        timeLabel: `${row.startTime} hs`,
+        venueLabel: effectiveVenue?.label || effectiveVenue?.name || "Sede a confirmar",
+        courtLabel: row.courtIndex ? `Cancha ${row.courtIndex}` : "",
+      };
+    });
+  }, [allCategorySummaryEntries, currentZoneMatchDurationMinutes, tournamentDayOptions, tournamentVenueOptions]);
+
+  const [matchSummaryFilterTournamentId, setMatchSummaryFilterTournamentId] = useState("all");
+
+  const filteredCategoryUpcomingMatches = useMemo(() => {
+    if (matchSummaryFilterTournamentId === "all") {
+      return allCategoryUpcomingMatches;
+    }
+    return allCategoryUpcomingMatches.filter((match) => match.tournamentId === matchSummaryFilterTournamentId);
+  }, [allCategoryUpcomingMatches, matchSummaryFilterTournamentId]);
 
   const pairLabelsById = useMemo(() => {
     const map = {};
@@ -12878,6 +12961,99 @@ export default function TournamentFixtureScreen({ navigation, route }) {
                     Hay cambios sin guardar en Nuevas zonas.
                   </Text>
                 ) : null}
+                {allCategoryUpcomingMatches.length ? (
+                  <View style={styles.bracketSummaryCard}>
+                    <View style={styles.bracketSummaryHeader}>
+                      <View style={styles.bracketSummaryHeaderCopy}>
+                        <Text style={styles.bracketSummaryTitle}>Resumen de partidos</Text>
+                      </View>
+                    </View>
+                    {allCategorySummaryEntries.length > 1 ? (
+                      <View style={styles.matchSummaryFilterRow}>
+                        <Pressable
+                          onPress={() => setMatchSummaryFilterTournamentId("all")}
+                          style={[
+                            styles.inlineChip,
+                            matchSummaryFilterTournamentId === "all" ? styles.inlineChipActive : null,
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              styles.inlineChipText,
+                              matchSummaryFilterTournamentId === "all" ? styles.inlineChipTextActive : null,
+                            ]}
+                          >
+                            Todas
+                          </Text>
+                        </Pressable>
+                        {allCategorySummaryEntries.map((entry) => (
+                          <Pressable
+                            key={entry.tournamentId}
+                            onPress={() => setMatchSummaryFilterTournamentId(entry.tournamentId)}
+                            style={[
+                              styles.inlineChip,
+                              matchSummaryFilterTournamentId === entry.tournamentId
+                                ? styles.inlineChipActive
+                                : null,
+                            ]}
+                          >
+                            <Text
+                              style={[
+                                styles.inlineChipText,
+                                matchSummaryFilterTournamentId === entry.tournamentId
+                                  ? styles.inlineChipTextActive
+                                  : null,
+                              ]}
+                            >
+                              {entry.categoryLabel}
+                            </Text>
+                          </Pressable>
+                        ))}
+                      </View>
+                    ) : null}
+                    {filteredCategoryUpcomingMatches.length ? (
+                      <View style={styles.bracketUpcomingList}>
+                        {filteredCategoryUpcomingMatches.map((match) => (
+                          <View key={match.id} style={styles.bracketUpcomingItem}>
+                            <View style={styles.bracketUpcomingTopRow}>
+                              {allCategorySummaryEntries.length > 1 ? (
+                                <View
+                                  style={[
+                                    styles.matchSummaryCategoryTag,
+                                    { backgroundColor: match.categoryColor?.bg || "#EEF3F2" },
+                                  ]}
+                                >
+                                  <Text
+                                    style={[
+                                      styles.matchSummaryCategoryTagText,
+                                      { color: match.categoryColor?.text || colors.primaryDark },
+                                    ]}
+                                  >
+                                    {match.categoryLabel}
+                                  </Text>
+                                </View>
+                              ) : null}
+                              <Text style={styles.bracketUpcomingRound}>{match.zoneLabel}</Text>
+                              <Text style={styles.bracketUpcomingSchedule}>
+                                {match.dayLabel} · {match.timeLabel}
+                              </Text>
+                            </View>
+                            <Text numberOfLines={1} style={styles.bracketUpcomingTeams}>
+                              {match.matchupLabel}
+                            </Text>
+                            <Text numberOfLines={1} style={styles.bracketUpcomingVenue}>
+                              {match.venueLabel} · {match.courtLabel}
+                            </Text>
+                          </View>
+                        ))}
+                      </View>
+                    ) : (
+                      <Text style={styles.bracketSummaryEmptyText}>
+                        Esta categoria todavia no tiene partidos con horario.
+                      </Text>
+                    )}
+                  </View>
+                ) : null}
                 {newZonePlanningZones.length ? (
                   <View style={styles.newZonesStack}>
                     {newZonePlanningZones.map((zone) => {
@@ -16305,10 +16481,11 @@ const styles = StyleSheet.create({
     flex: 0.70,
   },
   newZoneDayColumn: {
-    flex: 0.65,
+    flex: 0.5,
   },
   newZoneTimeColumn: {
-    flex: 0.44,
+    flex: 0.6,
+    minWidth: 34,
   },
   newZoneCourtColumn: {
     flex: 0.62,
@@ -17453,6 +17630,22 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontFamily: "Inter_700Bold",
     lineHeight: 13,
+  },
+  matchSummaryFilterRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: spacing.xs,
+    marginTop: spacing.sm,
+  },
+  matchSummaryCategoryTag: {
+    borderRadius: 999,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+  },
+  matchSummaryCategoryTagText: {
+    fontSize: 9,
+    fontFamily: "Inter_900Black",
+    textTransform: "uppercase",
   },
   bracketSummaryEmptyText: {
     color: colors.muted,

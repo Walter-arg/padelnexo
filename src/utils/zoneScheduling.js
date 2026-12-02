@@ -259,6 +259,109 @@ export function buildAvailabilityWarningForParticipants(participantIds = [], reg
   return someoneUnavailable ? "Este horario esta fuera de la disponibilidad cargada por alguna de las parejas." : "";
 }
 
+// ── Resumen cronologico de partidos (multi-categoria) ─────────────────────
+
+// Numeros de pareja (posicion 1-indexada dentro de zone.registrationIds) que
+// juegan un partido dado. Para los partidos numericos ("1 vs 2") sale directo
+// del label; "G vs G"/"P vs P" (zona de 4) dependen del resultado ya cargado
+// de los partidos de apertura (1 vs 2, 3 vs 4) para saber que ganador/perdedor
+// sigue jugando - sin eso, no hay pareja definida todavia.
+export function getPlanningMatchPairNumbers(zone = {}, registrations = [], matchLabel = "") {
+  const directParts = String(matchLabel || "").match(MATCH_LABEL_REGEX);
+
+  if (directParts) {
+    return [directParts[1], directParts[2]];
+  }
+
+  if (registrations.length !== 4 || !["G vs G", "P vs P"].includes(matchLabel)) {
+    return [];
+  }
+
+  const openingMatches = ["1 vs 2", "3 vs 4"].map((openingMatchLabel) => {
+    const openingParts = openingMatchLabel.match(MATCH_LABEL_REGEX);
+    const openingParticipants = openingParts
+      ? [registrations[Number(openingParts[1]) - 1], registrations[Number(openingParts[2]) - 1]]
+      : [];
+    const winnerId = String(zone.matchSchedules?.[openingMatchLabel]?.result?.winnerRegistrationId || "");
+    const winnerIndex = openingParticipants.findIndex(
+      (participant) => String(participant?.id || "") === winnerId
+    );
+
+    if (!openingParts || winnerIndex < 0) {
+      return null;
+    }
+
+    return {
+      loser: openingParts[winnerIndex === 0 ? 2 : 1],
+      winner: openingParts[winnerIndex + 1],
+    };
+  });
+
+  if (openingMatches.some((entry) => !entry)) {
+    return [];
+  }
+
+  return matchLabel === "G vs G"
+    ? [openingMatches[0].winner, openingMatches[1].winner]
+    : [openingMatches[0].loser, openingMatches[1].loser];
+}
+
+// Arma una lista PLANA y cronologica de los partidos YA AGENDADOS (con dia y
+// horario) de TODAS las categorias pasadas en categoryEntries - antes, el
+// resumen de "Nuevas zonas" solo mostraba las zonas de la categoria activa.
+// categoryEntries: [{ tournamentId, categoryLabel, categoryColor, zones,
+// registrationsById }], con zones en el mismo formato que buildAutoMatchSchedules
+// (registrationIds + matchSchedules) y registrationsById como Map u objeto
+// plano (ver lookupRegistration). Partidos sin dia/horario cargado no entran
+// (no tiene sentido mostrarlos "cronologicamente").
+export function buildCrossCategoryMatchSummary(categoryEntries = [], matchDurationMinutes = ZONE_MATCH_DURATION_MINUTES) {
+  const rows = [];
+
+  (Array.isArray(categoryEntries) ? categoryEntries : []).forEach((entry) => {
+    (Array.isArray(entry?.zones) ? entry.zones : []).forEach((zone) => {
+      const zoneRegistrations = (Array.isArray(zone?.registrationIds) ? zone.registrationIds : [])
+        .map((pairId) => lookupRegistration(entry?.registrationsById, pairId))
+        .filter(Boolean);
+      const matchLabels = buildPlanningMatchLabels(zoneRegistrations.length);
+
+      matchLabels.forEach((matchLabel) => {
+        const schedule = zone.matchSchedules?.[matchLabel];
+
+        if (!schedule?.dayKey || !schedule?.startTime) {
+          return;
+        }
+
+        const pairNumbers = getPlanningMatchPairNumbers(zone, zoneRegistrations, matchLabel);
+        const pairLabels = pairNumbers
+          .map((pairNumber) => zoneRegistrations[Number.parseInt(pairNumber, 10) - 1])
+          .filter(Boolean)
+          .map((registration) => registration.pairLabel || registration.displayLabel || "Pareja");
+
+        rows.push({
+          id: `${entry.tournamentId}-${zone.id}-${matchLabel}`,
+          tournamentId: entry.tournamentId || "",
+          categoryLabel: entry.categoryLabel || "",
+          categoryColor: entry.categoryColor || null,
+          zoneLabel: zone.label || "",
+          matchupLabel: pairLabels.length === 2 ? pairLabels.join(" vs ") : matchLabel,
+          dayKey: schedule.dayKey,
+          startTime: schedule.startTime,
+          endMinutes: parseTimeToMinutes(schedule.startTime) + matchDurationMinutes,
+          venueId: schedule.venueId || "",
+          courtIndex: Number(schedule.courtIndex || 0),
+        });
+      });
+    });
+  });
+
+  return rows.sort((first, second) => {
+    if (first.dayKey !== second.dayKey) {
+      return first.dayKey.localeCompare(second.dayKey, "es");
+    }
+    return parseTimeToMinutes(first.startTime) - parseTimeToMinutes(second.startTime);
+  });
+}
+
 // ── Armado automatico (3 niveles, nunca deja un partido sin horario) ─────
 
 // Elige el horario para UN partido, con 3 niveles de prioridad:
