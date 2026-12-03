@@ -5,6 +5,8 @@ import { onAuthStateChanged } from "../../services/firebaseAuth";
 import { auth } from "../../services/firebaseConfig";
 import devLog from "../utils/devLog";
 import {
+  hasPendingEmailLinkRegistrations,
+  linkVerifiedEmailRegistrations,
   loginWithGoogleIdToken,
   loginWithAppleIdentityToken,
   loginUser,
@@ -202,6 +204,17 @@ export function AuthProvider({ children }) {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       setUser(firebaseUser);
       setEmailVerified(firebaseUser?.emailVerified ?? false);
+
+      // Punto 10: vincula inscripciones por link con esta cuenta en cada
+      // inicio de sesion/apertura de la app (no solo cuando el usuario toca
+      // "Ya verifique"), para los casos en que el email ya estaba
+      // verificado de antes o se verifico por otro camino (ej. clickeando
+      // el link del mail sin volver a abrir este banner). Deliberadamente
+      // sin esperar ni bloquear el resto del flujo: es best-effort, la
+      // funcion es idempotente y no tiene nada que mostrarle al usuario.
+      if (firebaseUser?.emailVerified) {
+        linkVerifiedEmailRegistrations().catch(() => {});
+      }
 
       if (!firebaseUser) {
         setUserData(null);
@@ -555,10 +568,14 @@ export function AuthProvider({ children }) {
         await resendVerificationEmail();
       },
       refreshEmailVerified: async () => {
-        if (!auth.currentUser) return;
+        if (!auth.currentUser) return false;
         await auth.currentUser.reload().catch(() => {});
-        setEmailVerified(auth.currentUser.emailVerified);
+        const freshValue = auth.currentUser.emailVerified;
+        setEmailVerified(freshValue);
+        return freshValue;
       },
+      linkVerifiedEmailRegistrations,
+      hasPendingEmailLinkRegistrations,
     }),
     [emailVerified, initializing, lastLoginEmail, loading, user, userData]
   );

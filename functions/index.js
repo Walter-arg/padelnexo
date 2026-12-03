@@ -71,6 +71,22 @@ exports.submitPublicLeagueRegistration = lazyOnRequest(
   "submitPublicLeagueRegistration"
 );
 
+// Vincula inscripciones por link (torneos y ligas) a la cuenta de la app
+// del usuario logueado, cuando su email ya esta verificado (punto 10).
+// Requiere login (Authorization: Bearer <idToken>), a diferencia de las de
+// arriba.
+exports.linkVerifiedEmailRegistrations = lazyOnRequest(
+  "./linkVerifiedEmailRegistrations",
+  "linkVerifiedEmailRegistrations"
+);
+
+// Solo responde si/no (nunca en que liga/torneo), para decidir si mostrar
+// el banner de "verifica tu email" en la home antes de verificar nada.
+exports.hasPendingEmailLinkRegistrations = lazyOnRequest(
+  "./linkVerifiedEmailRegistrations",
+  "hasPendingEmailLinkRegistrations"
+);
+
 // Permite que la web dispare el mismo aviso push al telefono que la app ya
 // dispara al mandar un mensaje interno (la web no tiene el token push).
 exports.sendPushNotification = lazyOnRequest("./sendPushNotification", "sendPushNotification");

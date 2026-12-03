@@ -1,6 +1,7 @@
 const { onRequest } = require("firebase-functions/v2/https");
 
 const { admin, applyCors, getDb, handlePreflight, logger } = require("./mercadoPagoShared");
+const { buildEmailsLowerArray } = require("./emailLinking");
 
 // "published" significa que el organizador ya publico el torneo pero las
 // inscripciones todavia estan cerradas (ver CreateTournamentScreen.js y
@@ -283,6 +284,8 @@ const submitPublicTournamentRegistration = onRequest({ invoker: "public" }, asyn
     const player2Name = normalizeString(payload.player2Name);
     const player1Category = normalizeString(payload.player1Category).slice(0, 20);
     const player2Category = normalizeString(payload.player2Category).slice(0, 20);
+    const player1Email = normalizeString(payload.player1Email).slice(0, 120);
+    const player2Email = normalizeString(payload.player2Email).slice(0, 120);
     const contactPhone = normalizeString(payload.contactPhone).slice(0, 40);
     const notes = normalizeString(payload.notes).slice(0, 500);
 
@@ -353,9 +356,11 @@ const submitPublicTournamentRegistration = onRequest({ invoker: "public" }, asyn
       player1Id: "",
       player1Name,
       player1Category,
+      player1Email,
       player2Id: "",
       player2Name,
       player2Category,
+      player2Email,
       pairLabel,
       status: registrationStatus,
       availability,
@@ -363,6 +368,12 @@ const submitPublicTournamentRegistration = onRequest({ invoker: "public" }, asyn
       contactPhone,
       notes,
       registrationSource: "public_link",
+      // Para vincular esta inscripcion a una cuenta de la app cuando el
+      // jugador verifique ese mismo email (linkVerifiedEmailRegistrations.js).
+      // Query: collectionGroup("registrations").where("playerEmailsLower",
+      // "array-contains", email) - requiere el indice de grupo de
+      // colecciones definido en firestore.indexes.json.
+      playerEmailsLower: buildEmailsLowerArray(player1Email, player2Email),
       groupId: "",
       groupPosition: 0,
       qualifiedToKnockout: false,

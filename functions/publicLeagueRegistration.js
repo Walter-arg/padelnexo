@@ -1,6 +1,7 @@
 const { onRequest } = require("firebase-functions/v2/https");
 
 const { admin, applyCors, getDb, handlePreflight, logger } = require("./mercadoPagoShared");
+const { buildEmailsLowerArray, computePendingLinkEmailsLower } = require("./emailLinking");
 
 // Dias en el mismo orden/formato que usa la app (DAY_LABELS en
 // src/services/leaguesService.js) para armar el label de horario de la
@@ -179,13 +180,109 @@ function findPublicLeagueDuplicate({ teamType, player1, player2, pendingRequests
   return { duplicate: false, reason: "" };
 }
 
+// Punto 11: lo que sigue sanitiza el fixture/jugadores para la pagina
+// publica de SEGUIMIENTO (/liga/[leagueId]) - solo nombres, resultados,
+// horarios y sede. Nunca se incluye telefono ni email, aunque esten
+// presentes en el documento real (normalizePlayerEntry en leaguesService.js
+// SI guarda telefono/email en league.players, por eso hace falta filtrar
+// campo por campo en vez de pasar el objeto entero).
+function sanitizePlayerForPublic(player = {}) {
+  return {
+    id: normalizeString(player?.id),
+    nombre: normalizeString(player?.nombre),
+    apellido: normalizeString(player?.apellido),
+    categoria: normalizeString(player?.categoria),
+    sexo: normalizeString(player?.sexo),
+    ladoJuego: normalizeString(player?.ladoJuego),
+    pairNumber: Number(player?.pairNumber || 0),
+  };
+}
+
+function sanitizeTeamForPublic(team = {}) {
+  return {
+    id: normalizeString(team?.id),
+    label: normalizeString(team?.label),
+    players: Array.isArray(team?.players) ? team.players.map(sanitizePlayerForPublic) : [],
+  };
+}
+
+function sanitizeReplacementsForPublic(replacements = {}) {
+  if (!replacements || typeof replacements !== "object" || Array.isArray(replacements)) {
+    return {};
+  }
+
+  return Object.entries(replacements).reduce((accumulator, [key, value]) => {
+    accumulator[key] = {
+      requested: Boolean(value?.requested),
+      titular: value?.titular ? sanitizePlayerForPublic(value.titular) : null,
+      replacement: value?.replacement ? sanitizePlayerForPublic(value.replacement) : null,
+    };
+    return accumulator;
+  }, {});
+}
+
+function sanitizeMatchForPublic(match = {}) {
+  return {
+    id: normalizeString(match?.id),
+    order: Number(match?.order || 0),
+    timeSlot: normalizeString(match?.timeSlot),
+    scheduledAtMillis: Number(match?.scheduledAtMillis || 0),
+    completedAtMillis: Number(match?.completedAtMillis || 0),
+    teamA: sanitizeTeamForPublic(match?.teamA),
+    teamB: sanitizeTeamForPublic(match?.teamB),
+    result: {
+      winner: normalizeString(match?.result?.winner),
+      score: normalizeString(match?.result?.score),
+      reason: normalizeString(match?.result?.reason),
+      sets: Array.isArray(match?.result?.sets)
+        ? match.result.sets.map((set) => ({
+            own: String(set?.own ?? ""),
+            rival: String(set?.rival ?? ""),
+          }))
+        : [],
+    },
+    replacements: sanitizeReplacementsForPublic(match?.replacements),
+  };
+}
+
+function sanitizeRoundForPublic(round = {}) {
+  return {
+    id: normalizeString(round?.id),
+    title: normalizeString(round?.title),
+    scheduleLabel: normalizeString(round?.scheduleLabel),
+    scheduledDateMillis: Number(round?.scheduledDateMillis || 0),
+    completedAtMillis: Number(round?.completedAtMillis || 0),
+    suspensionMode: normalizeString(round?.suspensionMode),
+    matches: Array.isArray(round?.matches) ? round.matches.map(sanitizeMatchForPublic) : [],
+  };
+}
+
+function sanitizeFixtureForPublic(fixture = {}) {
+  return {
+    rounds: Array.isArray(fixture?.rounds) ? fixture.rounds.map(sanitizeRoundForPublic) : [],
+  };
+}
+
+function sanitizeScoringSettingsForPublic(scoringSettings = {}) {
+  return {
+    pointsWin: Number(scoringSettings?.pointsWin ?? 3),
+    pointsLoss: Number(scoringSettings?.pointsLoss ?? 1),
+    pointsWalkoverWin: Number(scoringSettings?.pointsWalkoverWin ?? scoringSettings?.pointsWin ?? 3),
+    threeSetWinPenalty: Number(scoringSettings?.threeSetWinPenalty ?? 0),
+    replacementPenalty: Number(scoringSettings?.replacementPenalty ?? 0),
+    replacementQuota: Number(scoringSettings?.replacementQuota ?? 0),
+  };
+}
+
 function buildPublicLeagueInfo(leagueId, league) {
   const open = isLeagueRegistrationOpen(league);
+  const followEnabled = league?.publicLinkConfig?.followEnabled === true;
 
-  return {
+  const baseInfo = {
     id: leagueId,
     nombre: normalizeString(league?.nombre, "Liga"),
     teamType: league?.teamType === "individual" ? "individual" : "pair",
+    individualSideMode: league?.individualSideMode === "libre" ? "libre" : "fijo",
     categoria: normalizeString(league?.categoria || league?.sumaLabel, "Libre"),
     modalidadCategoria: normalizeString(league?.modalidadCategoria, "libre"),
     scheduleLabel: buildScheduleLabel(league?.scheduleConfig || {}),
@@ -196,6 +293,18 @@ function buildPublicLeagueInfo(leagueId, league) {
     status: league?.status || "active",
     open,
     reason: open ? "" : "closed",
+    followEnabled,
+  };
+
+  if (!followEnabled) {
+    return baseInfo;
+  }
+
+  return {
+    ...baseInfo,
+    scoringSettings: sanitizeScoringSettingsForPublic(league?.scoringSettings),
+    fixture: sanitizeFixtureForPublic(league?.fixture),
+    players: Array.isArray(league?.players) ? league.players.map(sanitizePlayerForPublic) : [],
   };
 }
 
@@ -355,6 +464,9 @@ const submitPublicLeagueRegistration = onRequest({ invoker: "public" }, async (r
         teamType,
         notes,
         registrationSource: "public_link",
+        // Para vincular esta solicitud a una cuenta de la app cuando el
+        // jugador verifique ese mismo email (linkVerifiedEmailRegistrations.js).
+        playerEmailsLower: buildEmailsLowerArray(player1.email, player2?.email || ""),
         createdAt: admin.firestore.FieldValue.serverTimestamp(),
         createdAtMillis: Date.now(),
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -385,8 +497,14 @@ const submitPublicLeagueRegistration = onRequest({ invoker: "public" }, async (r
         newPlayers.push(buildPublicLinkPlayerEntry(player2, nextPairNumber));
       }
 
+      const nextPlayers = [...freshPlayers, ...newPlayers];
+
       transaction.update(leagueRef, {
-        players: [...freshPlayers, ...newPlayers],
+        players: nextPlayers,
+        // Indice para vincular por email (ver emailLinking.js): se recalcula
+        // entero a partir del array nuevo, nunca con arrayUnion, para que no
+        // pueda desincronizarse de los jugadores reales.
+        pendingLinkEmailsLower: computePendingLinkEmailsLower(nextPlayers),
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       });
     });
@@ -407,4 +525,6 @@ module.exports = {
   validatePublicLeaguePlayers,
   findPublicLeagueDuplicate,
   buildPublicLeagueInfo,
+  sanitizeFixtureForPublic,
+  sanitizePlayerForPublic,
 };

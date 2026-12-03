@@ -8,6 +8,8 @@ const {
   validatePublicLeaguePlayers,
   findPublicLeagueDuplicate,
   buildPublicLeagueInfo,
+  sanitizeFixtureForPublic,
+  sanitizePlayerForPublic,
 } = require("../publicLeagueRegistration");
 
 test("isLeagueRegistrationOpen: false si la liga no esta activa, aunque el link este abierto", () => {
@@ -186,4 +188,102 @@ test("buildPublicLeagueInfo: liga abierta da open:true", () => {
   });
   assert.equal(info.open, true);
   assert.equal(info.teamType, "individual");
+});
+
+test("buildPublicLeagueInfo: sin followEnabled no devuelve fixture ni jugadores (punto 11)", () => {
+  const info = buildPublicLeagueInfo("liga-1", {
+    nombre: "Liga Test",
+    status: "active",
+    publicLinkConfig: { followEnabled: false },
+    players: [{ id: "p1", nombre: "Ana", telefono: "1122334455", email: "ana@gmail.com" }],
+    fixture: { rounds: [] },
+  });
+  assert.equal(info.followEnabled, false);
+  assert.equal(info.fixture, undefined);
+  assert.equal(info.players, undefined);
+  assert.equal(info.scoringSettings, undefined);
+});
+
+test("buildPublicLeagueInfo: con followEnabled devuelve jugadores y fixture SIN telefono ni email", () => {
+  const info = buildPublicLeagueInfo("liga-1", {
+    nombre: "Liga Test",
+    status: "active",
+    teamType: "pair",
+    publicLinkConfig: { followEnabled: true },
+    players: [
+      { id: "p1", nombre: "Ana", apellido: "Diaz", telefono: "1122334455", email: "ana@gmail.com", pairNumber: 1 },
+    ],
+    fixture: {
+      rounds: [
+        {
+          id: "r1",
+          matches: [
+            {
+              id: "m1",
+              teamA: { id: "team-A", players: [{ id: "p1", nombre: "Ana", telefono: "1122334455", email: "ana@gmail.com" }] },
+              teamB: { id: "team-B", players: [] },
+              result: { winner: "teamA", sets: [] },
+            },
+          ],
+        },
+      ],
+    },
+  });
+
+  assert.equal(info.followEnabled, true);
+  assert.equal(info.players[0].nombre, "Ana");
+  assert.equal(info.players[0].telefono, undefined);
+  assert.equal(info.players[0].email, undefined);
+  assert.equal(info.fixture.rounds[0].matches[0].teamA.players[0].telefono, undefined);
+  assert.equal(info.fixture.rounds[0].matches[0].teamA.players[0].email, undefined);
+
+  // Chequeo extra: ningun valor serializado contiene el telefono/email originales.
+  const serialized = JSON.stringify(info);
+  assert.doesNotMatch(serialized, /1122334455/);
+  assert.doesNotMatch(serialized, /ana@gmail\.com/);
+});
+
+test("sanitizePlayerForPublic: nunca incluye telefono/email aunque el objeto original los tenga", () => {
+  const sanitized = sanitizePlayerForPublic({
+    id: "p1",
+    nombre: "Ana",
+    apellido: "Diaz",
+    telefono: "1122334455",
+    email: "ana@gmail.com",
+    categoria: "6ta",
+  });
+  assert.deepEqual(Object.keys(sanitized).sort(), [
+    "apellido",
+    "categoria",
+    "id",
+    "ladoJuego",
+    "nombre",
+    "pairNumber",
+    "sexo",
+  ]);
+});
+
+test("sanitizeFixtureForPublic: preserva resultados y horarios", () => {
+  const fixture = sanitizeFixtureForPublic({
+    rounds: [
+      {
+        id: "r1",
+        title: "Fecha 1",
+        matches: [
+          {
+            id: "m1",
+            timeSlot: "19:00",
+            teamA: { id: "team-A", label: "A", players: [] },
+            teamB: { id: "team-B", label: "B", players: [] },
+            result: { winner: "teamA", sets: [{ own: "6", rival: "2" }] },
+          },
+        ],
+      },
+    ],
+  });
+
+  assert.equal(fixture.rounds[0].title, "Fecha 1");
+  assert.equal(fixture.rounds[0].matches[0].timeSlot, "19:00");
+  assert.equal(fixture.rounds[0].matches[0].result.winner, "teamA");
+  assert.equal(fixture.rounds[0].matches[0].result.sets[0].own, "6");
 });

@@ -1165,7 +1165,7 @@ export default function LeaguePlayersScreen({ navigation, route }) {
     followEnabled: true,
   };
   const leagueRegistrationUrl = league?.id
-    ? `https://www.padelnexo.com.ar/inscripcion-liga/${league.id}`
+    ? `https://www.padelnexo.com.ar/liga/${league.id}`
     : "";
 
   const handleTogglePublicLinkSetting = async (key) => {
@@ -1331,9 +1331,32 @@ export default function LeaguePlayersScreen({ navigation, route }) {
               </Pressable>
             </View>
 
-            {/* "Seguir la liga desde el link" (followEnabled) queda en el
-            modelo (publicLinkConfig) pero oculto hasta implementar el
-            punto 11 (pagina publica de posiciones/fixture/resultados). */}
+            <View style={styles.linkSettingRow}>
+              <View style={styles.linkSettingCopy}>
+                <Text style={styles.linkSettingLabel}>Seguir la liga desde el link</Text>
+                <Text style={styles.linkSettingHelper}>
+                  Cualquiera con el link puede ver posiciones, fixture y resultados, sin descargar la
+                  app. No se muestran telefonos ni emails.
+                </Text>
+              </View>
+              <Pressable
+                disabled={linkSettingsSaving}
+                onPress={() => handleTogglePublicLinkSetting("followEnabled")}
+                style={[
+                  styles.linkSettingSwitch,
+                  publicLinkConfig.followEnabled ? styles.linkSettingSwitchOn : null,
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.linkSettingSwitchText,
+                    publicLinkConfig.followEnabled ? styles.linkSettingSwitchTextOn : null,
+                  ]}
+                >
+                  {publicLinkConfig.followEnabled ? "Activado" : "Desactivado"}
+                </Text>
+              </Pressable>
+            </View>
 
             <View style={styles.linkSettingRow}>
               <View style={styles.linkSettingCopy}>
