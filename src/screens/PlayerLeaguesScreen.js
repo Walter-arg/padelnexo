@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from "react-native";
+import AppText from "../components/AppText";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -9,7 +10,7 @@ import BottomQuickActionsBar, {
 } from "../components/BottomQuickActionsBar";
 import LeagueCard from "../components/LeagueCard";
 import SectionHeader from "../components/SectionHeader";
-import { colors, spacing } from "../config/theme";
+import { colors, leagueColors, spacing } from "../config/theme";
 import { useAuth } from "../context/AuthContext";
 import { isLeagueParticipant, listLeagues } from "../services/leaguesService";
 import { getUserId } from "../utils/getUserId";
@@ -104,20 +105,20 @@ export default function PlayerLeaguesScreen({ navigation }) {
       <View style={styles.container}>
         <View style={styles.heroCard}>
           <View style={styles.heroIcon}>
-            <Ionicons color={colors.primaryDark} name="tennisball-outline" size={22} />
+            <Ionicons color={leagueColors.primaryDark} name="tennisball-outline" size={22} />
           </View>
           <View style={styles.heroCopy}>
-            <Text style={styles.heroTitle}>Ligas donde jugas</Text>
-            <Text style={styles.heroText}>
+            <AppText style={styles.heroTitle}>Ligas donde jugas</AppText>
+            <AppText style={styles.heroText}>
               Accede rapido a fixture, puntajes y solicitudes de remplazo.
-            </Text>
+            </AppText>
           </View>
         </View>
 
         {loading ? (
           <View style={styles.loaderWrap}>
-            <ActivityIndicator color={colors.primaryDark} />
-            <Text style={styles.loaderText}>Buscando tus ligas...</Text>
+            <ActivityIndicator color={leagueColors.primaryDark} />
+            <AppText style={styles.loaderText}>Buscando tus ligas...</AppText>
           </View>
         ) : (
           <FlatList
@@ -126,10 +127,10 @@ export default function PlayerLeaguesScreen({ navigation }) {
             keyExtractor={(item) => item.id}
             ListEmptyComponent={
               <View style={styles.emptyCard}>
-                <Text style={styles.emptyTitle}>Todavia no estas en una liga</Text>
-                <Text style={styles.emptyText}>
+                <AppText style={styles.emptyTitle}>Todavia no estas en una liga</AppText>
+                <AppText style={styles.emptyText}>
                   Cuando un organizador te agregue como jugador registrado, la liga aparecera aca.
-                </Text>
+                </AppText>
               </View>
             }
             renderItem={({ item }) => (
@@ -197,7 +198,7 @@ const styles = StyleSheet.create({
   heroCard: {
     alignItems: "center",
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 22,
     borderWidth: 1,
     flexDirection: "row",
@@ -221,12 +222,12 @@ const styles = StyleSheet.create({
   heroTitle: {
     color: colors.text,
     fontSize: 16,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
   },
   heroText: {
     color: colors.muted,
     fontSize: 12,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     lineHeight: 17,
     marginTop: 2,
   },
@@ -241,12 +242,12 @@ const styles = StyleSheet.create({
   loaderText: {
     color: colors.muted,
     fontSize: 13,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     marginTop: spacing.sm,
   },
   emptyCard: {
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 22,
     borderWidth: 1,
     padding: spacing.lg,
@@ -254,7 +255,7 @@ const styles = StyleSheet.create({
   emptyTitle: {
     color: colors.text,
     fontSize: 17,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textAlign: "center",
   },
   emptyText: {

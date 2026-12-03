@@ -10,10 +10,10 @@ import {
   SectionList,
   Share as NativeShare,
   StyleSheet,
-  Text,
   TextInput,
   View,
 } from "react-native";
+import AppText from "../components/AppText";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
@@ -24,7 +24,7 @@ import BottomQuickActionsBar, {
 import FeedbackModal from "../components/FeedbackModal";
 import LeagueHeaderCard from "../components/LeagueHeaderCard";
 import SectionHeader from "../components/SectionHeader";
-import { colors, spacing } from "../config/theme";
+import { colors, leagueColors, spacing } from "../config/theme";
 import { useAuth } from "../context/AuthContext";
 import { sendChatMessage } from "../services/chatService";
 import {
@@ -692,12 +692,12 @@ export default function LeaguePlayersScreen({ navigation, route }) {
         <View style={styles.playerIdentity}>
           {renderPlayerAvatar(item, styles.leaguePlayerAvatar)}
           <View style={styles.playerCopy}>
-            <Text style={styles.playerName}>{formatPlayerShortName(item)}</Text>
-            <Text style={styles.playerMeta}>
+            <AppText style={styles.playerName}>{formatPlayerShortName(item)}</AppText>
+            <AppText style={styles.playerMeta}>
               {item.type === "registered"
                 ? "Toca para ver perfil"
                 : "Solo visible en esta liga"}
-            </Text>
+            </AppText>
           </View>
         </View>
 
@@ -716,7 +716,7 @@ export default function LeaguePlayersScreen({ navigation, route }) {
               ]}
             >
               <Ionicons
-                color={replacementTargetId === item.id ? colors.surface : colors.primaryDark}
+                color={replacementTargetId === item.id ? colors.surface : leagueColors.primaryDark}
                 name="swap-horizontal-outline"
                 size={15}
               />
@@ -741,38 +741,38 @@ export default function LeaguePlayersScreen({ navigation, route }) {
 
       <View style={styles.playerBadgesRow}>
         <View style={styles.playerBadge}>
-          <Text style={styles.playerBadgeText}>#{index + 1}</Text>
+          <AppText style={styles.playerBadgeText}>#{index + 1}</AppText>
         </View>
         {item.categoria ? (
           <View style={styles.playerBadge}>
-            <Text style={styles.playerBadgeText}>{item.categoria}</Text>
+            <AppText style={styles.playerBadgeText}>{item.categoria}</AppText>
           </View>
         ) : null}
         {item.sexo ? (
           <View style={styles.playerBadgeSecondary}>
-            <Text style={styles.playerBadgeSecondaryText}>{item.sexo}</Text>
+            <AppText style={styles.playerBadgeSecondaryText}>{item.sexo}</AppText>
           </View>
         ) : null}
         {isIndividualLeague && !isFreePositionLeague && item.ladoJuego !== "ambos" ? (
           <View style={styles.playerBadge}>
-            <Text style={styles.playerBadgeText}>
+            <AppText style={styles.playerBadgeText}>
               {item.ladoJuego === "drive" ? "Drive" : "Reves"}
-            </Text>
+            </AppText>
           </View>
         ) : null}
       </View>
 
       {item.ciudad ? (
-        <Text style={styles.playerLocation}>
+        <AppText style={styles.playerLocation}>
           {item.ciudad}
           {item.provincia ? `, ${item.provincia}` : ""}
-        </Text>
+        </AppText>
       ) : null}
 
       {replacementTargetId === item.id ? (
-        <Text style={styles.replacementHint}>
+        <AppText style={styles.replacementHint}>
           Selecciona abajo un jugador registrado para reemplazar este nombre manual.
-        </Text>
+        </AppText>
       ) : null}
     </Pressable>
     );
@@ -794,10 +794,10 @@ export default function LeaguePlayersScreen({ navigation, route }) {
         >
           {renderPlayerAvatar(item, styles.searchPlayerAvatar)}
           <View style={styles.searchPlayerCopy}>
-          <Text style={styles.searchPlayerName}>{formatPlayerFullName(item)}</Text>
-          <Text style={styles.searchPlayerMeta}>
+          <AppText style={styles.searchPlayerName}>{formatPlayerFullName(item)}</AppText>
+          <AppText style={styles.searchPlayerMeta}>
             {item.categoria} - {item.ciudad}
-          </Text>
+          </AppText>
           </View>
         </Pressable>
         <Pressable
@@ -810,9 +810,9 @@ export default function LeaguePlayersScreen({ navigation, route }) {
           ]}
         >
           <Ionicons color={colors.surface} name={replacementTargetId ? "swap-horizontal" : "add"} size={16} />
-          <Text style={styles.addPlayerButtonText}>
+          <AppText style={styles.addPlayerButtonText}>
             {replacementTargetId ? "Reemplazar" : alreadyAdded ? "Agregado" : "Agregar"}
-          </Text>
+          </AppText>
         </Pressable>
       </View>
     );
@@ -830,13 +830,13 @@ export default function LeaguePlayersScreen({ navigation, route }) {
           style={({ pressed }) => [styles.pairCardHeader, pressed ? styles.smallActionButtonPressed : null]}
         >
           <View>
-            <Text style={styles.pairCardTitle}>Pareja {item.pairNumber}</Text>
-            <Text style={styles.pairCardStatus}>
+            <AppText style={styles.pairCardTitle}>Pareja {item.pairNumber}</AppText>
+            <AppText style={styles.pairCardStatus}>
               {pairPlayers.length === 2 ? "Completa" : `${freeSlots} libre${freeSlots > 1 ? "s" : ""}`}
-            </Text>
+            </AppText>
           </View>
           <Ionicons
-            color={colors.primaryDark}
+            color={leagueColors.primaryDark}
             name={isExpanded ? "chevron-up" : "chevron-down"}
             size={18}
           />
@@ -859,12 +859,12 @@ export default function LeaguePlayersScreen({ navigation, route }) {
               >
                 {renderPlayerAvatar(player, styles.pairPlayerAvatar)}
                 <View style={styles.pairSlotCopy}>
-                  <Text style={styles.playerName}>{formatPlayerShortName(player)}</Text>
-                  <Text style={styles.playerMeta}>
+                  <AppText style={styles.playerName}>{formatPlayerShortName(player)}</AppText>
+                  <AppText style={styles.playerMeta}>
                     {player.type === "registered"
                       ? "Toca para ver perfil"
                       : "Solo visible en esta liga"}
-                  </Text>
+                  </AppText>
                 </View>
                 {player.type === "guest" ? (
                   <Pressable
@@ -880,7 +880,7 @@ export default function LeaguePlayersScreen({ navigation, route }) {
                     ]}
                   >
                     <Ionicons
-                      color={replacementTargetId === player.id ? colors.surface : colors.primaryDark}
+                      color={replacementTargetId === player.id ? colors.surface : leagueColors.primaryDark}
                       name="swap-horizontal-outline"
                       size={15}
                     />
@@ -910,8 +910,8 @@ export default function LeaguePlayersScreen({ navigation, route }) {
                   <Ionicons color={colors.muted} name="person-outline" size={14} />
                 </View>
                 <View style={styles.pairSlotCopy}>
-                  <Text style={styles.freeSlotTitle}>Libre</Text>
-                  <Text style={styles.playerMeta}>Agrega un jugador para completar la pareja.</Text>
+                  <AppText style={styles.freeSlotTitle}>Libre</AppText>
+                  <AppText style={styles.playerMeta}>Agrega un jugador para completar la pareja.</AppText>
                 </View>
               </View>
             ))}
@@ -933,22 +933,22 @@ export default function LeaguePlayersScreen({ navigation, route }) {
                   ]}
                 >
                   {renderPlayerAvatar(player, styles.collapsedPlayerAvatar)}
-                  <Text numberOfLines={1} style={styles.collapsedPairPlayerName}>
+                  <AppText numberOfLines={1} style={styles.collapsedPairPlayerName}>
                     {formatPlayerShortName(player)}
-                  </Text>
+                  </AppText>
                 </Pressable>
                 );
               })
             ) : (
-              <Text style={styles.collapsedPairEmpty}>Sin jugadores asignados</Text>
+              <AppText style={styles.collapsedPairEmpty}>Sin jugadores asignados</AppText>
             )}
           </View>
         )}
 
         {pairPlayers.some((player) => replacementTargetId === player.id) ? (
-          <Text style={styles.replacementHint}>
+          <AppText style={styles.replacementHint}>
             Selecciona abajo un jugador registrado para reemplazar este nombre manual.
-          </Text>
+          </AppText>
         ) : null}
       </View>
     );
@@ -972,8 +972,8 @@ export default function LeaguePlayersScreen({ navigation, route }) {
       <View key={pair.pairNumber} style={[styles.pairCard, styles.pairPickerCard]}>
         <View style={styles.pairCardHeader}>
           <View>
-            <Text style={styles.pairCardTitle}>Pareja {pair.pairNumber}</Text>
-            <Text style={styles.pairCardStatus}>{pairStatusText}</Text>
+            <AppText style={styles.pairCardTitle}>Pareja {pair.pairNumber}</AppText>
+            <AppText style={styles.pairCardStatus}>{pairStatusText}</AppText>
           </View>
           <Pressable
             disabled={isDisabled}
@@ -984,9 +984,9 @@ export default function LeaguePlayersScreen({ navigation, route }) {
               pressed && !isDisabled ? styles.smallActionButtonPressed : null,
             ]}
           >
-            <Text style={styles.assignPairButtonText}>
+            <AppText style={styles.assignPairButtonText}>
               {isMixedPairDisabled ? "Bloqueada" : pairPlayers.length >= 2 ? "Completa" : "Asignar aqui"}
-            </Text>
+            </AppText>
           </Pressable>
         </View>
 
@@ -1005,11 +1005,11 @@ export default function LeaguePlayersScreen({ navigation, route }) {
           >
             {renderPlayerAvatar(player, styles.pairPlayerAvatar)}
             <View style={styles.pairSlotCopy}>
-              <Text style={styles.playerName}>{formatPlayerShortName(player)}</Text>
-              <Text style={styles.playerMeta}>
+              <AppText style={styles.playerName}>{formatPlayerShortName(player)}</AppText>
+              <AppText style={styles.playerMeta}>
                 {player.type === "registered" ? "Toca para ver perfil" : "Solo visible en esta liga"}
                 {player.registrationSource === "public_link" ? " - Via link" : ""}
-              </Text>
+              </AppText>
             </View>
           </Pressable>
           );
@@ -1031,12 +1031,12 @@ export default function LeaguePlayersScreen({ navigation, route }) {
               <Ionicons color={colors.muted} name="person-outline" size={14} />
             </View>
             <View style={styles.pairSlotCopy}>
-              <Text style={styles.freeSlotTitle}>Libre</Text>
-              <Text style={styles.playerMeta}>
+              <AppText style={styles.freeSlotTitle}>Libre</AppText>
+              <AppText style={styles.playerMeta}>
                 {isMixedPairDisabled
                   ? "Liga mixta requiere un jugador de diferente sexo"
                   : "Toca aca para asignar a esta pareja."}
-              </Text>
+              </AppText>
             </View>
           </Pressable>
         ))}
@@ -1257,19 +1257,19 @@ export default function LeaguePlayersScreen({ navigation, route }) {
           title={league?.nombre || fallbackLeagueName}
           teamType={league?.teamType}
         >
-          <Text style={styles.summaryText}>
+          <AppText style={styles.summaryText}>
             {isPairLeague
               ? `Parejas completas cargadas ${currentCount}/${minimumPlayersCount}`
               : `Jugadores cargados ${currentCount}/${minimumPlayersCount}`}
-          </Text>
+          </AppText>
           {isIndividualLeague && !isFreePositionLeague ? (
             <View style={styles.sideSummaryRow}>
-              <Text style={styles.sideSummaryText}>Drive {driveCount}/{sideTargetCount}</Text>
-              <Text style={styles.sideSummaryText}>Reves {revesCount}/{sideTargetCount}</Text>
+              <AppText style={styles.sideSummaryText}>Drive {driveCount}/{sideTargetCount}</AppText>
+              <AppText style={styles.sideSummaryText}>Reves {revesCount}/{sideTargetCount}</AppText>
             </View>
           ) : null}
         </LeagueHeaderCard>
-        <Text
+        <AppText
           style={[
             styles.summaryStatus,
             missingPlayersCount === 0 ? styles.summaryStatusReady : styles.summaryStatusPending,
@@ -1280,19 +1280,19 @@ export default function LeaguePlayersScreen({ navigation, route }) {
             : isPairLeague
             ? `Faltan ${missingPlayersCount} jugadores para llegar a ${pairPlayersTargetCount}.`
             : `Faltan ${missingPlayersCount} jugadores para llegar a ${minimumPlayersCount}.`}
-        </Text>
+        </AppText>
 
         {!canManage && !loading ? (
           <View style={styles.warningCard}>
-            <Text style={styles.warningText}>
+            <AppText style={styles.warningText}>
               Solo el organizador creador o un administrador puede modificar los jugadores de esta liga.
-            </Text>
+            </AppText>
           </View>
         ) : null}
 
         {canManage && league ? (
           <View style={styles.linkSettingsCard}>
-            <Text style={styles.linkSettingsTitle}>Link de la liga</Text>
+            <AppText style={styles.linkSettingsTitle}>Link de la liga</AppText>
 
             <Pressable
               onPress={handleShareLeagueLink}
@@ -1301,16 +1301,16 @@ export default function LeaguePlayersScreen({ navigation, route }) {
                 pressed ? styles.shareLinkButtonPressed : null,
               ]}
             >
-              <Ionicons color={colors.primaryDark} name="link-outline" size={18} />
-              <Text style={styles.shareLinkButtonText}>Compartir link de inscripcion</Text>
+              <Ionicons color={leagueColors.primaryDark} name="link-outline" size={18} />
+              <AppText style={styles.shareLinkButtonText}>Compartir link de inscripcion</AppText>
             </Pressable>
 
             <View style={styles.linkSettingRow}>
               <View style={styles.linkSettingCopy}>
-                <Text style={styles.linkSettingLabel}>Inscripcion por link</Text>
-                <Text style={styles.linkSettingHelper}>
+                <AppText style={styles.linkSettingLabel}>Inscripcion por link</AppText>
+                <AppText style={styles.linkSettingHelper}>
                   Los jugadores pueden anotarse desde el link, sin descargar la app.
-                </Text>
+                </AppText>
               </View>
               <Pressable
                 disabled={linkSettingsSaving}
@@ -1320,24 +1320,24 @@ export default function LeaguePlayersScreen({ navigation, route }) {
                   publicLinkConfig.registrationEnabled ? styles.linkSettingSwitchOn : null,
                 ]}
               >
-                <Text
+                <AppText
                   style={[
                     styles.linkSettingSwitchText,
                     publicLinkConfig.registrationEnabled ? styles.linkSettingSwitchTextOn : null,
                   ]}
                 >
                   {publicLinkConfig.registrationEnabled ? "Activado" : "Desactivado"}
-                </Text>
+                </AppText>
               </Pressable>
             </View>
 
             <View style={styles.linkSettingRow}>
               <View style={styles.linkSettingCopy}>
-                <Text style={styles.linkSettingLabel}>Seguir la liga desde el link</Text>
-                <Text style={styles.linkSettingHelper}>
+                <AppText style={styles.linkSettingLabel}>Seguir la liga desde el link</AppText>
+                <AppText style={styles.linkSettingHelper}>
                   Cualquiera con el link puede ver posiciones, fixture y resultados, sin descargar la
                   app. No se muestran telefonos ni emails.
-                </Text>
+                </AppText>
               </View>
               <Pressable
                 disabled={linkSettingsSaving}
@@ -1347,25 +1347,25 @@ export default function LeaguePlayersScreen({ navigation, route }) {
                   publicLinkConfig.followEnabled ? styles.linkSettingSwitchOn : null,
                 ]}
               >
-                <Text
+                <AppText
                   style={[
                     styles.linkSettingSwitchText,
                     publicLinkConfig.followEnabled ? styles.linkSettingSwitchTextOn : null,
                   ]}
                 >
                   {publicLinkConfig.followEnabled ? "Activado" : "Desactivado"}
-                </Text>
+                </AppText>
               </Pressable>
             </View>
 
             <View style={styles.linkSettingRow}>
               <View style={styles.linkSettingCopy}>
-                <Text style={styles.linkSettingLabel}>Aprobar inscripciones manualmente</Text>
-                <Text style={styles.linkSettingHelper}>
+                <AppText style={styles.linkSettingLabel}>Aprobar inscripciones manualmente</AppText>
+                <AppText style={styles.linkSettingHelper}>
                   {publicLinkConfig.manualApproval
                     ? "Aceptas o rechazas cada inscripcion por el link antes de que quede cargada."
                     : "Las inscripciones por el link se cargan directo, sin que las revises."}
-                </Text>
+                </AppText>
               </View>
               <Pressable
                 disabled={linkSettingsSaving}
@@ -1375,14 +1375,14 @@ export default function LeaguePlayersScreen({ navigation, route }) {
                   publicLinkConfig.manualApproval ? styles.linkSettingSwitchOn : null,
                 ]}
               >
-                <Text
+                <AppText
                   style={[
                     styles.linkSettingSwitchText,
                     publicLinkConfig.manualApproval ? styles.linkSettingSwitchTextOn : null,
                   ]}
                 >
                   {publicLinkConfig.manualApproval ? "Si" : "No"}
-                </Text>
+                </AppText>
               </Pressable>
             </View>
           </View>
@@ -1390,7 +1390,7 @@ export default function LeaguePlayersScreen({ navigation, route }) {
 
         {canManage && pendingRegistrationRequests.length ? (
           <View style={styles.requestsCard}>
-            <Text style={styles.requestsTitle}>Solicitudes de inscripcion</Text>
+            <AppText style={styles.requestsTitle}>Solicitudes de inscripcion</AppText>
             {pendingRegistrationRequests.map((request) => {
               const requesterHasProfile = Boolean(getRegisteredProfileForPlayer(request.requester));
 
@@ -1406,18 +1406,18 @@ export default function LeaguePlayersScreen({ navigation, route }) {
               >
                 {renderPlayerAvatar(request.requester, styles.requestPlayerAvatar)}
                 <View style={styles.requestCopy}>
-                  <Text numberOfLines={1} style={styles.requestName}>
+                  <AppText numberOfLines={1} style={styles.requestName}>
                     {formatPlayerShortName(request.requester)}
                     {request.partner ? ` / ${formatPlayerShortName(request.partner)}` : ""}
-                  </Text>
-                  <Text style={styles.requestMeta}>
+                  </AppText>
+                  <AppText style={styles.requestMeta}>
                     {request.teamType === "pair" ? "Pareja fija" : "Individual"}
                     {requesterHasProfile ? " - Toca para ver perfil" : ""}
-                  </Text>
+                  </AppText>
                   {request.registrationSource === "public_link" ? (
                     <View style={styles.registrationSourceTag}>
                       <Ionicons color="#4A78C0" name="link-outline" size={10} />
-                      <Text style={styles.registrationSourceTagText}>Inscripto via link</Text>
+                      <AppText style={styles.registrationSourceTagText}>Inscripto via link</AppText>
                     </View>
                   ) : null}
                 </View>
@@ -1433,7 +1433,7 @@ export default function LeaguePlayersScreen({ navigation, route }) {
                       pressed && !saving ? styles.smallActionButtonPressed : null,
                     ]}
                   >
-                    <Text style={styles.requestRejectText}>Rechazar</Text>
+                    <AppText style={styles.requestRejectText}>Rechazar</AppText>
                   </Pressable>
                   <Pressable
                     disabled={saving}
@@ -1446,7 +1446,7 @@ export default function LeaguePlayersScreen({ navigation, route }) {
                       pressed && !saving ? styles.smallActionButtonPressed : null,
                     ]}
                   >
-                    <Text style={styles.requestAcceptText}>Aceptar</Text>
+                    <AppText style={styles.requestAcceptText}>Aceptar</AppText>
                   </Pressable>
                 </View>
               </Pressable>
@@ -1456,9 +1456,9 @@ export default function LeaguePlayersScreen({ navigation, route }) {
         ) : null}
 
         <View style={styles.sectionHeaderRow}>
-          <Text style={styles.sectionTitle}>
+          <AppText style={styles.sectionTitle}>
             {isPairLeague ? "Parejas de la liga" : "Jugadores de la liga"}
-          </Text>
+          </AppText>
           <Pressable
             disabled={!canManage || saving}
             onPress={() => setGuestModalVisible(true)}
@@ -1469,7 +1469,7 @@ export default function LeaguePlayersScreen({ navigation, route }) {
             ]}
           >
             <Ionicons color={colors.surface} name="person-add-outline" size={16} />
-            <Text style={styles.inlineCreateButtonText}>Crear Jugador</Text>
+            <AppText style={styles.inlineCreateButtonText}>Crear Jugador</AppText>
           </Pressable>
         </View>
 
@@ -1481,15 +1481,15 @@ export default function LeaguePlayersScreen({ navigation, route }) {
               pressed ? styles.smallActionButtonPressed : null,
             ]}
           >
-            <Ionicons color={colors.primaryDark} name="arrow-down-circle-outline" size={14} />
-            <Text style={styles.viewParticipantsButtonText}>Ver participantes</Text>
+            <Ionicons color={leagueColors.primaryDark} name="arrow-down-circle-outline" size={14} />
+            <AppText style={styles.viewParticipantsButtonText}>Ver participantes</AppText>
           </Pressable>
         ) : null}
 
         {loading ? (
           <View style={styles.loaderWrap}>
-            <ActivityIndicator color={colors.primaryDark} />
-            <Text style={styles.loaderText}>Cargando jugadores de la liga...</Text>
+            <ActivityIndicator color={leagueColors.primaryDark} />
+            <AppText style={styles.loaderText}>Cargando jugadores de la liga...</AppText>
           </View>
         ) : (
           <SectionList
@@ -1514,35 +1514,35 @@ export default function LeaguePlayersScreen({ navigation, route }) {
               section.key === "search" ? (
                 <View style={styles.searchSectionHeaderWrap}>
                   <View style={styles.searchSectionTitleRow}>
-                    <Text style={styles.searchSectionTitle}>{section.title}</Text>
+                    <AppText style={styles.searchSectionTitle}>{section.title}</AppText>
                     {isViewingParticipants ? (
                       <Pressable onPress={() => setIsViewingParticipants(false)}>
-                        <Text style={styles.searchSectionToggleText}>Mostrar</Text>
+                        <AppText style={styles.searchSectionToggleText}>Mostrar</AppText>
                       </Pressable>
                     ) : null}
                   </View>
                   {!isViewingParticipants && section.data.length === 0 ? (
                     <View style={styles.placeholderCard}>
-                      <Text style={styles.placeholderText}>
+                      <AppText style={styles.placeholderText}>
                         No encontramos jugadores registrados con esa busqueda.
-                      </Text>
+                      </AppText>
                     </View>
                   ) : null}
                 </View>
               ) : (
                 <View style={styles.currentSectionHeaderWrap}>
-                  <Text style={styles.listSectionTitle}>{section.title}</Text>
+                  <AppText style={styles.listSectionTitle}>{section.title}</AppText>
                   {section.data.length === 0 ? (
                     <View style={styles.emptyCard}>
-                      <Text style={styles.emptyTitle}>
+                      <AppText style={styles.emptyTitle}>
                         {isPairLeague
                           ? "Todavia no hay parejas cargadas"
                           : "Todavia no hay jugadores cargados"}
-                      </Text>
-                      <Text style={styles.emptyText}>
+                      </AppText>
+                      <AppText style={styles.emptyText}>
                         Puedes sumarlos desde usuarios registrados o crear jugadores manuales solo
                         para esta liga.
-                      </Text>
+                      </AppText>
                     </View>
                   ) : null}
                 </View>
@@ -1576,10 +1576,10 @@ export default function LeaguePlayersScreen({ navigation, route }) {
             style={styles.modalBackdrop}
           />
           <View style={[styles.modalCard, { paddingBottom: spacing.xl + insets.bottom }]}>
-            <Text style={styles.modalTitle}>Crear jugador solo para esta liga</Text>
-            <Text style={styles.modalText}>
+            <AppText style={styles.modalTitle}>Crear jugador solo para esta liga</AppText>
+            <AppText style={styles.modalText}>
               Este jugador no se registra en la app. Solo servira para identificar fixture y puntajes.
-            </Text>
+            </AppText>
             <TextInput
               autoFocus
               onChangeText={setGuestName}
@@ -1604,10 +1604,10 @@ export default function LeaguePlayersScreen({ navigation, route }) {
                 }}
                 style={styles.secondaryButton}
               >
-                <Text style={styles.secondaryButtonText}>Cancelar</Text>
+                <AppText style={styles.secondaryButtonText}>Cancelar</AppText>
               </Pressable>
               <Pressable onPress={handleCreateGuestPlayer} style={styles.primaryButton}>
-                <Text style={styles.primaryButtonText}>Agregar</Text>
+                <AppText style={styles.primaryButtonText}>Agregar</AppText>
               </Pressable>
             </View>
           </View>
@@ -1639,10 +1639,10 @@ export default function LeaguePlayersScreen({ navigation, route }) {
               { marginBottom: Math.max(insets.bottom, 0) },
             ]}
           >
-            <Text style={styles.modalTitle}>Tipo de jugador en esta liga</Text>
-            <Text style={styles.modalText}>
+            <AppText style={styles.modalTitle}>Tipo de jugador en esta liga</AppText>
+            <AppText style={styles.modalText}>
               Selecciona si entra como Drive o Reves. En esta liga va a valer esta asignacion.
-            </Text>
+            </AppText>
             <View style={styles.sideButtonsRow}>
               <Pressable
                 onPress={() => handleSelectLeagueSide("drive")}
@@ -1651,7 +1651,7 @@ export default function LeaguePlayersScreen({ navigation, route }) {
                   pressed ? styles.smallActionButtonPressed : null,
                 ]}
               >
-                <Text style={styles.sideOptionButtonText}>Drive</Text>
+                <AppText style={styles.sideOptionButtonText}>Drive</AppText>
               </Pressable>
               <Pressable
                 onPress={() => handleSelectLeagueSide("reves")}
@@ -1660,7 +1660,7 @@ export default function LeaguePlayersScreen({ navigation, route }) {
                   pressed ? styles.smallActionButtonPressed : null,
                 ]}
               >
-                <Text style={styles.sideOptionButtonText}>Reves</Text>
+                <AppText style={styles.sideOptionButtonText}>Reves</AppText>
               </Pressable>
             </View>
           </View>
@@ -1687,11 +1687,11 @@ export default function LeaguePlayersScreen({ navigation, route }) {
             style={styles.modalBackdrop}
           />
           <View style={[styles.modalCard, { paddingBottom: spacing.xl + insets.bottom }]}>
-            <Text style={styles.modalTitle}>Asignar a una pareja</Text>
-            <Text style={styles.modalText}>
+            <AppText style={styles.modalTitle}>Asignar a una pareja</AppText>
+            <AppText style={styles.modalText}>
               Selecciona que pareja conforma. Si falta el companero, queda el espacio libre hasta
               agregarlo.
-            </Text>
+            </AppText>
             <ScrollView showsVerticalScrollIndicator={false} style={styles.pairPickerList}>
               {pairPickerGroups.map(renderPairPickerGroup)}
             </ScrollView>
@@ -1747,7 +1747,7 @@ const styles = StyleSheet.create({
   summaryText: {
     color: colors.text,
     fontSize: 12,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     textAlign: "center",
   },
   sideSummaryRow: {
@@ -1757,19 +1757,19 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   sideSummaryText: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
     fontSize: 12,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   summaryStatus: {
     fontSize: 12,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     lineHeight: 15,
     marginTop: 4,
     textAlign: "center",
   },
   summaryStatusReady: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
   },
   summaryStatusPending: {
     color: "#8A5700",
@@ -1785,27 +1785,32 @@ const styles = StyleSheet.create({
   warningText: {
     color: "#8A5700",
     fontSize: 13,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     lineHeight: 18,
   },
   linkSettingsCard: {
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 18,
     borderWidth: 1,
     marginTop: spacing.sm,
     padding: spacing.md,
+    shadowColor: leagueColors.shadow,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.08,
+    shadowRadius: 14,
+    elevation: 3,
   },
   linkSettingsTitle: {
     color: colors.text,
     fontSize: 15,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     marginBottom: spacing.sm,
   },
   shareLinkButton: {
     alignItems: "center",
     backgroundColor: "#F0F7F4",
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 16,
     borderWidth: 1,
     flexDirection: "row",
@@ -1819,13 +1824,13 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   shareLinkButtonText: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
     fontSize: 13,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   linkSettingRow: {
     alignItems: "center",
-    borderTopColor: colors.border,
+    borderTopColor: leagueColors.border,
     borderTopWidth: 1,
     flexDirection: "row",
     gap: spacing.sm,
@@ -1838,12 +1843,12 @@ const styles = StyleSheet.create({
   linkSettingLabel: {
     color: colors.text,
     fontSize: 13,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   linkSettingHelper: {
     color: colors.muted,
     fontSize: 11,
-    fontWeight: "500",
+    fontFamily: "Inter_500Medium",
     lineHeight: 15,
     marginTop: 2,
   },
@@ -1855,16 +1860,16 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   linkSettingSwitchOn: {
-    backgroundColor: colors.secondary,
+    backgroundColor: leagueColors.secondary,
   },
   linkSettingSwitchText: {
     color: colors.muted,
     fontSize: 12,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     textAlign: "center",
   },
   linkSettingSwitchTextOn: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
   },
   requestsCard: {
     backgroundColor: "#F2FBF4",
@@ -1875,9 +1880,9 @@ const styles = StyleSheet.create({
     padding: spacing.sm,
   },
   requestsTitle: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
     fontSize: 13,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     marginBottom: 8,
     textAlign: "center",
     textTransform: "uppercase",
@@ -1885,7 +1890,7 @@ const styles = StyleSheet.create({
   requestRow: {
     alignItems: "center",
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 12,
     borderWidth: 1,
     flexDirection: "row",
@@ -1902,12 +1907,12 @@ const styles = StyleSheet.create({
   requestName: {
     color: colors.text,
     fontSize: 13,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
   },
   requestMeta: {
     color: colors.muted,
     fontSize: 11,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     marginTop: 2,
   },
   requestActions: {
@@ -1915,14 +1920,14 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   requestAcceptButton: {
-    backgroundColor: colors.primaryDark,
+    backgroundColor: leagueColors.primaryDark,
     borderRadius: 999,
     paddingHorizontal: 10,
     paddingVertical: 6,
   },
   requestRejectButton: {
     backgroundColor: "#F4F5F7",
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 999,
     borderWidth: 1,
     paddingHorizontal: 10,
@@ -1931,12 +1936,12 @@ const styles = StyleSheet.create({
   requestAcceptText: {
     color: colors.surface,
     fontSize: 11,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
   },
   requestRejectText: {
     color: colors.muted,
     fontSize: 11,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
   },
   sectionHeaderRow: {
     alignItems: "center",
@@ -1947,11 +1952,11 @@ const styles = StyleSheet.create({
   sectionTitle: {
     color: colors.text,
     fontSize: 16,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   inlineCreateButton: {
     alignItems: "center",
-    backgroundColor: colors.primaryDark,
+    backgroundColor: leagueColors.primaryDark,
     borderRadius: 14,
     flexDirection: "row",
     minHeight: 36,
@@ -1963,14 +1968,14 @@ const styles = StyleSheet.create({
   inlineCreateButtonText: {
     color: colors.surface,
     fontSize: 12,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     marginLeft: 6,
   },
   viewParticipantsButton: {
     alignItems: "center",
     alignSelf: "flex-start",
     backgroundColor: colors.surfaceAlt,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 12,
     borderWidth: 1,
     flexDirection: "row",
@@ -1980,9 +1985,9 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   viewParticipantsButtonText: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
     fontSize: 11,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   loaderWrap: {
     alignItems: "center",
@@ -1992,7 +1997,7 @@ const styles = StyleSheet.create({
   loaderText: {
     color: colors.muted,
     fontSize: 13,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     marginTop: spacing.sm,
   },
   listContent: {
@@ -2001,7 +2006,7 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 18,
     borderWidth: 1,
     color: colors.text,
@@ -2015,7 +2020,7 @@ const styles = StyleSheet.create({
     color: colors.muted,
     flex: 1,
     fontSize: 12,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     marginBottom: 8,
     marginTop: 2,
     textAlign: "center",
@@ -2026,9 +2031,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
   },
   searchSectionToggleText: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
     fontSize: 12,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     marginLeft: 8,
   },
   searchSectionHeaderWrap: {},
@@ -2036,7 +2041,7 @@ const styles = StyleSheet.create({
   searchPlayerCard: {
     alignItems: "center",
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 14,
     borderWidth: 1,
     flexDirection: "row",
@@ -2061,17 +2066,17 @@ const styles = StyleSheet.create({
   searchPlayerName: {
     color: colors.text,
     fontSize: 13,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   searchPlayerMeta: {
     color: colors.muted,
     fontSize: 11,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     marginTop: 2,
   },
   addPlayerButton: {
     alignItems: "center",
-    backgroundColor: colors.primary,
+    backgroundColor: leagueColors.primary,
     borderRadius: 12,
     flexDirection: "row",
     minHeight: 28,
@@ -2083,13 +2088,13 @@ const styles = StyleSheet.create({
   addPlayerButtonText: {
     color: colors.surface,
     fontSize: 11,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     marginLeft: 4,
   },
   listSectionTitle: {
     color: colors.muted,
     fontSize: 12,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     marginBottom: spacing.xs,
     marginTop: 12,
     textAlign: "center",
@@ -2097,7 +2102,7 @@ const styles = StyleSheet.create({
   },
   leaguePlayerCard: {
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 16,
     borderWidth: 1,
     marginBottom: 6,
@@ -2122,7 +2127,7 @@ const styles = StyleSheet.create({
     opacity: 0.9,
   },
   playerTypeDot: {
-    backgroundColor: colors.primaryDark,
+    backgroundColor: leagueColors.primaryDark,
     borderRadius: 999,
     height: 12,
     marginRight: spacing.sm,
@@ -2137,12 +2142,12 @@ const styles = StyleSheet.create({
   playerName: {
     color: colors.text,
     fontSize: 14,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   playerMeta: {
     color: colors.muted,
     fontSize: 11,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     marginTop: 2,
   },
   playerActions: {
@@ -2160,8 +2165,8 @@ const styles = StyleSheet.create({
     width: 28,
   },
   smallActionButtonPrimary: {
-    backgroundColor: colors.primaryDark,
-    borderColor: colors.primaryDark,
+    backgroundColor: leagueColors.primaryDark,
+    borderColor: leagueColors.primaryDark,
   },
   smallActionButtonDanger: {
     backgroundColor: "#FFF1F1",
@@ -2185,9 +2190,9 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
   },
   playerBadgeText: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
     fontSize: 11,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   playerBadgeSecondary: {
     backgroundColor: "#FFF4E7",
@@ -2200,7 +2205,7 @@ const styles = StyleSheet.create({
   playerBadgeSecondaryText: {
     color: "#8A5A2B",
     fontSize: 11,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   playerLocation: {
     color: colors.muted,
@@ -2209,7 +2214,7 @@ const styles = StyleSheet.create({
   },
   playerAvatar: {
     backgroundColor: colors.surfaceAlt,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 999,
     borderWidth: 1,
     height: 28,
@@ -2225,7 +2230,7 @@ const styles = StyleSheet.create({
   },
   pairCard: {
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 16,
     borderWidth: 1,
     marginBottom: 6,
@@ -2241,17 +2246,17 @@ const styles = StyleSheet.create({
   pairCardTitle: {
     color: colors.text,
     fontSize: 14,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
   },
   pairCardStatus: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
     fontSize: 12,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   pairSlotRow: {
     alignItems: "center",
     backgroundColor: "#F7FBF9",
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 12,
     borderWidth: 1,
     flexDirection: "row",
@@ -2266,7 +2271,7 @@ const styles = StyleSheet.create({
   freeSlotAvatar: {
     alignItems: "center",
     backgroundColor: "#EEF6F2",
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 999,
     borderWidth: 1,
     height: 28,
@@ -2275,7 +2280,7 @@ const styles = StyleSheet.create({
     width: 28,
   },
   freePairSlotButton: {
-    borderColor: colors.primaryLight,
+    borderColor: leagueColors.primaryLight,
   },
   freePairSlotButtonDisabled: {
     backgroundColor: "#FFF1F1",
@@ -2283,9 +2288,9 @@ const styles = StyleSheet.create({
     opacity: 0.75,
   },
   pairSlotNumber: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
     fontSize: 12,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     width: 16,
   },
   pairSlotCopy: {
@@ -2294,7 +2299,7 @@ const styles = StyleSheet.create({
   freeSlotTitle: {
     color: colors.muted,
     fontSize: 14,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   collapsedPairPlayers: {
     gap: 4,
@@ -2313,24 +2318,24 @@ const styles = StyleSheet.create({
     color: colors.text,
     flex: 1,
     fontSize: 13,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   collapsedPairEmpty: {
     color: colors.muted,
     fontSize: 12,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
   },
   replacementHint: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
     fontSize: 11,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     lineHeight: 15,
     marginTop: 4,
   },
   emptyCard: {
     alignItems: "center",
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 20,
     borderWidth: 1,
     marginTop: spacing.md,
@@ -2339,7 +2344,7 @@ const styles = StyleSheet.create({
   emptyTitle: {
     color: colors.text,
     fontSize: 18,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     textAlign: "center",
   },
   emptyText: {
@@ -2351,7 +2356,7 @@ const styles = StyleSheet.create({
   },
   placeholderCard: {
     backgroundColor: "#F7FBF9",
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 18,
     borderWidth: 1,
     marginBottom: spacing.sm,
@@ -2360,7 +2365,7 @@ const styles = StyleSheet.create({
   placeholderText: {
     color: colors.muted,
     fontSize: 13,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     lineHeight: 18,
   },
   modalOverlay: {
@@ -2388,7 +2393,7 @@ const styles = StyleSheet.create({
   },
   sidePickerCard: {
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 24,
     borderWidth: 1,
     padding: spacing.lg,
@@ -2397,7 +2402,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     color: colors.text,
     fontSize: 20,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   modalText: {
     color: colors.muted,
@@ -2407,7 +2412,7 @@ const styles = StyleSheet.create({
   },
   modalInput: {
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 18,
     borderWidth: 1,
     color: colors.text,
@@ -2429,7 +2434,7 @@ const styles = StyleSheet.create({
   },
   sideOptionButton: {
     alignItems: "center",
-    backgroundColor: colors.primary,
+    backgroundColor: leagueColors.primary,
     borderRadius: 16,
     flex: 1,
     justifyContent: "center",
@@ -2438,7 +2443,7 @@ const styles = StyleSheet.create({
   sideOptionButtonText: {
     color: colors.surface,
     fontSize: 15,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   pairPickerGrid: {
     flexDirection: "row",
@@ -2454,7 +2459,7 @@ const styles = StyleSheet.create({
   },
   assignPairButton: {
     alignItems: "center",
-    backgroundColor: colors.primary,
+    backgroundColor: leagueColors.primary,
     borderRadius: 12,
     justifyContent: "center",
     minHeight: 32,
@@ -2466,11 +2471,11 @@ const styles = StyleSheet.create({
   assignPairButtonText: {
     color: colors.surface,
     fontSize: 11,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
   },
   pairPickerButton: {
     alignItems: "center",
-    backgroundColor: colors.primary,
+    backgroundColor: leagueColors.primary,
     borderRadius: 14,
     justifyContent: "center",
     minHeight: 46,
@@ -2483,18 +2488,18 @@ const styles = StyleSheet.create({
   pairPickerButtonText: {
     color: colors.surface,
     fontSize: 13,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   pairPickerButtonMeta: {
     color: "rgba(255,255,255,0.82)",
     fontSize: 11,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     marginTop: 2,
   },
   secondaryButton: {
     alignItems: "center",
     backgroundColor: colors.surfaceAlt,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 16,
     borderWidth: 1,
     flex: 1,
@@ -2504,11 +2509,11 @@ const styles = StyleSheet.create({
   secondaryButtonText: {
     color: colors.text,
     fontSize: 15,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   primaryButton: {
     alignItems: "center",
-    backgroundColor: colors.primary,
+    backgroundColor: leagueColors.primary,
     borderRadius: 16,
     flex: 1,
     justifyContent: "center",
@@ -2517,7 +2522,7 @@ const styles = StyleSheet.create({
   primaryButtonText: {
     color: colors.surface,
     fontSize: 15,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
 });
 

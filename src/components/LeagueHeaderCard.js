@@ -1,7 +1,8 @@
-import { Image, StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
-import { colors, spacing } from "../config/theme";
+import AppText from "./AppText";
+import { colors, leagueColors, spacing } from "../config/theme";
 import LeagueSuspensionNotice from "./LeagueSuspensionNotice";
 import { DAY_LABELS, getActiveLeagueSuspensionNotice } from "../services/leaguesService";
 
@@ -72,11 +73,13 @@ export default function LeagueHeaderCard({
 
   return (
     <View style={styles.card}>
+      <AppText style={styles.eyebrow}>LIGA</AppText>
+
       <View style={styles.titleRow}>
         <View style={styles.titleInline}>
-          <Text numberOfLines={2} style={[styles.title, actions ? styles.titleWithActions : null]}>
+          <AppText numberOfLines={2} style={[styles.title, actions ? styles.titleWithActions : null]}>
             {title}
-          </Text>
+          </AppText>
         </View>
         {actions ? <View style={styles.actionsWrap}>{actions}</View> : null}
       </View>
@@ -94,46 +97,46 @@ export default function LeagueHeaderCard({
               <View style={styles.metaIconSlot}>
                 <Ionicons color="#2F8FCF" name="business-outline" size={16} />
               </View>
-              <Text numberOfLines={1} style={[styles.metaText, styles.metaTextStrong]}>
+              <AppText numberOfLines={1} style={[styles.metaText, styles.metaTextStrong]}>
                 {complexName}
-              </Text>
+              </AppText>
             </View>
           ) : null}
 
           {metaCategory ? (
             <View style={styles.metaItem}>
               <View style={styles.metaIconSlot}>
-                <Ionicons color={colors.primaryDark} name="ribbon-outline" size={16} />
+                <Ionicons color={leagueColors.primaryDark} name="ribbon-outline" size={16} />
               </View>
-              <Text numberOfLines={1} style={[styles.metaText, styles.metaTextStrong]}>
+              <AppText numberOfLines={1} style={[styles.metaText, styles.metaTextStrong]}>
                 {metaCategory}
-              </Text>
+              </AppText>
             </View>
           ) : null}
 
           {teamTypeLabel ? (
             <View style={styles.metaItem}>
               <View style={styles.metaIconSlot}>
-                <Ionicons color={colors.primaryDark} name="people-outline" size={16} />
+                <Ionicons color={leagueColors.primaryDark} name="people-outline" size={16} />
               </View>
-              <Text numberOfLines={1} style={[styles.metaText, styles.metaTextMuted]}>
+              <AppText numberOfLines={1} style={[styles.metaText, styles.metaTextMuted]}>
                 {teamTypeLabel}
-              </Text>
+              </AppText>
             </View>
           ) : null}
 
           <View style={styles.metaItem}>
             <View style={styles.metaIconSlot}>
-              <Ionicons color={colors.primaryDark} name="calendar-outline" size={16} />
+              <Ionicons color={leagueColors.primaryDark} name="calendar-outline" size={16} />
             </View>
-            <Text numberOfLines={1} style={[styles.metaText, styles.metaTextMuted]}>
+            <AppText numberOfLines={1} style={[styles.metaText, styles.metaTextMuted]}>
               {scheduleSummary}
-            </Text>
+            </AppText>
           </View>
         </View>
       </View>
 
-      {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+      {subtitle ? <AppText style={styles.subtitle}>{subtitle}</AppText> : null}
       {children}
       <LeagueSuspensionNotice notice={suspensionNotice} />
     </View>
@@ -143,12 +146,20 @@ export default function LeagueHeaderCard({
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
-    borderColor: "rgba(31,171,137,0.12)",
+    borderColor: "rgba(31, 111, 207, 0.12)",
     borderRadius: 22,
     borderWidth: 1,
     gap: 6,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
+  },
+  eyebrow: {
+    color: leagueColors.primaryDark,
+    fontFamily: "Inter_900Black",
+    fontSize: 11,
+    letterSpacing: 0,
+    lineHeight: 12,
+    textAlign: "center",
   },
   titleRow: {
     alignItems: "center",
@@ -162,10 +173,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 42,
   },
   title: {
-    color: "#4F8FC8",
+    color: leagueColors.primaryLight,
     flexShrink: 1,
+    fontFamily: "Inter_800ExtraBold",
     fontSize: 21,
-    fontWeight: "800",
     letterSpacing: 0.3,
     lineHeight: 25,
     textAlign: "center",
@@ -216,8 +227,8 @@ const styles = StyleSheet.create({
   },
   metaText: {
     flexShrink: 1,
+    fontFamily: "Inter_800ExtraBold",
     fontSize: 12,
-    fontWeight: "800",
     lineHeight: 14,
     textAlign: "left",
   },
@@ -225,12 +236,12 @@ const styles = StyleSheet.create({
     color: "#101820",
   },
   metaTextMuted: {
-    color: "#66737F",
+    color: colors.muted,
   },
   subtitle: {
-    color: colors.textMuted,
+    color: colors.muted,
+    fontFamily: "Inter_900Black",
     fontSize: 12,
-    fontWeight: "900",
     letterSpacing: 0.8,
     lineHeight: 15,
     textAlign: "center",

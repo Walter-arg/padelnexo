@@ -1,7 +1,8 @@
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, StyleSheet, View } from "react-native";
+import AppText from "./AppText";
 import { Ionicons } from "@expo/vector-icons";
 
-import { colors, spacing } from "../config/theme";
+import { colors, leagueColors, spacing } from "../config/theme";
 import LeagueSuspensionNotice from "./LeagueSuspensionNotice";
 import { DAY_LABELS, getActiveLeagueSuspensionNotice } from "../services/leaguesService";
 
@@ -210,9 +211,9 @@ export default function LeagueCard({
         </View>
         <View style={styles.copy}>
           <View style={styles.titleInline}>
-            <Text numberOfLines={2} style={styles.name}>
+            <AppText numberOfLines={2} style={styles.name}>
               {league?.nombre || "Liga"}
-            </Text>
+            </AppText>
           </View>
         </View>
 
@@ -245,7 +246,7 @@ export default function LeagueCard({
               onPress={onDetails}
               style={({ pressed }) => [styles.detailsButton, pressed && styles.favoriteButtonPressed]}
             >
-              <Ionicons color={colors.primaryDark} name="chevron-forward" size={18} />
+              <Ionicons color={leagueColors.primaryDark} name="chevron-forward" size={18} />
             </Pressable>
           ) : null}
         </View>
@@ -255,30 +256,30 @@ export default function LeagueCard({
         {categoryLine ? (
           <View style={styles.detailRow}>
             <View style={styles.detailIconSlot}>
-              <Ionicons color={colors.primaryDark} name="ribbon-outline" size={15} />
+              <Ionicons color={leagueColors.primaryDark} name="ribbon-outline" size={15} />
             </View>
-            <Text numberOfLines={1} style={[styles.detailText, styles.detailTextStrong]}>
+            <AppText numberOfLines={1} style={[styles.detailText, styles.detailTextStrong]}>
               {categoryLine}
-            </Text>
+            </AppText>
           </View>
         ) : null}
 
         <View style={styles.detailRow}>
           <View style={styles.detailIconSlot}>
-            <Ionicons color={colors.primaryDark} name={teamTypeIcon} size={15} />
+            <Ionicons color={leagueColors.primaryDark} name={teamTypeIcon} size={15} />
           </View>
-          <Text numberOfLines={1} style={[styles.detailText, styles.detailTextStrong]}>
+          <AppText numberOfLines={1} style={[styles.detailText, styles.detailTextStrong]}>
             {teamTypeLabel}
-          </Text>
+          </AppText>
         </View>
 
         <View style={styles.detailRow}>
           <View style={styles.detailIconSlot}>
-            <Ionicons color={colors.primaryDark} name="calendar-outline" size={15} />
+            <Ionicons color={leagueColors.primaryDark} name="calendar-outline" size={15} />
           </View>
-          <Text numberOfLines={1} style={[styles.detailText, styles.detailTextMuted]}>
+          <AppText numberOfLines={1} style={[styles.detailText, styles.detailTextMuted]}>
             {scheduleSummary}
-          </Text>
+          </AppText>
         </View>
 
         {complexName ? (
@@ -286,20 +287,20 @@ export default function LeagueCard({
             <View style={styles.detailIconSlot}>
               <Ionicons color={complexNameColor} name="business-outline" size={15} />
             </View>
-            <Text numberOfLines={1} style={[styles.detailText, styles.detailTextStrong]}>
+            <AppText numberOfLines={1} style={[styles.detailText, styles.detailTextStrong]}>
               {complexName}
-            </Text>
+            </AppText>
           </View>
         ) : null}
 
         {Number.isFinite(league?.distanceKm) ? (
           <View style={styles.detailRow}>
             <View style={styles.detailIconSlot}>
-              <Ionicons color={colors.primaryDark} name="location-outline" size={15} />
+              <Ionicons color={leagueColors.primaryDark} name="location-outline" size={15} />
             </View>
-            <Text numberOfLines={1} style={[styles.detailText, styles.detailTextMuted]}>
+            <AppText numberOfLines={1} style={[styles.detailText, styles.detailTextMuted]}>
               A {league.distanceKm.toFixed(1)} km
-            </Text>
+            </AppText>
           </View>
         ) : null}
       </View>
@@ -321,17 +322,17 @@ export default function LeagueCard({
               {progressStatus.icon ? (
                 <Ionicons color={progressStatus.accent} name={progressStatus.icon} size={13} />
               ) : null}
-              <Text style={[styles.statusPillText, { color: progressStatus.accent }]}>
+              <AppText style={[styles.statusPillText, { color: progressStatus.accent }]}>
                 {progressStatus.label}
-              </Text>
+              </AppText>
             </View>
           ) : (
             <View style={styles.footerSpacer} />
           )}
           {showComingSoonNote ? (
-            <Text numberOfLines={2} style={styles.comingSoonNote}>
+            <AppText numberOfLines={2} style={styles.comingSoonNote}>
               COMIENZA{"\n"}PRONTO
-            </Text>
+            </AppText>
           ) : (
             <View style={styles.footerMiddleSpacer} />
           )}
@@ -364,12 +365,12 @@ export default function LeagueCard({
                           ? "#C65D00"
                           : action.disabled
                             ? colors.muted
-                            : colors.primaryDark
+                            : leagueColors.primaryDark
                 }
                 name={action.icon}
                 size={14}
               />
-              <Text
+              <AppText
                 style={[
                   styles.managementActionText,
                   action.tone === "primary" ? styles.managementActionTextPrimary : null,
@@ -380,7 +381,7 @@ export default function LeagueCard({
                 ]}
               >
                 {action.label}
-              </Text>
+              </AppText>
             </Pressable>
           ))}
         </View>
@@ -392,14 +393,14 @@ export default function LeagueCard({
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 18,
     borderWidth: 1,
     gap: 6,
     marginBottom: 6,
     paddingHorizontal: spacing.md,
     paddingVertical: 10,
-    shadowColor: colors.shadow,
+    shadowColor: leagueColors.shadow,
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.08,
     shadowRadius: 16,
@@ -422,7 +423,7 @@ const styles = StyleSheet.create({
   },
   statusPillText: {
     fontSize: 10,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textTransform: "uppercase",
   },
   headerRow: {
@@ -433,7 +434,7 @@ const styles = StyleSheet.create({
   organizerLogoWrap: {
     alignItems: "center",
     backgroundColor: colors.surfaceAlt,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 11,
     borderWidth: 1,
     height: 44,
@@ -462,7 +463,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     fontFamily: "serif",
     fontSize: 19,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     letterSpacing: 0.2,
     lineHeight: 23,
     textAlign: "center",
@@ -527,7 +528,7 @@ const styles = StyleSheet.create({
   detailText: {
     flex: 1,
     fontSize: 12,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     lineHeight: 15,
     textAlign: "left",
   },
@@ -554,7 +555,7 @@ const styles = StyleSheet.create({
     color: "#FF7A00",
     flex: 1,
     fontSize: 9,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     lineHeight: 10,
     textAlign: "center",
     textTransform: "uppercase",
@@ -573,12 +574,12 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   managementActionButtonPrimary: {
-    backgroundColor: colors.primaryDark,
-    borderColor: colors.primaryDark,
+    backgroundColor: leagueColors.primaryDark,
+    borderColor: leagueColors.primaryDark,
   },
   managementActionButtonDisabled: {
     backgroundColor: "#F4F5F7",
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
   },
   managementActionButtonPending: {
     backgroundColor: "#E5F4FF",
@@ -593,9 +594,9 @@ const styles = StyleSheet.create({
     borderColor: "#FFC46B",
   },
   managementActionText: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
     fontSize: 12,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     marginLeft: 6,
   },
   managementActionTextPrimary: {

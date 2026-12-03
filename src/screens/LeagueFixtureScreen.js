@@ -10,10 +10,10 @@ import {
   ScrollView,
   Share as NativeShare,
   StyleSheet,
-  Text,
   TextInput,
   View,
 } from "react-native";
+import AppText from "../components/AppText";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { FontAwesome5, Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
@@ -31,7 +31,7 @@ import FeedbackModal from "../components/FeedbackModal";
 import LeagueHeaderCard from "../components/LeagueHeaderCard";
 import NumericKeyboardDoneBar from "../components/NumericKeyboardDoneBar";
 import SectionHeader from "../components/SectionHeader";
-import { colors, spacing } from "../config/theme";
+import { colors, leagueColors, spacing } from "../config/theme";
 import { useAuth } from "../context/AuthContext";
 import {
   canManageLeague,
@@ -3653,7 +3653,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
         ]}
       >
         <View style={styles.fixturePlayerNameRow}>
-          <Text
+          <AppText
             numberOfLines={1}
             style={[
               styles.teamPlayerName,
@@ -3662,7 +3662,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
             ]}
           >
             {formatPlayerShortName(player)}
-          </Text>
+          </AppText>
           {canRequestThisReplacement ? (
             <Pressable
               hitSlop={8}
@@ -3683,7 +3683,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
               ]}
             >
               <Ionicons
-                color={hasReplacementRequest ? colors.surface : colors.primaryDark}
+                color={hasReplacementRequest ? colors.surface : leagueColors.primaryDark}
                 name="swap-horizontal-outline"
                 size={13}
               />
@@ -3713,9 +3713,9 @@ export default function LeagueFixtureScreen({ navigation, route }) {
             ]}
           >
             {!replacementPlayer ? (
-              <Ionicons color={colors.primaryDark} name="people-outline" size={13} />
+              <Ionicons color={leagueColors.primaryDark} name="people-outline" size={13} />
             ) : null}
-            <Text
+            <AppText
               numberOfLines={1}
               style={[
                 styles.replacementFieldText,
@@ -3727,7 +3727,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                 : canAssignReplacement
                 ? "Agregar reemplazo"
                 : "Remplazo solicitado"}
-            </Text>
+            </AppText>
             {replacementPlayer && canEditFixture ? (
               <Pressable
                 hitSlop={8}
@@ -3824,9 +3824,9 @@ export default function LeagueFixtureScreen({ navigation, route }) {
               />
             ) : null}
           </View>
-          <Text allowFontScaling={false} numberOfLines={2} style={styles.leagueMigrationPairText}>
+          <AppText allowFontScaling={false} numberOfLines={2} style={styles.leagueMigrationPairText}>
             {team?.label || "Pareja"}
-          </Text>
+          </AppText>
         </View>
       );
     }
@@ -3856,9 +3856,9 @@ export default function LeagueFixtureScreen({ navigation, route }) {
           {playerEntries.map((entry, playerIndex) => (
             <Fragment key={`migration-${match.id}-${teamKey}-${playerIndex}`}>
               {playerIndex > 0 ? (
-                <Text allowFontScaling={false} style={styles.leagueMigrationPairSeparator}>
+                <AppText allowFontScaling={false} style={styles.leagueMigrationPairSeparator}>
                   /
-                </Text>
+                </AppText>
               ) : null}
               <View style={styles.leagueMigrationPlayerSlot}>
                 <View style={styles.leagueMigrationPlayerStatusRow}>
@@ -3869,7 +3869,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                       size={11}
                     />
                   ) : null}
-                  <Text
+                  <AppText
                     allowFontScaling={false}
                     numberOfLines={1}
                     style={[
@@ -3881,7 +3881,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                     ]}
                   >
                     {formatPlayerShortName(entry.player)}
-                  </Text>
+                  </AppText>
                   {playerIndex > 0 && entry.hasReplacementRequest ? (
                     <Ionicons
                       color={entry.replacementPlayer ? "#247653" : "#D47713"}
@@ -3891,17 +3891,17 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                   ) : null}
                 </View>
                 {entry.replacementPlayer ? (
-                  <Text
+                  <AppText
                     allowFontScaling={false}
                     numberOfLines={1}
                     style={styles.leagueMigrationReplacementPlayerText}
                   >
                     {formatPlayerShortName(entry.replacementPlayer)}
-                  </Text>
+                  </AppText>
                 ) : (
-                  <Text allowFontScaling={false} style={styles.leagueMigrationReplacementPlaceholder}>
+                  <AppText allowFontScaling={false} style={styles.leagueMigrationReplacementPlaceholder}>
                     {" "}
-                  </Text>
+                  </AppText>
                 )}
               </View>
             </Fragment>
@@ -3923,8 +3923,8 @@ export default function LeagueFixtureScreen({ navigation, route }) {
       <SafeAreaView style={styles.safeArea}>
         <SectionHeader onBack={() => navigation.goBack()} subtitle="Fixture" />
         <View style={styles.loaderWrap}>
-          <ActivityIndicator color={colors.primaryDark} />
-          <Text style={styles.loaderText}>Cargando fixture...</Text>
+          <ActivityIndicator color={leagueColors.primaryDark} />
+          <AppText style={styles.loaderText}>Cargando fixture...</AppText>
         </View>
       </SafeAreaView>
     );
@@ -3950,13 +3950,13 @@ export default function LeagueFixtureScreen({ navigation, route }) {
           title={leagueName}
           teamType={league?.teamType}
         >
-          {canEditFixture ? <Text style={styles.heroMeta}>
+          {canEditFixture ? <AppText style={styles.heroMeta}>
             Fechas configuradas: {league?.fixtureConfig?.roundsCount || 0}
             {league?.fixtureConfig?.roundMode === "double" ? " · Ida y vuelta" : " · Ida"}
             {league?.fixtureConfig?.visibilityMode === "current"
               ? " · Jugadores ven proxima pendiente"
               : ""}
-          </Text> : null}
+          </AppText> : null}
         </LeagueHeaderCard>
 
         {league?.teamType === "pair" && leaguePlayers.length ? (
@@ -3969,15 +3969,15 @@ export default function LeagueFixtureScreen({ navigation, route }) {
               ]}
             >
               <View style={styles.pairsOverviewCopy}>
-                <Text style={styles.pairsOverviewTitle}>PAREJAS DE LA LIGA</Text>
-                <Text style={styles.pairsOverviewCount}>
+                <AppText style={styles.pairsOverviewTitle}>PAREJAS DE LA LIGA</AppText>
+                <AppText style={styles.pairsOverviewCount}>
                   {visiblePairingTeams.length
                     ? `${visiblePairingTeams.length} parejas armadas`
                     : "Arma manualmente las parejas antes del fixture"}
-                </Text>
+                </AppText>
               </View>
               <Ionicons
-                color={colors.primaryDark}
+                color={leagueColors.primaryDark}
                 name={pairsOverviewExpanded ? "chevron-up" : "chevron-down"}
                 size={18}
               />
@@ -3995,9 +3995,9 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                       index === visiblePairingTeams.length - 1 ? styles.manualTeamRowLast : null,
                     ]}
                   >
-                    <Text numberOfLines={1} style={styles.manualTeamPlayers}>
+                    <AppText numberOfLines={1} style={styles.manualTeamPlayers}>
                       {formatTeamShortLabel(team.players || [], team.label)}
-                    </Text>
+                    </AppText>
                     {canEditFixture && !hasPlayerPairTeams ? (
                       <Pressable
                         onPress={() => handleRemovePair(team.id)}
@@ -4013,21 +4013,21 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                 ))}
               </View>
             ) : (
-              <Text style={styles.emptyText}>
+              <AppText style={styles.emptyText}>
                 Todavia no definiste parejas manuales para esta liga.
-              </Text>
+              </AppText>
             )}
 
             {hasPlayerPairTeams ? (
-              <Text style={styles.helperText}>
+              <AppText style={styles.helperText}>
                 Podes editarla en Jugadores de la liga.
-              </Text>
+              </AppText>
             ) : null}
 
             {canEditFixture && !hasPlayerPairTeams ? (
               <>
                 <View style={styles.unassignedHeader}>
-                  <Text style={styles.unassignedTitle}>Jugadores sin pareja</Text>
+                  <AppText style={styles.unassignedTitle}>Jugadores sin pareja</AppText>
                   {unassignedPlayers.length >= 2 ? (
                     <Pressable
                       onPress={handleAutoPair}
@@ -4036,7 +4036,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                         pressed ? styles.generateButtonPressed : null,
                       ]}
                     >
-                      <Text style={styles.inlineActionText}>Autocompletar</Text>
+                      <AppText style={styles.inlineActionText}>Autocompletar</AppText>
                     </Pressable>
                   ) : null}
                 </View>
@@ -4056,27 +4056,27 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                             pressed ? styles.generateButtonPressed : null,
                           ]}
                         >
-                          <Text
+                          <AppText
                             style={[
                               styles.playerChipText,
                               selectedPlayerId === playerKey ? styles.playerChipTextActive : null,
                             ]}
                           >
                             {formatPlayerShortName(player)}
-                          </Text>
+                          </AppText>
                         </Pressable>
                       );
                     })
                   ) : (
-                    <Text style={styles.emptyText}>
+                    <AppText style={styles.emptyText}>
                       Todas las personas de la liga ya quedaron dentro de una pareja.
-                    </Text>
+                    </AppText>
                   )}
                 </View>
 
-                <Text style={styles.helperText}>
+                <AppText style={styles.helperText}>
                   Toca un jugador y luego su companero para formar una pareja.
-                </Text>
+                </AppText>
 
                 <View style={styles.manualTeamsActionsRow}>
                   <Pressable
@@ -4087,7 +4087,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                       pressed ? styles.generateButtonPressed : null,
                     ]}
                   >
-                    <Text style={styles.secondaryActionText}>Limpiar parejas</Text>
+                    <AppText style={styles.secondaryActionText}>Limpiar parejas</AppText>
                   </Pressable>
                   <Pressable
                     disabled={savingPairs}
@@ -4097,9 +4097,9 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                       pressed ? styles.generateButtonPressed : null,
                     ]}
                   >
-                    <Text style={styles.primaryActionText}>
+                    <AppText style={styles.primaryActionText}>
                       {savingPairs ? "Guardando..." : "Guardar parejas"}
-                    </Text>
+                    </AppText>
                   </Pressable>
                 </View>
               </>
@@ -4112,7 +4112,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
         {!fixtureValidation.valid ? (
           <View style={styles.warningCard}>
             <Ionicons color="#B04343" name="alert-circle-outline" size={18} />
-            <Text style={styles.warningText}>{fixtureValidation.message}</Text>
+            <AppText style={styles.warningText}>{fixtureValidation.message}</AppText>
           </View>
         ) : null}
 
@@ -4125,28 +4125,28 @@ export default function LeagueFixtureScreen({ navigation, route }) {
             ]}
           >
             <Ionicons color={colors.surface} name="calendar-outline" size={18} />
-            <Text style={styles.generateButtonText}>
+            <AppText style={styles.generateButtonText}>
               {generating ? "Generando fixture..." : hasFixture ? "Regenerar fixture" : "Generar fixture"}
-            </Text>
+            </AppText>
           </Pressable>
         ) : null}
 
         {!hasFixture ? (
           <View style={styles.emptyCard}>
-            <Text style={styles.emptyTitle}>Todavia no hay fechas armadas</Text>
-            <Text style={styles.emptyText}>
+            <AppText style={styles.emptyTitle}>Todavia no hay fechas armadas</AppText>
+            <AppText style={styles.emptyText}>
               Cuando generes el fixture vas a poder cargar resultados desde aca y ver la tabla en
               Puntajes.
-            </Text>
+            </AppText>
           </View>
         ) : null}
 
         {canEditFixture && hasUnsavedFixtureChanges ? (
           <View style={styles.unsavedChangesBanner}>
             <Ionicons color="#7D4B00" name="save-outline" size={17} />
-            <Text style={styles.unsavedChangesText}>
+            <AppText style={styles.unsavedChangesText}>
               Hay cambios sin guardar en el fixture. Revisa y toca GUARDAR CAMBIOS para confirmarlos.
-            </Text>
+            </AppText>
           </View>
         ) : null}
 
@@ -4162,17 +4162,17 @@ export default function LeagueFixtureScreen({ navigation, route }) {
             {false && historyRoundShowsReprogrammedInfo ? (
               <View style={[styles.roundCard, styles.roundHistoryCard]}>
                 <View style={styles.roundHistoryRow}>
-                  <Text style={[styles.roundTitle, styles.roundHistoryPill]}>
+                  <AppText style={[styles.roundTitle, styles.roundHistoryPill]}>
                     {String(round.title || "").toUpperCase()}
-                  </Text>
+                  </AppText>
                   {round.scheduledDateMillis ? (
-                    <Text style={[styles.roundDatePill, styles.roundHistoryPill]}>
+                    <AppText style={[styles.roundDatePill, styles.roundHistoryPill]}>
                       {formatDateLabel(round.scheduledDateMillis)}
-                    </Text>
+                    </AppText>
                   ) : null}
-                  <Text style={[styles.roundSuspendedInlinePill, styles.roundSuspendedHistoryPill]}>
+                  <AppText style={[styles.roundSuspendedInlinePill, styles.roundSuspendedHistoryPill]}>
                     SUSPENDIDA
-                  </Text>
+                  </AppText>
                 </View>
               </View>
             ) : null}
@@ -4226,38 +4226,38 @@ export default function LeagueFixtureScreen({ navigation, route }) {
               <View style={styles.roundChevronSpacer} />
               <View style={styles.roundHeader}>
                 <View style={styles.roundTitleDateRow}>
-                  <Text style={styles.roundTitle}>
+                  <AppText style={styles.roundTitle}>
                     {String(round.title || "").toUpperCase()}
-                  </Text>
+                  </AppText>
                   {roundDisplayDateMillis ? (
-                    <Text style={styles.roundDatePill}>
+                    <AppText style={styles.roundDatePill}>
                       {formatDateLabel(roundDisplayDateMillis)}
-                    </Text>
+                    </AppText>
                   ) : null}
                   {roundSuspensionIsActive ? (
-                    <Text style={styles.roundSuspendedInlinePill}>
+                    <AppText style={styles.roundSuspendedInlinePill}>
                       SUSPENDIDA
-                    </Text>
+                    </AppText>
                   ) : null}
                   {roundShowsReprogrammedInfo ? (
-                    <Text style={[styles.roundRescheduledPill, styles.roundRescheduledPillReady]}>
+                    <AppText style={[styles.roundRescheduledPill, styles.roundRescheduledPillReady]}>
                       REPROGRAMADA
-                    </Text>
+                    </AppText>
                   ) : null}
                   {roundIsSuspended && !roundShowsReprogrammedInfo ? (
-                    <Text
+                    <AppText
                       style={[
                         styles.roundRescheduledPill,
                         roundIsReprogrammed ? styles.roundRescheduledPillReady : null,
                       ]}
                     >
                       {roundIsReprogrammed ? "Reprogramada activa" : "Reprogramada"}
-                    </Text>
+                    </AppText>
                   ) : null}
                   {roundIsSuspended && round.rescheduledDateMillis && !roundShowsReprogrammedInfo ? (
-                    <Text style={styles.roundRescheduledDatePill}>
+                    <AppText style={styles.roundRescheduledDatePill}>
                       {formatDateLabel(round.rescheduledDateMillis)}
-                    </Text>
+                    </AppText>
                   ) : null}
                 </View>
                 {canEditFixture ? (
@@ -4270,7 +4270,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                       pressed ? styles.roundOptionsButtonPressed : null,
                     ]}
                   >
-                    <Ionicons color={colors.primaryDark} name="ellipsis-vertical" size={18} />
+                    <Ionicons color={leagueColors.primaryDark} name="ellipsis-vertical" size={18} />
                   </Pressable>
                 ) : null}
                 {canShowPlayerReplacementOptions ? (
@@ -4286,35 +4286,35 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                       pressed ? styles.roundOptionsButtonPressed : null,
                     ]}
                   >
-                    <Ionicons color={colors.primaryDark} name="ellipsis-vertical" size={18} />
+                    <Ionicons color={leagueColors.primaryDark} name="ellipsis-vertical" size={18} />
                   </Pressable>
                 ) : null}
-                <Text style={styles.roundSchedule}>
+                <AppText style={styles.roundSchedule}>
                   {roundShowsReprogrammedInfo ? roundDayTimeLabel || round.scheduleLabel : round.scheduleLabel}
-                </Text>
+                </AppText>
                 {roundHasUnassignedReplacement ? (
                   <View style={styles.roundReplacementWarning}>
                     <Ionicons color="#A05A00" name="alert-circle" size={14} />
-                    <Text style={styles.roundReplacementWarningText}>REMPLAZO SOLICITADO</Text>
+                    <AppText style={styles.roundReplacementWarningText}>REMPLAZO SOLICITADO</AppText>
                   </View>
                 ) : null}
                 {!roundHasUnassignedReplacement && roundHasAssignedReplacement ? (
                   <View style={[styles.roundReplacementWarning, styles.roundReplacementDesignated]}>
                     <Ionicons color="#1E9E52" name="checkmark-circle" size={14} />
-                    <Text
+                    <AppText
                       style={[
                         styles.roundReplacementWarningText,
                         styles.roundReplacementDesignatedText,
                       ]}
                     >
                       REMPLAZO DESIGNADO
-                    </Text>
+                    </AppText>
                   </View>
                 ) : null}
-                {roundIsComplete ? <Text style={styles.roundStatusTiny}>JUGADA</Text> : null}
+                {roundIsComplete ? <AppText style={styles.roundStatusTiny}>JUGADA</AppText> : null}
               </View>
               <Ionicons
-                color={colors.primaryDark}
+                color={leagueColors.primaryDark}
                 name={isRoundExpanded ? "chevron-up" : "chevron-down"}
                 size={18}
               />
@@ -4341,12 +4341,12 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                       <View style={styles.reprogrammedSectionHeader}>
                         <Ionicons color="#126236" name="calendar-outline" size={16} />
                         <View style={styles.reprogrammedSectionCopy}>
-                          <Text style={styles.reprogrammedSectionTitle}>
+                          <AppText style={styles.reprogrammedSectionTitle}>
                             Reprogramados de {round.title}
-                          </Text>
-                          <Text style={styles.reprogrammedSectionText}>
+                          </AppText>
+                          <AppText style={styles.reprogrammedSectionText}>
                             Solo juegan los partidos pendientes. Quienes ya jugaron quedan libres.
-                          </Text>
+                          </AppText>
                         </View>
                       </View>
                     ) : null}
@@ -4358,18 +4358,18 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                 >
                   <View style={styles.matchHeader}>
                     <View style={styles.matchTitleStatusWrap}>
-                      <Text style={styles.matchTitle}>Partido {matchIndex + 1}</Text>
-                      <Text
+                      <AppText style={styles.matchTitle}>Partido {matchIndex + 1}</AppText>
+                      <AppText
                         style={[
                           styles.matchStatusPill,
                           styles[`matchStatusPill${matchStatusMeta.styleKey}`],
                         ]}
                       >
                         {matchStatusMeta.label}
-                      </Text>
+                      </AppText>
                     </View>
                     <View style={styles.matchTimeWrap}>
-                      <Text style={styles.matchTimeLabel}>Horario</Text>
+                      <AppText style={styles.matchTimeLabel}>Horario</AppText>
                       <Pressable
                         disabled={!canEditFixture}
                         onPress={() => openMatchTimePicker(round.id, match.id, match.timeSlot)}
@@ -4378,17 +4378,17 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                           !canEditFixture ? styles.matchTimeInputDisabled : null,
                         ]}
                       >
-                        <Text
+                        <AppText
                           style={[
                             styles.matchTimeButtonText,
                             !match.timeSlot ? styles.matchTimeButtonPlaceholder : null,
                           ]}
                         >
                           {match.timeSlot || "HH:MM"}
-                        </Text>
-                        <Ionicons color={colors.primaryDark} name="time-outline" size={15} />
+                        </AppText>
+                        <Ionicons color={leagueColors.primaryDark} name="time-outline" size={15} />
                       </Pressable>
-                      <Text style={styles.matchTimeSuffix}>hs</Text>
+                      <AppText style={styles.matchTimeSuffix}>hs</AppText>
                     </View>
                   </View>
                   {match.suspensionMode ? (
@@ -4407,7 +4407,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                             name={matchSuspensionIsActive ? "warning" : "calendar-outline"}
                             size={15}
                           />
-                          <Text
+                          <AppText
                             style={[
                               styles.matchSuspendedText,
                               !matchSuspensionIsActive ? styles.matchReprogrammedText : null,
@@ -4418,7 +4418,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                             {match.rescheduledDateMillis
                               ? ` - ${formatDateLabel(match.rescheduledDateMillis)}`
                               : " - Proxima semana"}
-                          </Text>
+                          </AppText>
                         </View>
                       );
                     })()
@@ -4459,7 +4459,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                           })
                         )
                       ) : (
-                        <Text style={styles.teamPlayerName}>{match.teamA.label}</Text>
+                        <AppText style={styles.teamPlayerName}>{match.teamA.label}</AppText>
                       )}
                     </Pressable>
 
@@ -4486,7 +4486,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                           style={styles.neutralFistIcon}
                         />
                       </Pressable>
-                      <Text style={styles.teamNameMuted}>VS</Text>
+                      <AppText style={styles.teamNameMuted}>VS</AppText>
                     </View>
 
                     <Pressable
@@ -4524,7 +4524,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                           })
                         )
                       ) : (
-                        <Text style={styles.teamPlayerName}>{match.teamB.label}</Text>
+                        <AppText style={styles.teamPlayerName}>{match.teamB.label}</AppText>
                       )}
                     </Pressable>
                   </View>
@@ -4532,7 +4532,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                   <View style={styles.setsWrap}>
                     {getMatchResultSets(match, league?.matchFormat).map((set, index) => (
                       <View key={`${match.id}-${set.key}`} style={styles.setColumn}>
-                        <Text style={styles.setLabel}>{set.label}</Text>
+                        <AppText style={styles.setLabel}>{set.label}</AppText>
                         <View style={styles.setInputsRow}>
                           <TextInput
                             editable={canEditFixture}
@@ -4552,7 +4552,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                             style={styles.setInput}
                             value={set.own}
                           />
-                          <Text style={styles.setSlash}>/</Text>
+                          <AppText style={styles.setSlash}>/</AppText>
                           <TextInput
                             editable={canEditFixture}
                             inputAccessoryViewID={
@@ -4584,7 +4584,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
 
             {round.byeLabels?.length ? (
               <View style={styles.byeWrap}>
-                <Text style={styles.byeText}>Libre: {round.byeLabels.join(" / ")}</Text>
+                <AppText style={styles.byeText}>Libre: {round.byeLabels.join(" / ")}</AppText>
               </View>
             ) : null}
               </>
@@ -4592,9 +4592,9 @@ export default function LeagueFixtureScreen({ navigation, route }) {
 
             <View style={styles.leagueMigrationTable}>
               <View style={styles.leagueMigrationDateHeading}>
-                <Text style={styles.leagueMigrationDateHeadingText}>
+                <AppText style={styles.leagueMigrationDateHeadingText}>
                   {String(round.title || `Fecha ${roundIndex + 1}`).toUpperCase()}
-                </Text>
+                </AppText>
                 {(() => {
                   const statusMeta = getRoundStatusMeta(round);
 
@@ -4606,20 +4606,20 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                           styles[`leagueMigrationDateStatusDot${statusMeta.styleKey}`],
                         ]}
                       />
-                      <Text
+                      <AppText
                         style={[
                           styles.leagueMigrationDateStatusText,
                           styles[`leagueMigrationDateStatusText${statusMeta.styleKey}`],
                         ]}
                       >
                         {statusMeta.label}
-                      </Text>
+                      </AppText>
                     </View>
                   );
                 })()}
               </View>
               <View style={styles.leagueMigrationTableHeader}>
-                <Text
+                <AppText
                   allowFontScaling={false}
                   numberOfLines={1}
                   style={[
@@ -4628,8 +4628,8 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                   ]}
                 >
                   RESULTADOS
-                </Text>
-                <Text
+                </AppText>
+                <AppText
                   allowFontScaling={false}
                   numberOfLines={1}
                   style={[
@@ -4640,8 +4640,8 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                   ]}
                 >
                   PAREJAS
-                </Text>
-                <Text
+                </AppText>
+                <AppText
                   allowFontScaling={false}
                   numberOfLines={1}
                   style={[
@@ -4652,8 +4652,8 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                   ]}
                 >
                   DIA
-                </Text>
-                <Text
+                </AppText>
+                <AppText
                   allowFontScaling={false}
                   numberOfLines={1}
                   style={[
@@ -4662,7 +4662,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                   ]}
                 >
                   HORA
-                </Text>
+                </AppText>
                 <View style={styles.leagueMigrationActionsColumn}>
                   <Ionicons
                     color="#285E59"
@@ -4705,7 +4705,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                         pressed && canEditFixture ? styles.generateButtonPressed : null,
                       ]}
                     >
-                      <Text
+                      <AppText
                         allowFontScaling={false}
                         numberOfLines={2}
                         style={[
@@ -4714,7 +4714,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                         ]}
                       >
                         {resultLabel || "Pendiente"}
-                      </Text>
+                      </AppText>
                     </Pressable>
                     <View
                       style={
@@ -4773,7 +4773,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                         pressed && canEditFixture ? styles.generateButtonPressed : null,
                       ]}
                     >
-                      <Text
+                      <AppText
                         allowFontScaling={false}
                         numberOfLines={isWeeklyCoordinationLeague ? 1 : 2}
                         style={[
@@ -4782,9 +4782,9 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                         ]}
                       >
                         {dayLabel || "Sin dia"}
-                      </Text>
+                      </AppText>
                       {dateNumberLabel ? (
-                        <Text
+                        <AppText
                           allowFontScaling={false}
                           numberOfLines={1}
                           style={[
@@ -4794,7 +4794,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                           ]}
                         >
                           {dateNumberLabel}
-                        </Text>
+                        </AppText>
                       ) : null}
                     </Pressable>
                     <Pressable
@@ -4806,7 +4806,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                         pressed && canEditFixture ? styles.generateButtonPressed : null,
                       ]}
                     >
-                      <Text
+                      <AppText
                         allowFontScaling={false}
                         numberOfLines={1}
                         style={[
@@ -4815,7 +4815,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                         ]}
                       >
                         {match.timeSlot || "--:--"}
-                      </Text>
+                      </AppText>
                     </Pressable>
                     <Pressable
                       onPress={() => openTableReplacementMenu(round, match)}
@@ -4825,7 +4825,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                         pressed ? styles.generateButtonPressed : null,
                       ]}
                     >
-                      <Ionicons color={colors.primaryDark} name="ellipsis-vertical" size={16} />
+                      <Ionicons color={leagueColors.primaryDark} name="ellipsis-vertical" size={16} />
                       {hasUnassignedReplacement(match) ? (
                         <View style={styles.leagueMigrationReplacementPendingDot} />
                       ) : hasAssignedReplacement(match) ? (
@@ -4855,21 +4855,21 @@ export default function LeagueFixtureScreen({ navigation, route }) {
             ]}
           >
             <Ionicons color="#1F6D69" name="trophy-outline" size={18} />
-            <Text style={styles.fixtureStandingsShortcutText}>Puntajes</Text>
+            <AppText style={styles.fixtureStandingsShortcutText}>Puntajes</AppText>
           </Pressable>
         ) : null}
 
         {hasFixture && canEditFixture ? (
           <View style={styles.bottomActionsSpacer}>
             <View style={styles.fixtureOptionsCard}>
-              <Text style={styles.fixtureOptionsTitle}>VISIBILIDAD PARA JUGADORES</Text>
+              <AppText style={styles.fixtureOptionsTitle}>VISIBILIDAD PARA JUGADORES</AppText>
               <View style={styles.visibilitySwitchRow}>
                 <View style={styles.visibilitySwitchCopy}>
-                  <Text style={styles.visibilitySwitchLabel}>
+                  <AppText style={styles.visibilitySwitchLabel}>
                     {fixtureVisibilityMode === "all"
                       ? "Mostrar todas las fechas"
                       : "Mostrar solo Proxima fecha"}
-                  </Text>
+                  </AppText>
                 </View>
                 <Pressable
                   onPress={() =>
@@ -4899,9 +4899,9 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                   Boolean(savingMatchId) || generating ? styles.saveButtonDisabled : null,
                 ]}
               >
-                <Text style={styles.generateNextRoundButtonText}>
+                <AppText style={styles.generateNextRoundButtonText}>
                   {generating ? "Generando fecha..." : "Generar proxima fecha"}
-                </Text>
+                </AppText>
               </Pressable>
             ) : null}
             <View style={styles.fixtureDangerActionsRow}>
@@ -4914,9 +4914,9 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                   Boolean(savingMatchId) || generating ? styles.saveButtonDisabled : null,
                 ]}
               >
-                <Text allowFontScaling={false} numberOfLines={2} style={styles.regenerateFixtureButtonText}>
+                <AppText allowFontScaling={false} numberOfLines={2} style={styles.regenerateFixtureButtonText}>
                   {generating ? "REGENERANDO..." : "REGENERAR\nFIXTURE"}
-                </Text>
+                </AppText>
               </Pressable>
               <Pressable
                 disabled={Boolean(savingMatchId) || generating}
@@ -4931,7 +4931,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                   Boolean(savingMatchId) || generating ? styles.saveButtonDisabled : null,
                 ]}
               >
-                <Text
+                <AppText
                   allowFontScaling={false}
                   numberOfLines={2}
                   style={[
@@ -4940,7 +4940,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                   ]}
                 >
                   {editFixtureMode ? "LISTO,\nTERMINAR" : "EDITAR\nFIXTURE"}
-                </Text>
+                </AppText>
               </Pressable>
               <Pressable
                 disabled={Boolean(savingMatchId)}
@@ -4951,18 +4951,18 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                   Boolean(savingMatchId) ? styles.saveButtonDisabled : null,
                 ]}
               >
-                <Text allowFontScaling={false} numberOfLines={2} style={styles.deleteFixtureButtonText}>
+                <AppText allowFontScaling={false} numberOfLines={2} style={styles.deleteFixtureButtonText}>
                   {savingMatchId === "deleting" ? "ELIMINANDO..." : "ELIMINAR\nFIXTURE"}
-                </Text>
+                </AppText>
               </Pressable>
             </View>
             {editFixtureMode ? (
               <View style={styles.editFixtureBanner}>
                 <Ionicons color="#1F6D69" name="information-circle-outline" size={16} />
-                <Text allowFontScaling={false} style={styles.editFixtureBannerText}>
+                <AppText allowFontScaling={false} style={styles.editFixtureBannerText}>
                   Toca una pareja y despues la otra con la que quieras que se enfrente, dentro de la
                   misma fecha. Al terminar, no te olvides de tocar GUARDAR CAMBIOS.
-                </Text>
+                </AppText>
               </View>
             ) : null}
           </View>
@@ -4999,9 +4999,9 @@ export default function LeagueFixtureScreen({ navigation, route }) {
               Boolean(savingMatchId) ? styles.saveButtonDisabled : null,
             ]}
           >
-            <Text style={styles.saveButtonText}>
+            <AppText style={styles.saveButtonText}>
               {savingMatchId === "saving" ? "GUARDANDO..." : "GUARDAR CAMBIOS"}
-            </Text>
+            </AppText>
           </Pressable>
         </View>
       ) : null}
@@ -5023,12 +5023,12 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                     <Image source={{ uri: leagueShareLogoUrl }} style={styles.leagueShareLogo} />
                   ) : null}
                   <View style={styles.leagueShareHeaderCopy}>
-                    <Text style={styles.leagueShareTitle}>{leagueName || "Liga"}</Text>
-                    <Text style={styles.leagueShareSubtitle}>
+                    <AppText style={styles.leagueShareTitle}>{leagueName || "Liga"}</AppText>
+                    <AppText style={styles.leagueShareSubtitle}>
                       {[league?.categoria || "", resolveLeagueOrganizerLabel(league, "PadelNexo")]
                         .filter(Boolean)
                         .join(" · ")}
-                    </Text>
+                    </AppText>
                   </View>
                 </View>
               </View>
@@ -5042,46 +5042,46 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                     style={styles.leagueShareRoundCard}
                   >
                     <View style={styles.leagueShareRoundHeader}>
-                      <Text style={styles.leagueShareRoundTitle}>
+                      <AppText style={styles.leagueShareRoundTitle}>
                         {round.title || `Fecha ${roundIndex + 1}`}
-                      </Text>
-                      <Text
+                      </AppText>
+                      <AppText
                         style={[
                           styles.leagueShareRoundStatus,
                           styles[`leagueShareRoundStatus${statusMeta.styleKey}`],
                         ]}
                       >
                         {statusMeta.label}
-                      </Text>
+                      </AppText>
                     </View>
 
                     <View style={styles.leagueShareTableHeader}>
-                      <Text
+                      <AppText
                         style={[
                           styles.leagueShareTableHeaderText,
                           styles.leagueShareResultColumn,
                         ]}
                       >
                         RESULTADOS
-                      </Text>
-                      <Text
+                      </AppText>
+                      <AppText
                         style={[
                           styles.leagueShareTableHeaderText,
                           styles.leagueSharePairsColumn,
                         ]}
                       >
                         PAREJAS
-                      </Text>
-                      <Text
+                      </AppText>
+                      <AppText
                         style={[styles.leagueShareTableHeaderText, styles.leagueShareDayColumn]}
                       >
                         DIA
-                      </Text>
-                      <Text
+                      </AppText>
+                      <AppText
                         style={[styles.leagueShareTableHeaderText, styles.leagueShareTimeColumn]}
                       >
                         HORA
-                      </Text>
+                      </AppText>
                     </View>
 
                     {sortMatchesByTime(round.matches || []).map((match, matchIndex, matchList) => (
@@ -5092,20 +5092,20 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                           matchIndex === matchList.length - 1 ? styles.leagueShareTableRowLast : null,
                         ]}
                       >
-                        <Text
+                        <AppText
                           style={[styles.leagueShareTableCell, styles.leagueShareResultColumn]}
                         >
                           {buildScoreSummary(getMatchResultSets(match, league?.matchFormat)) ||
                             "Pendiente"}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
                           style={[styles.leagueShareTableCell, styles.leagueSharePairsColumn]}
                         >
                           {buildLeagueShareTeamLabel(match.teamA)}
                           {"\n"}
                           {buildLeagueShareTeamLabel(match.teamB)}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
                           style={[styles.leagueShareTableCell, styles.leagueShareDayColumn]}
                         >
                           {formatDayLabel(
@@ -5113,12 +5113,12 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                               round.rescheduledDateMillis ||
                               round.scheduledDateMillis
                           ) || "Sin dia"}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
                           style={[styles.leagueShareTableCell, styles.leagueShareTimeColumn]}
                         >
                           {match.timeSlot || "--:--"}
-                        </Text>
+                        </AppText>
                       </View>
                     ))}
                   </View>
@@ -5142,7 +5142,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
           />
           {Platform.OS === "ios" ? (
             <Pressable onPress={timePicker.confirm} style={styles.timePickerDoneButton}>
-              <Text style={styles.timePickerDoneButtonText}>Listo</Text>
+              <AppText style={styles.timePickerDoneButtonText}>Listo</AppText>
             </Pressable>
           ) : null}
         </View>
@@ -5161,7 +5161,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
               onPress={() => setFixtureStartDatePickerVisible(false)}
               style={styles.timePickerDoneButton}
             >
-              <Text style={styles.timePickerDoneButtonText}>Listo</Text>
+              <AppText style={styles.timePickerDoneButtonText}>Listo</AppText>
             </Pressable>
           ) : null}
         </View>
@@ -5179,18 +5179,18 @@ export default function LeagueFixtureScreen({ navigation, route }) {
             style={styles.modalBackdrop}
           />
           <View style={[styles.modalCard, styles.playerReplacementMenuModalCard]}>
-            <Text style={styles.modalTitle}>Opciones del partido</Text>
-            <Text style={styles.modalMessage}>Solicita remplazo de liga</Text>
+            <AppText style={styles.modalTitle}>Opciones del partido</AppText>
+            <AppText style={styles.modalMessage}>Solicita remplazo de liga</AppText>
             {hasOwnReplacementRequest ? (
               <View style={styles.replacementMenuStatusBox}>
-                <Text style={styles.replacementMenuStatusTitle}>
+                <AppText style={styles.replacementMenuStatusTitle}>
                   {hasOwnReplacementDesignated ? "REMPLAZO DESIGNADO" : "REMPLAZO SOLICITADO"}
-                </Text>
-                <Text style={styles.replacementMenuStatusText}>
+                </AppText>
+                <AppText style={styles.replacementMenuStatusText}>
                   {hasOwnReplacementDesignated
                     ? formatPlayerShortName(ownReplacementRequest?.replacement)
                     : "Esperando confirmacion del organizador."}
-                </Text>
+                </AppText>
               </View>
             ) : null}
             <View style={styles.modalActionsColumn}>
@@ -5209,7 +5209,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                   ]}
                 >
                   <Ionicons color={colors.surface} name="person-add-outline" size={18} />
-                  <Text style={styles.modalPrimaryButtonText}>PEDIR REMPLAZO</Text>
+                  <AppText style={styles.modalPrimaryButtonText}>PEDIR REMPLAZO</AppText>
                 </Pressable>
               ) : !hasOwnReplacementDesignated ? (
                 <Pressable
@@ -5225,7 +5225,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                     pressed ? styles.generateButtonPressed : null,
                   ]}
                 >
-                  <Text style={styles.modalSecondaryButtonText}>CANCELAR REMPLAZO</Text>
+                  <AppText style={styles.modalSecondaryButtonText}>CANCELAR REMPLAZO</AppText>
                 </Pressable>
               ) : null}
             </View>
@@ -5246,7 +5246,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
               onPress={() => setRescheduleDatePickerVisible(false)}
               style={styles.timePickerDoneButton}
             >
-              <Text style={styles.timePickerDoneButtonText}>Listo</Text>
+              <AppText style={styles.timePickerDoneButtonText}>Listo</AppText>
             </Pressable>
           ) : null}
         </View>
@@ -5261,9 +5261,9 @@ export default function LeagueFixtureScreen({ navigation, route }) {
         <View style={styles.modalOverlay}>
           <Pressable onPress={closeRoundSuspensionOptions} style={styles.modalBackdrop} />
           <View style={[styles.modalCard, styles.suspensionModalCard]}>
-            <Text style={styles.modalTitle}>
+            <AppText style={styles.modalTitle}>
               {retakingSuspension ? "Retomar fecha suspendida" : "Suspender o reprogramar"}
-            </Text>
+            </AppText>
 
             <ScrollView
               contentContainerStyle={styles.suspensionModalContent}
@@ -5280,7 +5280,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                     ]}
                   >
                     <Ionicons color={colors.surface} name="options-outline" size={20} />
-                    <Text style={styles.suspensionPrimaryStartText}>CONFIGURAR SUSPENSION</Text>
+                    <AppText style={styles.suspensionPrimaryStartText}>CONFIGURAR SUSPENSION</AppText>
                   </Pressable>
                   {roundHasSuspensionData ? (
                     <Pressable
@@ -5291,9 +5291,9 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                       ]}
                     >
                       <Ionicons color="#176B5B" name="play-forward-circle-outline" size={21} />
-                      <Text style={styles.retakeSuspensionButtonText}>
+                      <AppText style={styles.retakeSuspensionButtonText}>
                         RETOMAR FECHA SUSPENDIDA
-                      </Text>
+                      </AppText>
                     </Pressable>
                   ) : null}
                   {roundHasSuspensionData ? (
@@ -5305,27 +5305,27 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                       ]}
                     >
                       <Ionicons color="#B51F1F" name="refresh-circle-outline" size={21} />
-                      <Text style={styles.clearSuspensionButtonText}>QUITAR SUSPENSION</Text>
+                      <AppText style={styles.clearSuspensionButtonText}>QUITAR SUSPENSION</AppText>
                     </Pressable>
                   ) : null}
                 </>
               ) : (
                 <>
                   {retakingSuspension ? (
-                    <Text style={styles.suspensionIntroText}>
+                    <AppText style={styles.suspensionIntroText}>
                       La fecha ya esta suspendida. Defini ahora cuando se va a retomar.
-                    </Text>
+                    </AppText>
                   ) : (
                     <>
-                      <Text style={styles.suspensionIntroText}>
+                      <AppText style={styles.suspensionIntroText}>
                         Completa los pasos para definir que partidos se suspenden y cuando se
                         jugaran. Los partidos con resultado cargado no se modifican.
-                      </Text>
+                      </AppText>
 
                       <View style={styles.suspensionReasonList}>
                         <View style={styles.suspensionStepHeader}>
-                          <Text style={styles.suspensionStepNumber}>1</Text>
-                          <Text style={styles.suspensionReasonTitle}>Que suspender?</Text>
+                          <AppText style={styles.suspensionStepNumber}>1</AppText>
+                          <AppText style={styles.suspensionReasonTitle}>Que suspender?</AppText>
                         </View>
                         <Pressable
                           onPress={() => selectSuspensionScope(SUSPENSION_SCOPES.ALL_DAY)}
@@ -5341,12 +5341,12 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                             color={
                               suspensionScope === SUSPENSION_SCOPES.ALL_DAY
                                 ? "#176B5B"
-                                : colors.primaryDark
+                                : leagueColors.primaryDark
                             }
                             name="calendar-clear-outline"
                             size={18}
                           />
-                          <Text
+                          <AppText
                             style={[
                               styles.suspensionReasonText,
                               styles.suspensionReasonTextWithSupport,
@@ -5356,10 +5356,10 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                             ]}
                           >
                             Todas mis ligas programadas para este dia{"\n"}
-                            <Text style={styles.suspensionReasonSupportText}>
+                            <AppText style={styles.suspensionReasonSupportText}>
                               Incluye otras ligas que organices en la misma fecha.
-                            </Text>
-                          </Text>
+                            </AppText>
+                          </AppText>
                         </Pressable>
                         <Pressable
                           onPress={() => selectSuspensionScope(SUSPENSION_SCOPES.LEAGUE_ROUND)}
@@ -5375,12 +5375,12 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                             color={
                               suspensionScope === SUSPENSION_SCOPES.LEAGUE_ROUND
                                 ? "#176B5B"
-                                : colors.primaryDark
+                                : leagueColors.primaryDark
                             }
                             name="albums-outline"
                             size={18}
                           />
-                          <Text
+                          <AppText
                             style={[
                               styles.suspensionReasonText,
                               styles.suspensionReasonTextWithSupport,
@@ -5390,10 +5390,10 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                             ]}
                           >
                             Esta fecha de {leagueName} solamente{"\n"}
-                            <Text style={styles.suspensionReasonSupportText}>
+                            <AppText style={styles.suspensionReasonSupportText}>
                               No afecta ninguna otra liga.
-                            </Text>
-                          </Text>
+                            </AppText>
+                          </AppText>
                         </Pressable>
                         <Pressable
                           onPress={() => selectSuspensionScope(SUSPENSION_SCOPES.SELECTED_MATCHES)}
@@ -5409,12 +5409,12 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                             color={
                               suspensionScope === SUSPENSION_SCOPES.SELECTED_MATCHES
                                 ? "#176B5B"
-                                : colors.primaryDark
+                                : leagueColors.primaryDark
                             }
                             name="checkbox-outline"
                             size={18}
                           />
-                          <Text
+                          <AppText
                             style={[
                               styles.suspensionReasonText,
                               styles.suspensionReasonTextWithSupport,
@@ -5426,10 +5426,10 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                             Elegir partidos de{" "}
                             {String(roundSuspensionTarget?.title || "esta fecha").toUpperCase()}
                             {"\n"}
-                            <Text style={styles.suspensionReasonSupportText}>
+                            <AppText style={styles.suspensionReasonSupportText}>
                               Solo se suspenden los partidos que marques.
-                            </Text>
-                          </Text>
+                            </AppText>
+                          </AppText>
                         </Pressable>
                       </View>
                     </>
@@ -5437,7 +5437,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
 
                   {!retakingSuspension && suspensionScope === SUSPENSION_SCOPES.SELECTED_MATCHES ? (
                     <View style={styles.suspensionReasonList}>
-                      <Text style={styles.suspensionSubsectionTitle}>Partidos pendientes</Text>
+                      <AppText style={styles.suspensionSubsectionTitle}>Partidos pendientes</AppText>
                       {pendingSuspensionMatches.length ? (
                         pendingSuspensionMatches.map((match, index) => {
                           const isSelected = selectedSuspendedMatchIds.includes(match.id);
@@ -5453,25 +5453,25 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                               ]}
                             >
                               <Ionicons
-                                color={isSelected ? "#176B5B" : colors.primaryDark}
+                                color={isSelected ? "#176B5B" : leagueColors.primaryDark}
                                 name={isSelected ? "checkbox" : "square-outline"}
                                 size={18}
                               />
-                              <Text
+                              <AppText
                                 style={[
                                   styles.suspensionReasonText,
                                   isSelected ? styles.suspensionReasonTextActive : null,
                                 ]}
                               >
                                 Partido {index + 1} - {match.timeSlot || "Sin horario"}
-                              </Text>
+                              </AppText>
                             </Pressable>
                           );
                         })
                       ) : (
-                        <Text style={styles.suspensionEmptyText}>
+                        <AppText style={styles.suspensionEmptyText}>
                           No quedan partidos pendientes para suspender.
-                        </Text>
+                        </AppText>
                       )}
                     </View>
                   ) : null}
@@ -5479,8 +5479,8 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                   {!retakingSuspension && canChooseSuspensionReason ? (
                     <View style={styles.suspensionReasonList}>
                       <View style={styles.suspensionStepHeader}>
-                        <Text style={styles.suspensionStepNumber}>2</Text>
-                        <Text style={styles.suspensionReasonTitle}>Motivo</Text>
+                        <AppText style={styles.suspensionStepNumber}>2</AppText>
+                        <AppText style={styles.suspensionReasonTitle}>Motivo</AppText>
                       </View>
                       {SUSPENSION_REASONS.map((reason) => {
                         const isSelected = selectedSuspensionReason === reason.value;
@@ -5497,18 +5497,18 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                             ]}
                           >
                             <Ionicons
-                              color={isSelected ? "#176B5B" : colors.primaryDark}
+                              color={isSelected ? "#176B5B" : leagueColors.primaryDark}
                               name={isSelected ? "radio-button-on" : "radio-button-off"}
                               size={18}
                             />
-                            <Text
+                            <AppText
                               style={[
                                 styles.suspensionReasonText,
                                 isSelected ? styles.suspensionReasonTextActive : null,
                               ]}
                             >
                               {reason.label}
-                            </Text>
+                            </AppText>
                           </Pressable>
                         );
                       })}
@@ -5519,11 +5519,11 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                     <View style={styles.modalActionsColumn}>
                       <View style={styles.suspensionStepHeader}>
                         {!retakingSuspension ? (
-                          <Text style={styles.suspensionStepNumber}>3</Text>
+                          <AppText style={styles.suspensionStepNumber}>3</AppText>
                         ) : null}
-                        <Text style={styles.suspensionReasonTitle}>
+                        <AppText style={styles.suspensionReasonTitle}>
                           {retakingSuspension ? "Cuando se retoma" : "Cuando se jugaran"}
-                        </Text>
+                        </AppText>
                       </View>
                       <Pressable
                         disabled={!canApplySuspension || applyingSuspension}
@@ -5541,10 +5541,10 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                       >
                         <Ionicons color="#176B5B" name="calendar-number-outline" size={17} />
                         <View style={styles.suspensionScheduleOptionCopy}>
-                          <Text style={styles.suspensionScheduleOptionTitle}>Proxima semana</Text>
-                          <Text style={styles.suspensionScheduleOptionText}>
+                          <AppText style={styles.suspensionScheduleOptionTitle}>Proxima semana</AppText>
+                          <AppText style={styles.suspensionScheduleOptionText}>
                             Se mantiene el mismo orden y se corre a la semana siguiente.
-                          </Text>
+                          </AppText>
                         </View>
                       </Pressable>
                       <Pressable
@@ -5558,10 +5558,10 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                       >
                         <Ionicons color="#176B5B" name="calendar-outline" size={17} />
                         <View style={styles.suspensionScheduleOptionCopy}>
-                          <Text style={styles.suspensionScheduleOptionTitle}>Elegir fecha</Text>
-                          <Text style={styles.suspensionScheduleOptionText}>
+                          <AppText style={styles.suspensionScheduleOptionTitle}>Elegir fecha</AppText>
+                          <AppText style={styles.suspensionScheduleOptionText}>
                             Selecciona un dia especifico para jugar la fecha.
-                          </Text>
+                          </AppText>
                         </View>
                       </Pressable>
                       <Pressable
@@ -5580,12 +5580,12 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                       >
                         <Ionicons color="#176B5B" name="play-skip-forward-outline" size={17} />
                         <View style={styles.suspensionScheduleOptionCopy}>
-                          <Text style={styles.suspensionScheduleOptionTitle}>
+                          <AppText style={styles.suspensionScheduleOptionTitle}>
                             Despues de la ultima fecha
-                          </Text>
-                          <Text style={styles.suspensionScheduleOptionText}>
+                          </AppText>
+                          <AppText style={styles.suspensionScheduleOptionText}>
                             La fecha queda al final del fixture.
-                          </Text>
+                          </AppText>
                         </View>
                       </Pressable>
                     </View>
@@ -5609,12 +5609,12 @@ export default function LeagueFixtureScreen({ navigation, route }) {
             style={styles.modalBackdrop}
           />
           <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Generar fixture</Text>
-            <Text style={styles.modalMessage}>
+            <AppText style={styles.modalTitle}>Generar fixture</AppText>
+            <AppText style={styles.modalMessage}>
               Primero elegi como queres generar las fechas. Si queres, selecciona tambien la fecha
               de inicio de la liga (es opcional: podes asignar los dias y horarios de cada partido
               mas adelante).
-            </Text>
+            </AppText>
 
             <View style={styles.fixtureSetupOptions}>
               <Pressable
@@ -5626,26 +5626,26 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                 ]}
               >
                 <Ionicons
-                  color={fixtureGenerationMode === "all" ? colors.surface : colors.primaryDark}
+                  color={fixtureGenerationMode === "all" ? colors.surface : leagueColors.primaryDark}
                   name="calendar-number-outline"
                   size={22}
                 />
-                <Text
+                <AppText
                   style={[
                     styles.fixtureSetupOptionTitle,
                     fixtureGenerationMode === "all" ? styles.fixtureSetupOptionTitleActive : null,
                   ]}
                 >
                   Generar todas las fechas
-                </Text>
-                <Text
+                </AppText>
+                <AppText
                   style={[
                     styles.fixtureSetupOptionText,
                     fixtureGenerationMode === "all" ? styles.fixtureSetupOptionTextActive : null,
                   ]}
                 >
                   Crea el fixture completo de la liga desde la fecha inicial.
-                </Text>
+                </AppText>
               </Pressable>
 
               <Pressable
@@ -5657,26 +5657,26 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                 ]}
               >
                 <Ionicons
-                  color={fixtureGenerationMode === "next" ? colors.surface : colors.primaryDark}
+                  color={fixtureGenerationMode === "next" ? colors.surface : leagueColors.primaryDark}
                   name="calendar-outline"
                   size={22}
                 />
-                <Text
+                <AppText
                   style={[
                     styles.fixtureSetupOptionTitle,
                     fixtureGenerationMode === "next" ? styles.fixtureSetupOptionTitleActive : null,
                   ]}
                 >
                   Generar solo la proxima fecha
-                </Text>
-                <Text
+                </AppText>
+                <AppText
                   style={[
                     styles.fixtureSetupOptionText,
                     fixtureGenerationMode === "next" ? styles.fixtureSetupOptionTextActive : null,
                   ]}
                 >
                   Crea solo la primera fecha y deja el resto para generar luego.
-                </Text>
+                </AppText>
               </Pressable>
             </View>
 
@@ -5688,17 +5688,17 @@ export default function LeagueFixtureScreen({ navigation, route }) {
               ]}
             >
               <View style={styles.fixtureStartDateIcon}>
-                <Ionicons color={colors.primaryDark} name="calendar-outline" size={18} />
+                <Ionicons color={leagueColors.primaryDark} name="calendar-outline" size={18} />
               </View>
               <View style={styles.fixtureStartDateCopy}>
-                <Text style={styles.fixtureStartDateLabel}>
+                <AppText style={styles.fixtureStartDateLabel}>
                   Fecha de inicio de la liga (opcional)
-                </Text>
-                <Text style={styles.fixtureStartDateValue}>
+                </AppText>
+                <AppText style={styles.fixtureStartDateValue}>
                   {fixtureStartDateMillis
                     ? formatDateLabel(fixtureStartDateMillis)
                     : "Tocar para elegir fecha"}
-                </Text>
+                </AppText>
               </View>
             </Pressable>
 
@@ -5710,7 +5710,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                   pressed ? styles.generateButtonPressed : null,
                 ]}
               >
-                <Text style={styles.modalSecondaryButtonText}>Cancelar</Text>
+                <AppText style={styles.modalSecondaryButtonText}>Cancelar</AppText>
               </Pressable>
               <Pressable
                 onPress={handleConfirmFixtureGenerationSetup}
@@ -5719,7 +5719,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                   pressed ? styles.generateButtonPressed : null,
                 ]}
               >
-                <Text style={styles.modalPrimaryButtonText}>Generar</Text>
+                <AppText style={styles.modalPrimaryButtonText}>Generar</AppText>
               </Pressable>
             </View>
           </View>
@@ -5738,11 +5738,11 @@ export default function LeagueFixtureScreen({ navigation, route }) {
             style={styles.modalBackdrop}
           />
           <View style={[styles.modalCard, styles.individualPreviewModalCard]}>
-            <Text style={styles.modalTitle}>Regenerar fixture</Text>
-            <Text style={styles.modalMessage}>
+            <AppText style={styles.modalTitle}>Regenerar fixture</AppText>
+            <AppText style={styles.modalMessage}>
               Si regeneras el fixture se perderan los cruces y resultados cargados. Quieres
               continuar?
-            </Text>
+            </AppText>
             <View style={styles.modalActionsRow}>
               <Pressable
                 onPress={() => setConfirmRegenerateVisible(false)}
@@ -5751,7 +5751,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                   pressed ? styles.generateButtonPressed : null,
                 ]}
               >
-                <Text style={styles.modalSecondaryButtonText}>Cancelar</Text>
+                <AppText style={styles.modalSecondaryButtonText}>Cancelar</AppText>
               </Pressable>
               <Pressable
                 onPress={() => {
@@ -5769,7 +5769,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                   pressed ? styles.generateButtonPressed : null,
                 ]}
               >
-                <Text style={styles.modalPrimaryButtonText}>Regenerar</Text>
+                <AppText style={styles.modalPrimaryButtonText}>Regenerar</AppText>
               </Pressable>
             </View>
           </View>
@@ -5788,11 +5788,11 @@ export default function LeagueFixtureScreen({ navigation, route }) {
             style={styles.modalBackdrop}
           />
           <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Eliminar fixture</Text>
-            <Text style={styles.modalMessage}>
+            <AppText style={styles.modalTitle}>Eliminar fixture</AppText>
+            <AppText style={styles.modalMessage}>
               Vas a eliminar todas las fechas y resultados cargados de esta liga. Esta accion no se
               puede deshacer.
-            </Text>
+            </AppText>
             <View style={styles.modalActionsRow}>
               <Pressable
                 onPress={() => setConfirmDeleteVisible(false)}
@@ -5801,7 +5801,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                   pressed ? styles.generateButtonPressed : null,
                 ]}
               >
-                <Text style={styles.modalSecondaryButtonText}>Cancelar</Text>
+                <AppText style={styles.modalSecondaryButtonText}>Cancelar</AppText>
               </Pressable>
               <Pressable
                 onPress={() => {
@@ -5813,7 +5813,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                   pressed ? styles.generateButtonPressed : null,
                 ]}
               >
-                <Text style={styles.modalPrimaryButtonText}>Eliminar</Text>
+                <AppText style={styles.modalPrimaryButtonText}>Eliminar</AppText>
               </Pressable>
             </View>
           </View>
@@ -5832,11 +5832,11 @@ export default function LeagueFixtureScreen({ navigation, route }) {
             style={styles.modalBackdrop}
           />
           <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Cancelar pedido de remplazo</Text>
-            <Text style={styles.modalMessage}>
+            <AppText style={styles.modalTitle}>Cancelar pedido de remplazo</AppText>
+            <AppText style={styles.modalMessage}>
               Vas a quitar el remplazo {replacementPendingRemoval?.playerName || ""} y cancelar
               este pedido. Al guardar, ya no aparecera en Remplazos ni en el resumen de ligas.
-            </Text>
+            </AppText>
             <View style={styles.modalActionsRow}>
               <Pressable
                 onPress={() => setReplacementPendingRemoval(null)}
@@ -5845,7 +5845,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                   pressed ? styles.generateButtonPressed : null,
                 ]}
               >
-                <Text style={styles.modalSecondaryButtonText}>Cancelar</Text>
+                <AppText style={styles.modalSecondaryButtonText}>Cancelar</AppText>
               </Pressable>
               <Pressable
                 onPress={handleRemoveAssignedReplacement}
@@ -5854,7 +5854,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                   pressed ? styles.generateButtonPressed : null,
                 ]}
               >
-                <Text style={styles.modalPrimaryButtonText}>Cancelar pedido</Text>
+                <AppText style={styles.modalPrimaryButtonText}>Cancelar pedido</AppText>
               </Pressable>
             </View>
           </View>
@@ -5873,42 +5873,42 @@ export default function LeagueFixtureScreen({ navigation, route }) {
             style={styles.modalBackdrop}
           />
           <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Previsualizar fixture individual</Text>
-            <Text style={styles.modalMessage}>
+            <AppText style={styles.modalTitle}>Previsualizar fixture individual</AppText>
+            <AppText style={styles.modalMessage}>
               {isFreePositionLeague
                 ? "Revisa la cantidad de jugadores antes de generar las fechas."
                 : "Revisa que haya la misma cantidad de Drive y Reves antes de generar las fechas."}
-            </Text>
+            </AppText>
 
             <View style={styles.individualPreviewSummary}>
               <View style={styles.individualPreviewPill}>
-                <Text style={styles.individualPreviewPillLabel}>
+                <AppText style={styles.individualPreviewPillLabel}>
                   {isFreePositionLeague ? "Grupo A" : "Drive"}
-                </Text>
-                <Text style={styles.individualPreviewPillValue}>
+                </AppText>
+                <AppText style={styles.individualPreviewPillValue}>
                   {individualFixturePreview.drivePlayers.length}
-                </Text>
+                </AppText>
               </View>
               <View style={styles.individualPreviewPill}>
-                <Text style={styles.individualPreviewPillLabel}>
+                <AppText style={styles.individualPreviewPillLabel}>
                   {isFreePositionLeague ? "Grupo B" : "Reves"}
-                </Text>
-                <Text style={styles.individualPreviewPillValue}>
+                </AppText>
+                <AppText style={styles.individualPreviewPillValue}>
                   {individualFixturePreview.revesPlayers.length}
-                </Text>
+                </AppText>
               </View>
               <View style={styles.individualPreviewPill}>
-                <Text style={styles.individualPreviewPillLabel}>Parejas</Text>
-                <Text style={styles.individualPreviewPillValue}>
+                <AppText style={styles.individualPreviewPillLabel}>Parejas</AppText>
+                <AppText style={styles.individualPreviewPillValue}>
                   {individualFixturePreview.pairedTeamsCount}
-                </Text>
+                </AppText>
               </View>
             </View>
 
             {!individualFixturePreview.hasBalancedSides && !isFreePositionLeague ? (
               <View style={styles.individualPreviewWarning}>
                 <Ionicons color="#A05A00" name="alert-circle" size={18} />
-                <Text style={styles.individualPreviewWarningText}>
+                <AppText style={styles.individualPreviewWarningText}>
                   Hay desbalance: ajusta los lados en Jugadores antes de generar.{" "}
                   {individualFixturePreview.extraDriveCount > 0
                     ? `Faltan ${individualFixturePreview.extraDriveCount} Reves o debes pasar ${individualFixturePreview.extraDriveCount} Drive a Reves.`
@@ -5919,35 +5919,35 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                   {individualFixturePreview.undefinedPlayers.length > 0
                     ? ` Hay ${individualFixturePreview.undefinedPlayers.length} jugador(es) sin lado definido.`
                     : ""}
-                </Text>
+                </AppText>
               </View>
             ) : null}
 
             {individualFixturePreview.hasOddTeams && individualFixturePreview.hasBalancedSides ? (
               <View style={styles.individualPreviewInfo}>
-                <Ionicons color={colors.primaryDark} name="information-circle-outline" size={18} />
-                <Text style={styles.individualPreviewInfoText}>
+                <Ionicons color={leagueColors.primaryDark} name="information-circle-outline" size={18} />
+                <AppText style={styles.individualPreviewInfoText}>
                   Hay cantidad impar de parejas: en cada fecha quedara una pareja libre.
-                </Text>
+                </AppText>
               </View>
             ) : null}
 
             {individualFixturePreview.recommendedRounds > 0 &&
             individualFixturePreview.configuredRounds !== individualFixturePreview.recommendedRounds ? (
               <View style={styles.individualPreviewInfo}>
-                <Ionicons color={colors.primaryDark} name="calendar-outline" size={18} />
-                <Text style={styles.individualPreviewInfoText}>
+                <Ionicons color={leagueColors.primaryDark} name="calendar-outline" size={18} />
+                <AppText style={styles.individualPreviewInfoText}>
                   Para {individualFixturePreview.pairedTeamsCount} parejas, lo optimo es jugar{" "}
                   {individualFixturePreview.recommendedRounds} fecha(s). Configuraste{" "}
                   {individualFixturePreview.configuredRounds || 0}. Puedes continuar igual o cambiarlo desde{" "}
-                  <Text
+                  <AppText
                     onPress={handleGoToManageFromIndividualPreview}
                     style={styles.individualPreviewManageLink}
                   >
                     Editar liga
-                  </Text>
+                  </AppText>
                   .
-                </Text>
+                </AppText>
               </View>
             ) : null}
 
@@ -5958,9 +5958,9 @@ export default function LeagueFixtureScreen({ navigation, route }) {
             >
             <View style={styles.individualPreviewLists}>
               <View style={styles.individualPreviewListCard}>
-                <Text style={styles.individualPreviewListTitle}>
+                <AppText style={styles.individualPreviewListTitle}>
                   {isFreePositionLeague ? "Grupo A" : "Drive"}
-                </Text>
+                </AppText>
                 <ScrollView
                   nestedScrollEnabled
                   persistentScrollbar
@@ -5969,9 +5969,9 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                 >
                   {individualFixturePreview.drivePlayers.map((player) => (
                     <View key={player.id || player.linkedUserId} style={styles.individualPreviewPlayerRow}>
-                      <Text numberOfLines={1} style={styles.individualPreviewPlayerName}>
+                      <AppText numberOfLines={1} style={styles.individualPreviewPlayerName}>
                         {formatPlayerShortName(player)}
-                      </Text>
+                      </AppText>
                       {isFreePositionLeague ? null : (
                         <Pressable
                           disabled={savingIndividualSideId === (player.id || player.linkedUserId)}
@@ -5981,7 +5981,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                             pressed ? styles.generateButtonPressed : null,
                           ]}
                         >
-                          <Ionicons color={colors.primaryDark} name="arrow-forward" size={16} />
+                          <Ionicons color={leagueColors.primaryDark} name="arrow-forward" size={16} />
                         </Pressable>
                       )}
                     </View>
@@ -5989,9 +5989,9 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                 </ScrollView>
               </View>
               <View style={styles.individualPreviewListCard}>
-                <Text style={styles.individualPreviewListTitle}>
+                <AppText style={styles.individualPreviewListTitle}>
                   {isFreePositionLeague ? "Grupo B" : "Reves"}
-                </Text>
+                </AppText>
                 <ScrollView
                   nestedScrollEnabled
                   persistentScrollbar
@@ -6000,9 +6000,9 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                 >
                   {individualFixturePreview.revesPlayers.map((player) => (
                     <View key={player.id || player.linkedUserId} style={styles.individualPreviewPlayerRow}>
-                      <Text numberOfLines={1} style={styles.individualPreviewPlayerName}>
+                      <AppText numberOfLines={1} style={styles.individualPreviewPlayerName}>
                         {formatPlayerShortName(player)}
-                      </Text>
+                      </AppText>
                       {isFreePositionLeague ? null : (
                         <Pressable
                           disabled={savingIndividualSideId === (player.id || player.linkedUserId)}
@@ -6012,7 +6012,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                             pressed ? styles.generateButtonPressed : null,
                           ]}
                         >
-                          <Ionicons color={colors.primaryDark} name="arrow-back" size={16} />
+                          <Ionicons color={leagueColors.primaryDark} name="arrow-back" size={16} />
                         </Pressable>
                       )}
                     </View>
@@ -6030,7 +6030,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                   pressed ? styles.generateButtonPressed : null,
                 ]}
               >
-                <Text style={styles.modalSecondaryButtonText}>Cancelar</Text>
+                <AppText style={styles.modalSecondaryButtonText}>Cancelar</AppText>
               </Pressable>
 
               {!individualFixturePreview.hasBalancedSides && !isFreePositionLeague ? (
@@ -6047,7 +6047,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                     pressed ? styles.generateButtonPressed : null,
                   ]}
                 >
-                  <Text style={styles.modalPrimaryButtonText}>Ir a Jugadores</Text>
+                  <AppText style={styles.modalPrimaryButtonText}>Ir a Jugadores</AppText>
                 </Pressable>
               ) : (
                 <Pressable
@@ -6061,7 +6061,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                       : null,
                   ]}
                 >
-                  <Text style={styles.modalPrimaryButtonText}>Continuar</Text>
+                  <AppText style={styles.modalPrimaryButtonText}>Continuar</AppText>
                 </Pressable>
               )}
             </View>
@@ -6078,10 +6078,10 @@ export default function LeagueFixtureScreen({ navigation, route }) {
         <View style={styles.modalOverlay}>
           <Pressable onPress={handleCloseReplacementPicker} style={styles.modalBackdrop} />
           <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Asignar reemplazo</Text>
-            <Text style={styles.modalMessage}>
+            <AppText style={styles.modalTitle}>Asignar reemplazo</AppText>
+            <AppText style={styles.modalMessage}>
               Selecciona un jugador registrado o crea uno manual para esta fecha.
-            </Text>
+            </AppText>
 
             <TextInput
               onChangeText={setReplacementQuery}
@@ -6093,8 +6093,8 @@ export default function LeagueFixtureScreen({ navigation, route }) {
 
             {replacementLoading ? (
               <View style={styles.replacementLoadingRow}>
-                <ActivityIndicator color={colors.primaryDark} />
-                <Text style={styles.replacementLoadingText}>Cargando jugadores...</Text>
+                <ActivityIndicator color={leagueColors.primaryDark} />
+                <AppText style={styles.replacementLoadingText}>Cargando jugadores...</AppText>
               </View>
             ) : (
               <FlatList
@@ -6102,9 +6102,9 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                 keyExtractor={(player) => player.id}
                 keyboardShouldPersistTaps="handled"
                 ListEmptyComponent={
-                  <Text style={styles.replacementEmptyText}>
+                  <AppText style={styles.replacementEmptyText}>
                     No encontramos jugadores registrados con esa busqueda.
-                  </Text>
+                  </AppText>
                 }
                 showsVerticalScrollIndicator={false}
                 style={styles.replacementPlayersList}
@@ -6128,28 +6128,28 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                         ]}
                       >
                         <Ionicons
-                          color={alreadyInLeague ? colors.textMuted : colors.primaryDark}
+                          color={alreadyInLeague ? colors.textMuted : leagueColors.primaryDark}
                           name="person-outline"
                           size={14}
                         />
                       </View>
                       <View style={styles.replacementPlayerCopy}>
-                        <Text
+                        <AppText
                           style={[
                             styles.replacementPlayerName,
                             alreadyInLeague ? styles.replacementPlayerNameDisabled : null,
                           ]}
                         >
                           {formatPlayerShortName(player)}
-                        </Text>
-                        <Text style={styles.replacementPlayerMeta}>
+                        </AppText>
+                        <AppText style={styles.replacementPlayerMeta}>
                           {alreadyInLeague
                             ? "Ya juega esta liga"
                             : `${player.categoria || "Sin categoria"}${player.ciudad ? ` - ${player.ciudad}` : ""}`}
-                        </Text>
+                        </AppText>
                       </View>
                       <Ionicons
-                        color={alreadyInLeague ? colors.textMuted : colors.primaryDark}
+                        color={alreadyInLeague ? colors.textMuted : leagueColors.primaryDark}
                         name={alreadyInLeague ? "lock-closed-outline" : "add-circle-outline"}
                         size={18}
                       />
@@ -6160,7 +6160,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
             )}
 
             <View style={styles.replacementGuestCard}>
-              <Text style={styles.replacementGuestTitle}>Crear jugador manual</Text>
+              <AppText style={styles.replacementGuestTitle}>Crear jugador manual</AppText>
               <View style={styles.replacementGuestInputsRow}>
                 <TextInput
                   onChangeText={setReplacementGuestNombre}
@@ -6185,7 +6185,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                 ]}
               >
                 <Ionicons color={colors.surface} name="person-add-outline" size={16} />
-                <Text style={styles.replacementGuestButtonText}>Crear y asignar</Text>
+                <AppText style={styles.replacementGuestButtonText}>Crear y asignar</AppText>
               </Pressable>
             </View>
 
@@ -6197,7 +6197,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                 pressed ? styles.generateButtonPressed : null,
               ]}
             >
-              <Text style={styles.modalSecondaryButtonText}>Cancelar</Text>
+              <AppText style={styles.modalSecondaryButtonText}>Cancelar</AppText>
             </Pressable>
           </View>
         </View>
@@ -6220,11 +6220,11 @@ export default function LeagueFixtureScreen({ navigation, route }) {
         <View style={styles.modalOverlay}>
           <Pressable onPress={closeLeagueShareModal} style={styles.modalBackdrop} />
           <View style={styles.leagueShareModalCard}>
-            <Text style={styles.modalTitle}>Compartir fixture</Text>
-            <Text style={styles.modalMessage}>
+            <AppText style={styles.modalTitle}>Compartir fixture</AppText>
+            <AppText style={styles.modalMessage}>
               Selecciona las fechas que quieras compartir. Despues podras elegir WhatsApp desde el
               panel de compartir.
-            </Text>
+            </AppText>
 
             <Pressable
               disabled={leagueShareInProgress}
@@ -6239,14 +6239,14 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                 name={allLeagueShareRoundsSelected ? "checkbox" : "square-outline"}
                 size={18}
               />
-              <Text
+              <AppText
                 style={[
                   styles.leagueShareSelectAllButtonText,
                   allLeagueShareRoundsSelected ? styles.leagueShareSelectAllButtonTextActive : null,
                 ]}
               >
                 {allLeagueShareRoundsSelected ? "Quitar seleccion" : "Seleccionar todas"}
-              </Text>
+              </AppText>
             </Pressable>
 
             <ScrollView
@@ -6268,22 +6268,22 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                     ]}
                   >
                     <View style={styles.leagueShareRoundOptionCopy}>
-                      <Text
+                      <AppText
                         style={[
                           styles.leagueShareRoundOptionTitle,
                           isSelected ? styles.leagueShareRoundOptionTitleSelected : null,
                         ]}
                       >
                         {round.label}
-                      </Text>
-                      <Text
+                      </AppText>
+                      <AppText
                         style={[
                           styles.leagueShareRoundOptionStatus,
                           isSelected ? styles.leagueShareRoundOptionStatusSelected : null,
                         ]}
                       >
                         {round.status}
-                      </Text>
+                      </AppText>
                     </View>
                     <Ionicons
                       color={isSelected ? "#1F6D69" : colors.textMuted}
@@ -6305,7 +6305,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                 ]}
               >
                 <Ionicons color={colors.surface} name="document-text-outline" size={18} />
-                <Text style={styles.leagueShareOptionButtonText}>PDF</Text>
+                <AppText style={styles.leagueShareOptionButtonText}>PDF</AppText>
               </Pressable>
               <Pressable
                 disabled={leagueShareInProgress}
@@ -6316,14 +6316,14 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                 ]}
               >
                 <Ionicons color={colors.surface} name="images-outline" size={18} />
-                <Text style={styles.leagueShareOptionButtonText}>
+                <AppText style={styles.leagueShareOptionButtonText}>
                   {leagueShareInProgress ? "Generando..." : "Imagenes"}
-                </Text>
+                </AppText>
               </Pressable>
             </View>
 
             <Pressable onPress={closeLeagueShareModal} style={styles.leagueShareCancelButton}>
-              <Text style={styles.leagueShareCancelButtonText}>Cancelar</Text>
+              <AppText style={styles.leagueShareCancelButtonText}>Cancelar</AppText>
             </Pressable>
           </View>
         </View>
@@ -6346,10 +6346,10 @@ export default function LeagueFixtureScreen({ navigation, route }) {
             showsVerticalScrollIndicator={false}
           >
             <View style={styles.leagueResultModalCard}>
-              <Text style={styles.leagueResultModalTitle}>Resultado</Text>
-              <Text style={styles.leagueResultModalSubtitle}>
+              <AppText style={styles.leagueResultModalTitle}>Resultado</AppText>
+              <AppText style={styles.leagueResultModalSubtitle}>
                 Selecciona ganador y carga los sets del partido.
-              </Text>
+              </AppText>
 
               <View style={styles.leagueResultWinnerOptions}>
                 {(leagueResultEditor?.participants || []).map((participant, index) => {
@@ -6373,7 +6373,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                         isSelected ? styles.leagueResultWinnerOptionSelected : null,
                       ]}
                     >
-                      <Text
+                      <AppText
                         numberOfLines={2}
                         style={[
                           styles.leagueResultWinnerOptionText,
@@ -6381,9 +6381,9 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                         ]}
                       >
                         {index + 1}. {participant.label}
-                      </Text>
+                      </AppText>
                       {isSelected ? (
-                        <Text style={styles.leagueResultWinnerBadge}>GANADOR</Text>
+                        <AppText style={styles.leagueResultWinnerBadge}>GANADOR</AppText>
                       ) : null}
                     </Pressable>
                   );
@@ -6393,14 +6393,14 @@ export default function LeagueFixtureScreen({ navigation, route }) {
               <View style={styles.leagueResultSetsGrid}>
                 {(leagueResultEditor?.sets || []).map((set, setIndex) => (
                   <View key={`league-result-set-${set.key || setIndex}`} style={styles.leagueResultSetRow}>
-                    <Text
+                    <AppText
                       style={[
                         styles.leagueResultSetLabel,
                         set.label === "STB" ? styles.leagueResultSuperTieBreakLabel : null,
                       ]}
                     >
                       {set.label === "STB" ? "SUPER TIE BREAK" : set.label}
-                    </Text>
+                    </AppText>
                     <TextInput
                       inputAccessoryViewID={
                         Platform.OS === "ios" ? NUMERIC_KEYBOARD_ACCESSORY_ID : undefined
@@ -6420,10 +6420,10 @@ export default function LeagueFixtureScreen({ navigation, route }) {
 
               <View style={styles.leagueResultModalActions}>
                 <Pressable onPress={closeLeagueResultEditor} style={styles.modalSecondaryButton}>
-                  <Text style={styles.modalSecondaryButtonText}>Cancelar</Text>
+                  <AppText style={styles.modalSecondaryButtonText}>Cancelar</AppText>
                 </Pressable>
                 <Pressable onPress={saveLeagueResultEditor} style={styles.modalPrimaryButton}>
-                  <Text style={styles.modalPrimaryButtonText}>Guardar</Text>
+                  <AppText style={styles.modalPrimaryButtonText}>Guardar</AppText>
                 </Pressable>
               </View>
             </View>
@@ -6440,15 +6440,15 @@ export default function LeagueFixtureScreen({ navigation, route }) {
         <View style={styles.leagueDayPickerModalOverlay}>
           <Pressable onPress={closeLeagueMatchDayPicker} style={styles.modalBackdrop} />
           <View style={styles.leagueDayPickerModalCard}>
-            <Text style={styles.leagueDayPickerModalTitle}>Seleccionar dia</Text>
+            <AppText style={styles.leagueDayPickerModalTitle}>Seleccionar dia</AppText>
             <View style={styles.leagueDayPickerMatchSummary}>
-              <Text numberOfLines={2} style={styles.leagueDayPickerPairText}>
+              <AppText numberOfLines={2} style={styles.leagueDayPickerPairText}>
                 {leagueMatchDayPickerTarget?.participants?.[0] || "Pareja A"}
-              </Text>
-              <Text style={styles.leagueDayPickerVsText}>VS</Text>
-              <Text numberOfLines={2} style={styles.leagueDayPickerPairText}>
+              </AppText>
+              <AppText style={styles.leagueDayPickerVsText}>VS</AppText>
+              <AppText numberOfLines={2} style={styles.leagueDayPickerPairText}>
                 {leagueMatchDayPickerTarget?.participants?.[1] || "Pareja B"}
-              </Text>
+              </AppText>
             </View>
             <View style={styles.leagueDayPickerOptions}>
               {leagueFixtureDayOptions.map((day) => {
@@ -6464,7 +6464,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                       isSelected ? styles.leagueDayPickerOptionSelected : null,
                     ]}
                   >
-                    <Text
+                    <AppText
                       numberOfLines={1}
                       style={[
                         styles.leagueDayPickerOptionText,
@@ -6472,7 +6472,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                       ]}
                     >
                       {day.label}
-                    </Text>
+                    </AppText>
                   </Pressable>
                 );
               })}
@@ -6481,14 +6481,14 @@ export default function LeagueFixtureScreen({ navigation, route }) {
               onPress={openLeagueMatchFreeDatePicker}
               style={[styles.leagueDayPickerOption, styles.leagueDayPickerFreeDateOption]}
             >
-              <Ionicons color={colors.primaryDark} name="calendar-outline" size={16} />
-              <Text style={styles.leagueDayPickerOptionText}>Elegir otra fecha</Text>
+              <Ionicons color={leagueColors.primaryDark} name="calendar-outline" size={16} />
+              <AppText style={styles.leagueDayPickerOptionText}>Elegir otra fecha</AppText>
             </Pressable>
             <Pressable
               onPress={closeLeagueMatchDayPicker}
               style={styles.leagueDayPickerCancelButton}
             >
-              <Text style={styles.leagueDayPickerCancelButtonText}>Cancelar</Text>
+              <AppText style={styles.leagueDayPickerCancelButtonText}>Cancelar</AppText>
             </Pressable>
           </View>
         </View>
@@ -6507,7 +6507,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
               onPress={closeLeagueMatchDayPicker}
               style={styles.timePickerDoneButton}
             >
-              <Text style={styles.timePickerDoneButtonText}>Listo</Text>
+              <AppText style={styles.timePickerDoneButtonText}>Listo</AppText>
             </Pressable>
           ) : null}
         </View>
@@ -6528,12 +6528,12 @@ export default function LeagueFixtureScreen({ navigation, route }) {
               !canEditFixture ? styles.tableReplacementPlayerModalCard : null,
             ]}
           >
-            <Text style={styles.modalTitle}>Opciones del partido</Text>
-            <Text style={styles.modalMessage}>
+            <AppText style={styles.modalTitle}>Opciones del partido</AppText>
+            <AppText style={styles.modalMessage}>
               {canEditFixture
                 ? "Gestiona remplazos, suspension y reprogramacion sin salir de la tabla."
                 : "Solicita remplazo de liga"}
-            </Text>
+            </AppText>
 
             {canEditFixture && tableReplacementMenuMatch?.match ? (
               <View style={styles.tableMatchManagementActions}>
@@ -6546,9 +6546,9 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                     ]}
                   >
                     <Ionicons color="#176B5B" name="play-forward-circle-outline" size={16} />
-                    <Text style={styles.tableMatchRetakeActionText}>
+                    <AppText style={styles.tableMatchRetakeActionText}>
                       Retomar fecha suspendida
-                    </Text>
+                    </AppText>
                   </Pressable>
                 ) : null}
                 {!isMatchCompleted(tableReplacementMenuMatch.match) ? (
@@ -6560,13 +6560,13 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                     ]}
                   >
                     <Ionicons color="#8A5A13" name="calendar-outline" size={16} />
-                    <Text style={styles.tableMatchSuspensionActionText}>
+                    <AppText style={styles.tableMatchSuspensionActionText}>
                       {tableReplacementMenuMatch.round?.suspensionMode
                         ? "Reprogramar partido puntual"
                         : tableReplacementMenuMatch.match.suspensionMode
                         ? "Reprogramar partido"
                         : "Suspender o reprogramar"}
-                    </Text>
+                    </AppText>
                   </Pressable>
                 ) : null}
                 {hasRoundSuspensionData(tableReplacementMenuMatch.round) ||
@@ -6579,17 +6579,17 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                     ]}
                   >
                     <Ionicons color="#A44747" name="refresh-circle-outline" size={17} />
-                    <Text style={styles.tableMatchClearSuspensionActionText}>
+                    <AppText style={styles.tableMatchClearSuspensionActionText}>
                       {shouldClearWholeRoundSuspension(tableReplacementMenuMatch.round)
                         ? "Quitar suspension de la fecha"
                         : "Quitar suspension del partido"}
-                    </Text>
+                    </AppText>
                   </Pressable>
                 ) : null}
               </View>
             ) : null}
 
-            <Text style={styles.tableReplacementSectionTitle}>REMPLAZOS</Text>
+            <AppText style={styles.tableReplacementSectionTitle}>REMPLAZOS</AppText>
             <ScrollView
               contentContainerStyle={styles.tableReplacementPlayersContent}
               showsVerticalScrollIndicator={false}
@@ -6627,9 +6627,9 @@ export default function LeagueFixtureScreen({ navigation, route }) {
 
                 if (!visibleEntries.length) {
                   return (
-                    <Text style={styles.tableReplacementEmptyText}>
+                    <AppText style={styles.tableReplacementEmptyText}>
                       No hay acciones de remplazo disponibles para este partido.
-                    </Text>
+                    </AppText>
                   );
                 }
 
@@ -6642,10 +6642,10 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                     <View key={entry.replacementKey} style={styles.tableReplacementPlayerCard}>
                       <View style={styles.tableReplacementPlayerHeader}>
                         <View style={styles.tableReplacementPlayerCopy}>
-                          <Text numberOfLines={1} style={styles.tableReplacementPlayerName}>
+                          <AppText numberOfLines={1} style={styles.tableReplacementPlayerName}>
                             {formatPlayerShortName(entry.player)}
-                          </Text>
-                          <Text
+                          </AppText>
+                          <AppText
                             style={[
                               styles.tableReplacementStatusText,
                               hasRequest && !replacementPlayer
@@ -6659,7 +6659,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                               : hasRequest
                               ? "Remplazo solicitado"
                               : "Sin solicitud"}
-                          </Text>
+                          </AppText>
                         </View>
                         <Ionicons
                           color={
@@ -6696,9 +6696,9 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                               }
                               style={styles.tableReplacementPrimaryAction}
                             >
-                              <Text style={styles.tableReplacementPrimaryActionText}>
+                              <AppText style={styles.tableReplacementPrimaryActionText}>
                                 Solicitar remplazo
-                              </Text>
+                              </AppText>
                             </Pressable>
                           ) : null}
 
@@ -6713,9 +6713,9 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                               }
                               style={styles.tableReplacementPrimaryAction}
                             >
-                              <Text style={styles.tableReplacementPrimaryActionText}>
+                              <AppText style={styles.tableReplacementPrimaryActionText}>
                                 {replacementPlayer ? "Cambiar remplazo" : "Asignar remplazo"}
-                              </Text>
+                              </AppText>
                             </Pressable>
                           ) : null}
 
@@ -6752,16 +6752,16 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                               }
                               style={styles.tableReplacementSecondaryAction}
                             >
-                              <Text style={styles.tableReplacementSecondaryActionText}>
+                              <AppText style={styles.tableReplacementSecondaryActionText}>
                                 Cancelar solicitud
-                              </Text>
+                              </AppText>
                             </Pressable>
                           ) : null}
                         </View>
                       ) : (
-                        <Text style={styles.tableReplacementLockedText}>
+                        <AppText style={styles.tableReplacementLockedText}>
                           El partido ya tiene resultados y no admite cambios de remplazo.
-                        </Text>
+                        </AppText>
                       )}
                     </View>
                   );
@@ -6770,7 +6770,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
             </ScrollView>
 
             <Pressable onPress={closeTableReplacementMenu} style={styles.modalSecondaryButton}>
-              <Text style={styles.modalSecondaryButtonText}>Cerrar</Text>
+              <AppText style={styles.modalSecondaryButtonText}>Cerrar</AppText>
             </Pressable>
           </View>
         </View>
@@ -6788,10 +6788,10 @@ export default function LeagueFixtureScreen({ navigation, route }) {
             style={styles.modalBackdrop}
           />
           <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Ir a pagos de la liga</Text>
-            <Text style={styles.modalMessage}>
+            <AppText style={styles.modalTitle}>Ir a pagos de la liga</AppText>
+            <AppText style={styles.modalMessage}>
               Los resultados quedaron guardados. ¿Querés revisar ahora los pagos de esta liga?
-            </Text>
+            </AppText>
             <View style={styles.modalActionsRow}>
               <Pressable
                 onPress={() => setGoToPaymentsPromptVisible(false)}
@@ -6800,7 +6800,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                   pressed ? styles.generateButtonPressed : null,
                 ]}
               >
-                <Text style={styles.modalSecondaryButtonText}>Ahora no</Text>
+                <AppText style={styles.modalSecondaryButtonText}>Ahora no</AppText>
               </Pressable>
               <Pressable
                 onPress={handleGoToPayments}
@@ -6809,7 +6809,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                   pressed ? styles.generateButtonPressed : null,
                 ]}
               >
-                <Text style={styles.modalPrimaryButtonText}>Ir a pagos</Text>
+                <AppText style={styles.modalPrimaryButtonText}>Ir a pagos</AppText>
               </Pressable>
             </View>
           </View>
@@ -6825,11 +6825,11 @@ export default function LeagueFixtureScreen({ navigation, route }) {
         <View style={styles.modalOverlay}>
           <Pressable onPress={closeWhatsAppSharePrompt} style={styles.modalBackdrop} />
           <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Notificar por WhatsApp</Text>
-            <Text style={styles.modalMessage}>
+            <AppText style={styles.modalTitle}>Notificar por WhatsApp</AppText>
+            <AppText style={styles.modalMessage}>
               Se notifico a los participantes por mensajeria interna. Deseas enviarlo tambien por
               WhatsApp?
-            </Text>
+            </AppText>
             <View style={styles.modalActionsRow}>
               <Pressable
                 onPress={closeWhatsAppSharePrompt}
@@ -6838,7 +6838,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                   pressed ? styles.generateButtonPressed : null,
                 ]}
               >
-                <Text style={styles.modalSecondaryButtonText}>No</Text>
+                <AppText style={styles.modalSecondaryButtonText}>No</AppText>
               </Pressable>
               <Pressable
                 onPress={handleShareSuspensionByWhatsApp}
@@ -6847,7 +6847,7 @@ export default function LeagueFixtureScreen({ navigation, route }) {
                   pressed ? styles.generateButtonPressed : null,
                 ]}
               >
-                <Text style={styles.whatsAppShareButtonText}>Enviar por WhatsApp</Text>
+                <AppText style={styles.whatsAppShareButtonText}>Enviar por WhatsApp</AppText>
               </Pressable>
             </View>
           </View>
@@ -6871,7 +6871,7 @@ const styles = StyleSheet.create({
   },
   timePickerDoneButton: {
     alignItems: "center",
-    backgroundColor: colors.primary,
+    backgroundColor: leagueColors.primary,
     borderRadius: 14,
     justifyContent: "center",
     marginHorizontal: spacing.lg,
@@ -6881,7 +6881,7 @@ const styles = StyleSheet.create({
   timePickerDoneButtonText: {
     color: "#fff",
     fontSize: 15,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
   },
   backgroundOrbTop: {
     position: "absolute",
@@ -6918,8 +6918,8 @@ const styles = StyleSheet.create({
   },
   heroMeta: {
     fontSize: 13,
-    fontWeight: "700",
-    color: colors.primaryDark,
+    fontFamily: "Inter_700Bold",
+    color: leagueColors.primaryDark,
     textAlign: "center",
   },
   warningCard: {
@@ -6968,7 +6968,7 @@ const styles = StyleSheet.create({
   leagueMigrationDateHeadingText: {
     color: "#1E5F57",
     fontSize: 13,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textAlign: "center",
   },
   leagueMigrationDateStatus: {
@@ -6995,7 +6995,7 @@ const styles = StyleSheet.create({
   },
   leagueMigrationDateStatusText: {
     fontSize: 8,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
   },
   leagueMigrationDateStatusTextpending: {
     color: "#596563",
@@ -7021,7 +7021,7 @@ const styles = StyleSheet.create({
   leagueMigrationTableHeaderText: {
     color: "#285E59",
     fontSize: Platform.select({ ios: 7, default: 8 }),
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textAlign: "center",
   },
   leagueMigrationTableRow: {
@@ -7039,7 +7039,7 @@ const styles = StyleSheet.create({
   leagueMigrationTableCell: {
     color: colors.text,
     fontSize: Platform.select({ ios: 8, default: 9 }),
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     paddingHorizontal: 2,
     textAlign: "center",
     textTransform: "capitalize",
@@ -7134,14 +7134,14 @@ const styles = StyleSheet.create({
   leagueMigrationPairSeparator: {
     color: colors.textMuted,
     fontSize: Platform.select({ ios: 7, default: 8 }),
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     lineHeight: 13,
   },
   leagueMigrationPairText: {
     color: colors.text,
     flexShrink: 1,
     fontSize: Platform.select({ ios: 8, default: 9 }),
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     textAlign: "center",
   },
   leagueMigrationPlayerRequested: {
@@ -7154,7 +7154,7 @@ const styles = StyleSheet.create({
   leagueMigrationReplacementPlayerText: {
     color: "#247653",
     fontSize: Platform.select({ ios: 7, default: 8 }),
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     minHeight: 10,
     textAlign: "center",
   },
@@ -7170,7 +7170,7 @@ const styles = StyleSheet.create({
   },
   leagueMigrationDateNumberText: {
     fontSize: Platform.select({ ios: 7, default: 8 }),
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     opacity: 0.75,
   },
   leagueMigrationTimeColumn: {
@@ -7250,13 +7250,13 @@ const styles = StyleSheet.create({
   leagueShareTitle: {
     color: "#173633",
     fontSize: 22,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textAlign: "left",
   },
   leagueShareSubtitle: {
     color: "#4C6460",
     fontSize: 12,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     marginTop: 4,
     textAlign: "left",
   },
@@ -7281,12 +7281,12 @@ const styles = StyleSheet.create({
   leagueShareRoundTitle: {
     color: "#285E59",
     fontSize: 16,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
   },
   leagueShareRoundStatus: {
     borderRadius: 999,
     fontSize: 11,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     overflow: "hidden",
     paddingHorizontal: 10,
     paddingVertical: 5,
@@ -7319,7 +7319,7 @@ const styles = StyleSheet.create({
   leagueShareTableHeaderText: {
     color: "#285E59",
     fontSize: 10,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textAlign: "center",
   },
   leagueShareTableRow: {
@@ -7337,7 +7337,7 @@ const styles = StyleSheet.create({
   leagueShareTableCell: {
     color: colors.text,
     fontSize: 11,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     lineHeight: 16,
     paddingHorizontal: 4,
     textAlign: "center",
@@ -7367,22 +7367,22 @@ const styles = StyleSheet.create({
   },
   leagueResultModalCard: {
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 22,
     borderWidth: 1,
     padding: spacing.lg,
     width: "100%",
   },
   leagueResultModalTitle: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
     fontSize: 20,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textAlign: "center",
   },
   leagueResultModalSubtitle: {
     color: colors.textMuted,
     fontSize: 12,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     lineHeight: 17,
     marginTop: spacing.xs,
     textAlign: "center",
@@ -7394,7 +7394,7 @@ const styles = StyleSheet.create({
   leagueResultWinnerOption: {
     alignItems: "center",
     backgroundColor: "#F7FAF8",
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 14,
     borderWidth: 1,
     justifyContent: "center",
@@ -7406,9 +7406,9 @@ const styles = StyleSheet.create({
     borderColor: "#89D9C4",
   },
   leagueResultWinnerOptionText: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
     fontSize: 12,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textAlign: "center",
   },
   leagueResultWinnerOptionTextSelected: {
@@ -7417,7 +7417,7 @@ const styles = StyleSheet.create({
   leagueResultWinnerBadge: {
     color: "#176B5B",
     fontSize: 9,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     marginTop: 2,
   },
   leagueResultSetsGrid: {
@@ -7431,9 +7431,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   leagueResultSetLabel: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
     fontSize: 11,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textAlign: "right",
     width: 102,
   },
@@ -7443,12 +7443,12 @@ const styles = StyleSheet.create({
   },
   leagueResultSetInput: {
     backgroundColor: "#F7FAF8",
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 12,
     borderWidth: 1,
     color: colors.text,
     fontSize: 16,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     height: 42,
     paddingHorizontal: spacing.sm,
     textAlign: "center",
@@ -7467,23 +7467,23 @@ const styles = StyleSheet.create({
   },
   leagueDayPickerModalCard: {
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 20,
     borderWidth: 1,
     padding: spacing.md,
     width: "100%",
   },
   leagueDayPickerModalTitle: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
     fontSize: 16,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textAlign: "center",
     textTransform: "uppercase",
   },
   leagueDayPickerMatchSummary: {
     alignItems: "center",
     backgroundColor: "#F7FAF8",
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 13,
     borderWidth: 1,
     marginTop: spacing.md,
@@ -7491,15 +7491,15 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   leagueDayPickerPairText: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
     fontSize: 12,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textAlign: "center",
   },
   leagueDayPickerVsText: {
     color: colors.textMuted,
     fontSize: 9,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     marginVertical: 2,
   },
   leagueDayPickerOptions: {
@@ -7509,7 +7509,7 @@ const styles = StyleSheet.create({
   leagueDayPickerOption: {
     alignItems: "center",
     backgroundColor: "#F7FAF8",
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 13,
     borderWidth: 1,
     justifyContent: "center",
@@ -7523,7 +7523,7 @@ const styles = StyleSheet.create({
   leagueDayPickerOptionText: {
     color: colors.text,
     fontSize: 13,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textAlign: "center",
     textTransform: "capitalize",
   },
@@ -7546,7 +7546,7 @@ const styles = StyleSheet.create({
   leagueDayPickerCancelButtonText: {
     color: colors.text,
     fontSize: 13,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
   },
   tableReplacementModalCard: {
     maxHeight: "82%",
@@ -7577,7 +7577,7 @@ const styles = StyleSheet.create({
   tableMatchSuspensionActionText: {
     color: "#8A5A13",
     fontSize: 10,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textAlign: "center",
   },
   tableMatchRetakeAction: {
@@ -7596,7 +7596,7 @@ const styles = StyleSheet.create({
   tableMatchRetakeActionText: {
     color: "#176B5B",
     fontSize: 10,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textAlign: "center",
   },
   tableMatchClearSuspensionAction: {
@@ -7615,13 +7615,13 @@ const styles = StyleSheet.create({
   tableMatchClearSuspensionActionText: {
     color: "#A44747",
     fontSize: 10,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textAlign: "center",
   },
   tableReplacementSectionTitle: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
     fontSize: 13,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     marginTop: spacing.md,
     textAlign: "center",
   },
@@ -7636,7 +7636,7 @@ const styles = StyleSheet.create({
   },
   tableReplacementPlayerCard: {
     backgroundColor: "#F7FAF8",
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 12,
     borderWidth: 1,
     gap: spacing.sm,
@@ -7652,15 +7652,15 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   tableReplacementPlayerName: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
     fontSize: 12,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textAlign: "center",
   },
   tableReplacementStatusText: {
     color: colors.textMuted,
     fontSize: 10,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     marginTop: 2,
     textAlign: "center",
   },
@@ -7689,7 +7689,7 @@ const styles = StyleSheet.create({
   tableReplacementPrimaryActionText: {
     color: "#176B5B",
     fontSize: 10,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textAlign: "center",
   },
   tableReplacementSecondaryAction: {
@@ -7706,26 +7706,26 @@ const styles = StyleSheet.create({
   tableReplacementSecondaryActionText: {
     color: "#A44747",
     fontSize: 10,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textAlign: "center",
   },
   tableReplacementLockedText: {
     color: colors.textMuted,
     fontSize: 10,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     lineHeight: 14,
     textAlign: "center",
   },
   tableReplacementEmptyText: {
     color: colors.textMuted,
     fontSize: 11,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     paddingVertical: spacing.md,
     textAlign: "center",
   },
   fixtureOptionsCard: {
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 18,
     borderWidth: 1,
     gap: spacing.sm,
@@ -7734,7 +7734,7 @@ const styles = StyleSheet.create({
   fixtureOptionsTitle: {
     color: colors.text,
     fontSize: 14,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textAlign: "center",
   },
   fixtureStartDateButton: {
@@ -7752,7 +7752,7 @@ const styles = StyleSheet.create({
   fixtureStartDateIcon: {
     alignItems: "center",
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 8,
     borderWidth: 1,
     height: 36,
@@ -7765,12 +7765,12 @@ const styles = StyleSheet.create({
   fixtureStartDateLabel: {
     color: colors.textMuted,
     fontSize: 11,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
   },
   fixtureStartDateValue: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
     fontSize: 15,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     marginTop: 2,
   },
   fixtureSetupOptions: {
@@ -7779,7 +7779,7 @@ const styles = StyleSheet.create({
   fixtureSetupOption: {
     alignItems: "center",
     backgroundColor: colors.background,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 14,
     borderWidth: 1,
     gap: 4,
@@ -7788,13 +7788,13 @@ const styles = StyleSheet.create({
     padding: spacing.md,
   },
   fixtureSetupOptionActive: {
-    backgroundColor: colors.primaryDark,
-    borderColor: colors.primaryDark,
+    backgroundColor: leagueColors.primaryDark,
+    borderColor: leagueColors.primaryDark,
   },
   fixtureSetupOptionTitle: {
     color: colors.text,
     fontSize: 14,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textAlign: "center",
   },
   fixtureSetupOptionTitleActive: {
@@ -7803,7 +7803,7 @@ const styles = StyleSheet.create({
   fixtureSetupOptionText: {
     color: colors.textMuted,
     fontSize: 12,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     lineHeight: 17,
     textAlign: "center",
   },
@@ -7817,7 +7817,7 @@ const styles = StyleSheet.create({
   fixtureOptionChip: {
     alignItems: "center",
     backgroundColor: colors.background,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 14,
     borderWidth: 1,
     flex: 1,
@@ -7833,23 +7833,23 @@ const styles = StyleSheet.create({
   fixtureOptionChipText: {
     color: colors.text,
     fontSize: 12,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     textAlign: "center",
   },
   fixtureOptionChipTextActive: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
   },
   fixtureOptionsHint: {
     color: colors.textMuted,
     fontSize: 12,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     lineHeight: 17,
     textAlign: "center",
   },
   visibilitySwitchRow: {
     alignItems: "center",
     backgroundColor: colors.background,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 14,
     borderWidth: 1,
     flexDirection: "row",
@@ -7865,12 +7865,12 @@ const styles = StyleSheet.create({
   visibilitySwitchLabel: {
     color: colors.text,
     fontSize: 14,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
   },
   visibilitySwitchHint: {
     color: colors.textMuted,
     fontSize: 11,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     marginTop: 2,
   },
   visibilitySwitchTrack: {
@@ -7882,7 +7882,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   visibilitySwitchTrackActive: {
-    backgroundColor: colors.primaryDark,
+    backgroundColor: leagueColors.primaryDark,
   },
   visibilitySwitchThumb: {
     width: 24,
@@ -7896,7 +7896,7 @@ const styles = StyleSheet.create({
   generateButton: {
     minHeight: 50,
     borderRadius: 18,
-    backgroundColor: colors.primaryDark,
+    backgroundColor: leagueColors.primaryDark,
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
@@ -7909,7 +7909,7 @@ const styles = StyleSheet.create({
   generateButtonText: {
     color: colors.surface,
     fontSize: 15,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   generateNextRoundButton: {
     alignItems: "center",
@@ -7921,9 +7921,9 @@ const styles = StyleSheet.create({
     minHeight: 48,
   },
   generateNextRoundButtonText: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
     fontSize: 14,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textAlign: "center",
   },
   emptyCard: {
@@ -7931,12 +7931,12 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     padding: spacing.lg,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     gap: spacing.xs,
   },
   emptyTitle: {
     fontSize: 16,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     color: colors.text,
   },
   emptyText: {
@@ -7952,7 +7952,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: colors.background,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     minHeight: 22,
     paddingHorizontal: 6,
     paddingVertical: 1,
@@ -7977,7 +7977,7 @@ const styles = StyleSheet.create({
   manualTeamPlayers: {
     flex: 1,
     fontSize: 13,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     color: colors.text,
     textAlign: "center",
   },
@@ -8003,7 +8003,7 @@ const styles = StyleSheet.create({
   },
   unassignedTitle: {
     fontSize: 14,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     color: colors.text,
   },
   inlineActionButton: {
@@ -8016,9 +8016,9 @@ const styles = StyleSheet.create({
     borderColor: "#B4E0C1",
   },
   inlineActionText: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
     fontSize: 12,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   playerSelectionWrap: {
     flexDirection: "row",
@@ -8032,7 +8032,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: colors.background,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
   },
   playerChipActive: {
     backgroundColor: "#DDF7E6",
@@ -8041,10 +8041,10 @@ const styles = StyleSheet.create({
   playerChipText: {
     color: colors.text,
     fontSize: 13,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
   },
   playerChipTextActive: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
   },
   helperText: {
     color: colors.textMuted,
@@ -8068,7 +8068,7 @@ const styles = StyleSheet.create({
   },
   secondaryActionText: {
     color: "#A44747",
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   primaryActionButton: {
     flex: 1,
@@ -8076,11 +8076,11 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: colors.primaryDark,
+    backgroundColor: leagueColors.primaryDark,
   },
   primaryActionText: {
     color: colors.surface,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   roundCard: {
     borderRadius: 18,
@@ -8156,13 +8156,13 @@ const styles = StyleSheet.create({
   },
   pairsOverviewCard: {
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     gap: 2,
     padding: 6,
   },
   pairsCompactList: {
     backgroundColor: colors.background,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 8,
     borderWidth: 1,
     overflow: "hidden",
@@ -8182,14 +8182,14 @@ const styles = StyleSheet.create({
   pairsOverviewTitle: {
     color: "#021F42",
     fontSize: 15,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     letterSpacing: 0.8,
     textAlign: "center",
   },
   pairsOverviewCount: {
     color: colors.textMuted,
     fontSize: 10,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     textAlign: "center",
   },
   roundToggleButton: {
@@ -8220,7 +8220,7 @@ const styles = StyleSheet.create({
     color: "#7D4B00",
     flex: 1,
     fontSize: 12,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     lineHeight: 17,
   },
   roundHeader: {
@@ -8240,13 +8240,13 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   roundTitle: {
-    backgroundColor: colors.primaryDark,
-    borderColor: colors.primaryDark,
+    backgroundColor: leagueColors.primaryDark,
+    borderColor: leagueColors.primaryDark,
     borderRadius: 8,
     borderWidth: 1,
     color: colors.surface,
     fontSize: 14,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     minHeight: 34,
     overflow: "hidden",
     paddingHorizontal: 10,
@@ -8254,13 +8254,13 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   roundDatePill: {
-    backgroundColor: colors.primaryDark,
-    borderColor: colors.primaryDark,
+    backgroundColor: leagueColors.primaryDark,
+    borderColor: leagueColors.primaryDark,
     borderRadius: 8,
     borderWidth: 1,
     color: colors.surface,
     fontSize: 14,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     minHeight: 34,
     overflow: "hidden",
     paddingHorizontal: 10,
@@ -8284,7 +8284,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     color: colors.surface,
     fontSize: 12,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     minHeight: 30,
     overflow: "hidden",
     paddingHorizontal: 6,
@@ -8303,7 +8303,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     color: "#B51F1F",
     fontSize: 11,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     overflow: "hidden",
     paddingHorizontal: 8,
     paddingVertical: 4,
@@ -8333,7 +8333,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     color: "#126236",
     fontSize: 11,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     overflow: "hidden",
     paddingHorizontal: 8,
     paddingVertical: 4,
@@ -8342,7 +8342,7 @@ const styles = StyleSheet.create({
   roundReprogrammedSchedule: {
     color: "#126236",
     fontSize: 12,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textAlign: "center",
     textTransform: "capitalize",
   },
@@ -8353,7 +8353,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     color: "#7D4B00",
     fontSize: 11,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     overflow: "hidden",
     paddingHorizontal: 8,
     paddingVertical: 4,
@@ -8367,7 +8367,7 @@ const styles = StyleSheet.create({
   roundOptionsButton: {
     alignItems: "center",
     backgroundColor: "rgba(255, 255, 255, 0.72)",
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 8,
     borderWidth: 1,
     height: 28,
@@ -8383,9 +8383,9 @@ const styles = StyleSheet.create({
     opacity: 0.75,
   },
   roundSchedule: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
     fontSize: 13,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     textAlign: "center",
   },
   roundSuspendedBanner: {
@@ -8422,7 +8422,7 @@ const styles = StyleSheet.create({
   roundSuspendedAlertTriangleText: {
     color: "#1D1D1D",
     fontSize: 16,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     transform: [{ rotate: "-45deg" }],
   },
   roundSuspendedCopy: {
@@ -8432,7 +8432,7 @@ const styles = StyleSheet.create({
   roundSuspendedText: {
     color: "#B51F1F",
     fontSize: 15,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textAlign: "center",
   },
   roundReprogrammedText: {
@@ -8441,14 +8441,14 @@ const styles = StyleSheet.create({
   roundSuspendedReason: {
     color: "#7F1D1D",
     fontSize: 11,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     textAlign: "center",
   },
   roundStatusTiny: {
     width: "100%",
     color: "#4E7F67",
     fontSize: 10,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     letterSpacing: 0.8,
     marginTop: 2,
     textAlign: "center",
@@ -8468,7 +8468,7 @@ const styles = StyleSheet.create({
   roundReplacementWarningText: {
     color: "#8A4B00",
     fontSize: 10,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     letterSpacing: 0.4,
   },
   roundReplacementDesignated: {
@@ -8481,7 +8481,7 @@ const styles = StyleSheet.create({
   matchCard: {
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     padding: 6,
     gap: 8,
   },
@@ -8506,13 +8506,13 @@ const styles = StyleSheet.create({
   reprogrammedSectionTitle: {
     color: "#126236",
     fontSize: 13,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textAlign: "center",
   },
   reprogrammedSectionText: {
     color: "#1D5F3D",
     fontSize: 11,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     textAlign: "center",
   },
   matchCardTone1: {
@@ -8534,7 +8534,7 @@ const styles = StyleSheet.create({
   matchHeader: {
     alignItems: "center",
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 12,
     borderWidth: 1,
     flexDirection: "row",
@@ -8554,12 +8554,12 @@ const styles = StyleSheet.create({
   matchTitle: {
     color: colors.text,
     fontSize: 13,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
   },
   matchStatusPill: {
     borderRadius: 8,
     fontSize: 10,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     overflow: "hidden",
     paddingHorizontal: 7,
     paddingVertical: 3,
@@ -8600,7 +8600,7 @@ const styles = StyleSheet.create({
     color: "#B51F1F",
     flex: 1,
     fontSize: 11,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textAlign: "center",
   },
   matchReprogrammedText: {
@@ -8614,18 +8614,18 @@ const styles = StyleSheet.create({
   matchTimeLabel: {
     color: colors.textMuted,
     fontSize: 10,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     textTransform: "uppercase",
   },
   matchTimeSuffix: {
     color: colors.textMuted,
     fontSize: 11,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   matchTimeButton: {
     alignItems: "center",
     backgroundColor: colors.background,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 8,
     borderWidth: 1,
     flexDirection: "row",
@@ -8638,7 +8638,7 @@ const styles = StyleSheet.create({
   matchTimeButtonText: {
     color: colors.text,
     fontSize: 13,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textAlign: "center",
   },
   matchTimeButtonPlaceholder: {
@@ -8657,7 +8657,7 @@ const styles = StyleSheet.create({
     minHeight: 84,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     backgroundColor: colors.surface,
     alignItems: "center",
     justifyContent: "center",
@@ -8682,7 +8682,7 @@ const styles = StyleSheet.create({
   resetWinnerButton: {
     alignItems: "center",
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 999,
     borderWidth: 1,
     height: 24,
@@ -8698,7 +8698,7 @@ const styles = StyleSheet.create({
   teamPlayerName: {
     fontSize: 13,
     lineHeight: 16,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     color: colors.text,
     textAlign: "center",
   },
@@ -8759,10 +8759,10 @@ const styles = StyleSheet.create({
     borderColor: "#7ED59A",
   },
   replacementFieldText: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
     flexShrink: 1,
     fontSize: 10,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   replacementFieldTextFilled: {
     color: "#1E9E52",
@@ -8782,7 +8782,7 @@ const styles = StyleSheet.create({
   teamNameMuted: {
     color: colors.textMuted,
     fontSize: 11,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   setsWrap: {
     flexDirection: "row",
@@ -8801,7 +8801,7 @@ const styles = StyleSheet.create({
   setLabel: {
     color: colors.textMuted,
     fontSize: 11,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     textAlign: "center",
   },
   setInputsRow: {
@@ -8815,22 +8815,22 @@ const styles = StyleSheet.create({
     minHeight: 32,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     backgroundColor: colors.surface,
     textAlign: "center",
     color: colors.text,
     fontSize: 13,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     paddingVertical: 0,
   },
   setSlash: {
     color: colors.textMuted,
     fontSize: 15,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   byeWrap: {
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: leagueColors.border,
     paddingTop: spacing.sm,
   },
   byeText: {
@@ -8842,7 +8842,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: colors.primary,
+    backgroundColor: leagueColors.primary,
   },
   replacementRequestButton: {
     backgroundColor: "#22E044",
@@ -8878,7 +8878,7 @@ const styles = StyleSheet.create({
   saveButtonText: {
     color: colors.surface,
     fontSize: 15,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   replacementRequestButtonText: {
     color: "#06280F",
@@ -8886,7 +8886,7 @@ const styles = StyleSheet.create({
   replacementRequestButtonSubtext: {
     color: "#06280F",
     fontSize: 11,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     marginTop: 2,
   },
   cancelReplacementButton: {
@@ -8901,7 +8901,7 @@ const styles = StyleSheet.create({
   cancelReplacementButtonText: {
     color: "#B85D00",
     fontSize: 13,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
   },
   deleteFixtureButton: {
     flex: 1,
@@ -8917,7 +8917,7 @@ const styles = StyleSheet.create({
   deleteFixtureButtonText: {
     color: colors.surface,
     fontSize: 11,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textAlign: "center",
   },
   editFixtureButton: {
@@ -8937,7 +8937,7 @@ const styles = StyleSheet.create({
   editFixtureButtonText: {
     color: "#1F6D69",
     fontSize: 11,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textAlign: "center",
   },
   editFixtureButtonTextActive: {
@@ -8958,7 +8958,7 @@ const styles = StyleSheet.create({
     color: "#1F6D69",
     flex: 1,
     fontSize: 12,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     lineHeight: 17,
   },
   fixtureStandingsShortcut: {
@@ -8978,7 +8978,7 @@ const styles = StyleSheet.create({
   fixtureStandingsShortcutText: {
     color: "#1F6D69",
     fontSize: 13,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textAlign: "center",
   },
   leagueShareShortcut: {
@@ -8996,7 +8996,7 @@ const styles = StyleSheet.create({
   leagueShareShortcutText: {
     color: "#1F6D69",
     fontSize: 13,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textAlign: "center",
   },
   regenerateFixtureButton: {
@@ -9013,7 +9013,7 @@ const styles = StyleSheet.create({
   regenerateFixtureButtonText: {
     color: "#30363D",
     fontSize: 11,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textAlign: "center",
   },
   modalOverlay: {
@@ -9031,7 +9031,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     maxHeight: "88%",
     padding: spacing.lg,
     gap: spacing.md,
@@ -9043,7 +9043,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     color: colors.text,
     fontSize: 21,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     textAlign: "center",
   },
   modalMessage: {
@@ -9063,7 +9063,7 @@ const styles = StyleSheet.create({
   whatsAppSharePreviewText: {
     color: colors.text,
     fontSize: 13,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     lineHeight: 19,
   },
   leagueShareModalCard: {
@@ -9071,7 +9071,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     maxHeight: "88%",
     padding: spacing.lg,
     gap: spacing.md,
@@ -9094,7 +9094,7 @@ const styles = StyleSheet.create({
   leagueShareSelectAllButtonText: {
     color: "#1F6D69",
     fontSize: 13,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
   },
   leagueShareSelectAllButtonTextActive: {
     color: colors.surface,
@@ -9109,7 +9109,7 @@ const styles = StyleSheet.create({
   leagueShareRoundOption: {
     alignItems: "center",
     backgroundColor: "#F7FAF8",
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 14,
     borderWidth: 1,
     flexDirection: "row",
@@ -9126,9 +9126,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   leagueShareRoundOptionTitle: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
     fontSize: 13,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
   },
   leagueShareRoundOptionTitleSelected: {
     color: "#176B5B",
@@ -9136,7 +9136,7 @@ const styles = StyleSheet.create({
   leagueShareRoundOptionStatus: {
     color: colors.textMuted,
     fontSize: 10,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     marginTop: 2,
   },
   leagueShareRoundOptionStatusSelected: {
@@ -9159,7 +9159,7 @@ const styles = StyleSheet.create({
   leagueShareOptionButtonText: {
     color: colors.surface,
     fontSize: 13,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
   },
   leagueShareCancelButton: {
     alignItems: "center",
@@ -9171,7 +9171,7 @@ const styles = StyleSheet.create({
   leagueShareCancelButtonText: {
     color: colors.text,
     fontSize: 13,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
   },
   modalActionsRow: {
     flexDirection: "row",
@@ -9188,12 +9188,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: colors.background,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
   },
   modalSecondaryButtonText: {
     color: colors.text,
     fontSize: 15,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   modalButtonDisabled: {
     opacity: 0.45,
@@ -9208,15 +9208,15 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   replacementMenuStatusTitle: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
     fontSize: 13,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textAlign: "center",
   },
   replacementMenuStatusText: {
     color: colors.textMuted,
     fontSize: 12,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     textAlign: "center",
   },
   replacementMenuActionButton: {
@@ -9240,7 +9240,7 @@ const styles = StyleSheet.create({
   suspensionIntroText: {
     color: colors.textMuted,
     fontSize: 12,
-    fontWeight: "500",
+    fontFamily: "Inter_500Medium",
     lineHeight: 17,
     textAlign: "center",
   },
@@ -9259,7 +9259,7 @@ const styles = StyleSheet.create({
   suspensionPrimaryStartText: {
     color: colors.surface,
     fontSize: 16,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textAlign: "center",
   },
   clearSuspensionButton: {
@@ -9277,7 +9277,7 @@ const styles = StyleSheet.create({
   clearSuspensionButtonText: {
     color: "#B51F1F",
     fontSize: 14,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textAlign: "center",
   },
   retakeSuspensionButton: {
@@ -9295,7 +9295,7 @@ const styles = StyleSheet.create({
   retakeSuspensionButtonText: {
     color: "#176B5B",
     fontSize: 13,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textAlign: "center",
   },
   suspensionReasonList: {
@@ -9314,27 +9314,27 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     color: "#176B5B",
     fontSize: 10,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     height: 20,
     lineHeight: 18,
     textAlign: "center",
     width: 20,
   },
   suspensionReasonTitle: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
     fontSize: 13,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   suspensionSubsectionTitle: {
     color: colors.textMuted,
     fontSize: 11,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     marginBottom: 2,
   },
   suspensionReasonButton: {
     alignItems: "center",
     backgroundColor: "#F8FAF9",
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 10,
     borderWidth: 1,
     flexDirection: "row",
@@ -9354,25 +9354,25 @@ const styles = StyleSheet.create({
     color: colors.text,
     flex: 1,
     fontSize: 12,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
   },
   suspensionReasonTextWithSupport: {
     lineHeight: 16,
   },
   suspensionReasonTextActive: {
     color: "#176B5B",
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   suspensionReasonSupportText: {
     color: "#2A8FA8",
     fontSize: 10,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     lineHeight: 14,
   },
   suspensionEmptyText: {
     color: colors.textMuted,
     fontSize: 13,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     textAlign: "center",
   },
   suspensionActionButton: {
@@ -9400,14 +9400,14 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   suspensionScheduleOptionTitle: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
     fontSize: 12,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
   },
   suspensionScheduleOptionText: {
     color: "#2A8FA8",
     fontSize: 10,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     lineHeight: 14,
   },
   nextWeekSuspensionButton: {
@@ -9426,7 +9426,7 @@ const styles = StyleSheet.create({
     color: colors.surface,
     flex: 1,
     fontSize: 13,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textAlign: "center",
   },
   individualPreviewSummary: {
@@ -9442,7 +9442,7 @@ const styles = StyleSheet.create({
   individualPreviewPill: {
     alignItems: "center",
     backgroundColor: colors.background,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 16,
     borderWidth: 1,
     flex: 1,
@@ -9452,13 +9452,13 @@ const styles = StyleSheet.create({
   individualPreviewPillLabel: {
     color: colors.textMuted,
     fontSize: 11,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     textTransform: "uppercase",
   },
   individualPreviewPillValue: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
     fontSize: 18,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     marginTop: 2,
   },
   individualPreviewWarning: {
@@ -9475,7 +9475,7 @@ const styles = StyleSheet.create({
     color: "#8A4B00",
     flex: 1,
     fontSize: 13,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     lineHeight: 18,
   },
   individualPreviewInfo: {
@@ -9489,15 +9489,15 @@ const styles = StyleSheet.create({
     padding: spacing.md,
   },
   individualPreviewInfoText: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
     flex: 1,
     fontSize: 13,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     lineHeight: 18,
   },
   individualPreviewManageLink: {
     color: "#1267B1",
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textDecorationLine: "underline",
   },
   individualPreviewLists: {
@@ -9506,7 +9506,7 @@ const styles = StyleSheet.create({
   },
   individualPreviewListCard: {
     backgroundColor: colors.background,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 16,
     borderWidth: 1,
     flex: 1,
@@ -9515,7 +9515,7 @@ const styles = StyleSheet.create({
   individualPreviewListTitle: {
     color: colors.text,
     fontSize: 13,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     marginBottom: 6,
     textAlign: "center",
     textTransform: "uppercase",
@@ -9540,7 +9540,7 @@ const styles = StyleSheet.create({
     color: colors.text,
     flex: 1,
     fontSize: 12,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
   },
   individualPreviewSideButton: {
     alignItems: "center",
@@ -9554,12 +9554,12 @@ const styles = StyleSheet.create({
   },
   replacementSearchInput: {
     backgroundColor: colors.background,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 16,
     borderWidth: 1,
     color: colors.text,
     fontSize: 14,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     minHeight: 44,
     paddingHorizontal: spacing.md,
   },
@@ -9576,12 +9576,12 @@ const styles = StyleSheet.create({
   replacementLoadingText: {
     color: colors.textMuted,
     fontSize: 13,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
   },
   replacementPlayerOption: {
     alignItems: "center",
     backgroundColor: colors.background,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 16,
     borderWidth: 1,
     flexDirection: "row",
@@ -9613,7 +9613,7 @@ const styles = StyleSheet.create({
   replacementPlayerName: {
     color: colors.text,
     fontSize: 14,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   replacementPlayerNameDisabled: {
     color: colors.textMuted,
@@ -9621,7 +9621,7 @@ const styles = StyleSheet.create({
   replacementPlayerMeta: {
     color: colors.textMuted,
     fontSize: 12,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     marginTop: 1,
   },
   replacementEmptyText: {
@@ -9642,7 +9642,7 @@ const styles = StyleSheet.create({
   replacementGuestTitle: {
     color: colors.text,
     fontSize: 13,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textTransform: "uppercase",
   },
   replacementGuestInputsRow: {
@@ -9651,19 +9651,19 @@ const styles = StyleSheet.create({
   },
   replacementGuestInput: {
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 14,
     borderWidth: 1,
     color: colors.text,
     flex: 1,
     fontSize: 13,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     minHeight: 42,
     paddingHorizontal: spacing.sm,
   },
   replacementGuestButton: {
     alignItems: "center",
-    backgroundColor: colors.primaryDark,
+    backgroundColor: leagueColors.primaryDark,
     borderRadius: 16,
     flexDirection: "row",
     gap: 6,
@@ -9673,7 +9673,7 @@ const styles = StyleSheet.create({
   replacementGuestButtonText: {
     color: colors.surface,
     fontSize: 14,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   replacementCloseButton: {
     flex: 0,
@@ -9693,7 +9693,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: colors.primaryDark,
+    backgroundColor: leagueColors.primaryDark,
   },
   whatsAppShareButton: {
     flex: 1,
@@ -9707,7 +9707,7 @@ const styles = StyleSheet.create({
   whatsAppShareButtonText: {
     color: colors.surface,
     fontSize: 13,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     lineHeight: 16,
     textAlign: "center",
   },
@@ -9722,7 +9722,7 @@ const styles = StyleSheet.create({
   modalPrimaryButtonText: {
     color: colors.surface,
     fontSize: 15,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
 });
 
