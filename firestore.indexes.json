@@ -1,15 +1,19 @@
 {
-  "indexes": [
+  "indexes": [],
+  "fieldOverrides": [
     {
       "collectionGroup": "registrations",
-      "queryScope": "COLLECTION_GROUP",
-      "fields": [
+      "fieldPath": "playerEmailsLower",
+      "indexes": [
         {
-          "fieldPath": "playerEmailsLower",
+          "queryScope": "COLLECTION",
+          "arrayConfig": "CONTAINS"
+        },
+        {
+          "queryScope": "COLLECTION_GROUP",
           "arrayConfig": "CONTAINS"
         }
       ]
     }
-  ],
-  "fieldOverrides": []
+  ]
 }
