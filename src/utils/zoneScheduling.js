@@ -364,6 +364,10 @@ export function buildCrossCategoryMatchSummary(categoryEntries = [], matchDurati
           categoryColor: entry.categoryColor || null,
           zoneLabel: zone.label || "",
           matchupLabel: pairLabels.length === 2 ? pairLabels.join(" vs ") : matchLabel,
+          // Las parejas por separado, para poder apilarlas (pareja 1 / vs /
+          // pareja 2) en vez de truncar matchupLabel en una sola linea.
+          pairALabel: pairLabels[0] || matchLabel,
+          pairBLabel: pairLabels[1] || "",
           dayKey: schedule.dayKey,
           startTime: schedule.startTime,
           endMinutes: parseTimeToMinutes(schedule.startTime) + matchDurationMinutes,

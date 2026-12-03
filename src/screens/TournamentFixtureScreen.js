@@ -6212,44 +6212,6 @@ export default function TournamentFixtureScreen({ navigation, route }) {
     tournamentVenueOptions,
   ]);
 
-  const chronologicalZoneMatches = useMemo(() => {
-    const rows = [];
-    newZonePlanningZones.forEach((zone) => {
-      const zoneLabel = zone.label || "";
-      (zone.matchRows || []).forEach((match) => {
-        if (!match.startTime) return;
-        const pairA = zone.registrations[Number(match.pairNumbers?.[0] || 1) - 1];
-        const pairB = zone.registrations[Number(match.pairNumbers?.[1] || 2) - 1];
-        const dayOption = tournamentDayOptions.find((d) => d.key === match.dayKey);
-        const rawWeekday = dayOption ? (dayOption.label || "").split(" ")[0] : "";
-        const dayShort = rawWeekday
-          ? rawWeekday.charAt(0).toUpperCase() + rawWeekday.slice(1)
-          : "";
-        const metaParts = [zoneLabel];
-        if (match.courtLabel) metaParts.push(match.courtLabel);
-        if (match.venueLabel && match.venueLabel !== "Elegir" && match.venueLabel !== "Sin sede") {
-          metaParts.push(match.venueLabel);
-        }
-        rows.push({
-          key: `${zone.id}-${match.key}`,
-          dayKey: match.dayKey,
-          startTime: match.startTime,
-          timeDisplay: dayShort ? `${dayShort} ${match.timeLabel}` : match.timeLabel,
-          pairALabel: pairA?.label || String(match.pairNumbers?.[0] || "?"),
-          pairBLabel: pairB?.label || String(match.pairNumbers?.[1] || "?"),
-          metaText: metaParts.join(" · "),
-        });
-      });
-    });
-
-    const dayOrderByKey = new Map(tournamentDayOptions.map((d, i) => [d.key, i]));
-    return rows.sort((a, b) => {
-      const aDay = dayOrderByKey.get(a.dayKey) ?? Number.MAX_SAFE_INTEGER;
-      const bDay = dayOrderByKey.get(b.dayKey) ?? Number.MAX_SAFE_INTEGER;
-      if (aDay !== bDay) return aDay - bDay;
-      return parseTimeToMinutes(a.startTime) - parseTimeToMinutes(b.startTime);
-    });
-  }, [newZonePlanningZones, tournamentDayOptions]);
 
   const zonePlanningSlotsByDay = useMemo(() => {
     if (!zonePlanningSlotPickerTarget) return [];
@@ -13029,99 +12991,6 @@ export default function TournamentFixtureScreen({ navigation, route }) {
                     Hay cambios sin guardar en Nuevas zonas.
                   </AppText>
                 ) : null}
-                {allCategoryUpcomingMatches.length ? (
-                  <View style={styles.bracketSummaryCard}>
-                    <View style={styles.bracketSummaryHeader}>
-                      <View style={styles.bracketSummaryHeaderCopy}>
-                        <AppText style={styles.bracketSummaryTitle}>Resumen de partidos</AppText>
-                      </View>
-                    </View>
-                    {allCategorySummaryEntries.length > 1 ? (
-                      <View style={styles.matchSummaryFilterRow}>
-                        <Pressable
-                          onPress={() => setMatchSummaryFilterTournamentId("all")}
-                          style={[
-                            styles.inlineChip,
-                            matchSummaryFilterTournamentId === "all" ? styles.inlineChipActive : null,
-                          ]}
-                        >
-                          <AppText
-                            style={[
-                              styles.inlineChipText,
-                              matchSummaryFilterTournamentId === "all" ? styles.inlineChipTextActive : null,
-                            ]}
-                          >
-                            Todas
-                          </AppText>
-                        </Pressable>
-                        {allCategorySummaryEntries.map((entry) => (
-                          <Pressable
-                            key={entry.tournamentId}
-                            onPress={() => setMatchSummaryFilterTournamentId(entry.tournamentId)}
-                            style={[
-                              styles.inlineChip,
-                              matchSummaryFilterTournamentId === entry.tournamentId
-                                ? styles.inlineChipActive
-                                : null,
-                            ]}
-                          >
-                            <AppText
-                              style={[
-                                styles.inlineChipText,
-                                matchSummaryFilterTournamentId === entry.tournamentId
-                                  ? styles.inlineChipTextActive
-                                  : null,
-                              ]}
-                            >
-                              {entry.categoryLabel}
-                            </AppText>
-                          </Pressable>
-                        ))}
-                      </View>
-                    ) : null}
-                    {filteredCategoryUpcomingMatches.length ? (
-                      <View style={styles.bracketUpcomingList}>
-                        {filteredCategoryUpcomingMatches.map((match) => (
-                          <View key={match.id} style={styles.bracketUpcomingItem}>
-                            <View style={styles.bracketUpcomingTopRow}>
-                              {allCategorySummaryEntries.length > 1 ? (
-                                <View
-                                  style={[
-                                    styles.matchSummaryCategoryTag,
-                                    { backgroundColor: match.categoryColor?.bg || "#EEF3F2" },
-                                  ]}
-                                >
-                                  <AppText
-                                    style={[
-                                      styles.matchSummaryCategoryTagText,
-                                      { color: match.categoryColor?.text || colors.primaryDark },
-                                    ]}
-                                  >
-                                    {match.categoryLabel}
-                                  </AppText>
-                                </View>
-                              ) : null}
-                              <AppText style={styles.bracketUpcomingRound}>{match.zoneLabel}</AppText>
-                              <AppText style={styles.bracketUpcomingSchedule}>
-                                {match.dayLabel} · {match.timeLabel}
-                              </AppText>
-                            </View>
-                            <AppText numberOfLines={1} style={styles.bracketUpcomingTeams}>
-                              {match.matchupLabel}
-                            </AppText>
-                            <AppText numberOfLines={1} style={styles.bracketUpcomingVenue}>
-                              {match.venueLabel} · {match.courtLabel}
-                            </AppText>
-                          </View>
-                        ))}
-                      </View>
-                    ) : (
-                      <AppText style={styles.bracketSummaryEmptyText}>
-                        Esta categoria todavia no tiene partidos con horario.
-                      </AppText>
-                    )}
-                  </View>
-                ) : null}
                 {newZonePlanningZones.length ? (
                   <View style={styles.newZonesStack}>
                     {newZonePlanningZones.map((zone) => {
@@ -13419,32 +13288,119 @@ export default function TournamentFixtureScreen({ navigation, route }) {
                         </Pressable>
                       </View>
                     ) : null}
-                    {chronologicalZoneMatches.length > 0 ? (
-                      <View style={styles.matchProgramCard}>
-                        <AppText style={styles.matchProgramTitle}>PROGRAMA DE PARTIDOS</AppText>
-                        {chronologicalZoneMatches.map((row, rowIndex) => (
-                          <View
-                            key={row.key}
-                            style={[
-                              styles.matchProgramMatch,
-                              rowIndex % 2 === 0 ? styles.matchProgramMatchEven : null,
-                            ]}
-                          >
-                            <View style={styles.matchProgramLine1}>
-                              <AppText style={styles.matchProgramTimeText}>{row.timeDisplay}</AppText>
-                              <View style={styles.matchProgramPairsStack}>
-                                <AppText numberOfLines={1} style={styles.matchProgramPairsText}>
-                                  {row.pairALabel}
+                    {allCategoryUpcomingMatches.length ? (
+                      <View style={styles.zoneSummaryCard}>
+                        <AppText style={styles.zoneSummaryTitle}>Resumen de partidos</AppText>
+                        {allCategorySummaryEntries.length > 1 ? (
+                          <View style={styles.matchSummaryFilterRow}>
+                            <Pressable
+                              onPress={() => setMatchSummaryFilterTournamentId("all")}
+                              style={[
+                                styles.inlineChip,
+                                matchSummaryFilterTournamentId === "all" ? styles.inlineChipActive : null,
+                              ]}
+                            >
+                              <AppText
+                                style={[
+                                  styles.inlineChipText,
+                                  matchSummaryFilterTournamentId === "all" ? styles.inlineChipTextActive : null,
+                                ]}
+                              >
+                                Todas
+                              </AppText>
+                            </Pressable>
+                            {allCategorySummaryEntries.map((entry) => (
+                              <Pressable
+                                key={entry.tournamentId}
+                                onPress={() => setMatchSummaryFilterTournamentId(entry.tournamentId)}
+                                style={[
+                                  styles.inlineChip,
+                                  matchSummaryFilterTournamentId === entry.tournamentId
+                                    ? styles.inlineChipActive
+                                    : null,
+                                ]}
+                              >
+                                <AppText
+                                  style={[
+                                    styles.inlineChipText,
+                                    matchSummaryFilterTournamentId === entry.tournamentId
+                                      ? styles.inlineChipTextActive
+                                      : null,
+                                  ]}
+                                >
+                                  {entry.categoryLabel}
                                 </AppText>
-                                <AppText style={styles.matchProgramVsText}>vs</AppText>
-                                <AppText numberOfLines={1} style={styles.matchProgramPairsText}>
-                                  {row.pairBLabel}
-                                </AppText>
-                              </View>
-                            </View>
-                            <AppText style={styles.matchProgramMetaText} numberOfLines={1}>{row.metaText}</AppText>
+                              </Pressable>
+                            ))}
                           </View>
-                        ))}
+                        ) : null}
+                        {filteredCategoryUpcomingMatches.length ? (
+                          <View style={styles.zoneSummaryList}>
+                            {filteredCategoryUpcomingMatches.map((match) => (
+                              <View key={match.id} style={styles.zoneSummaryItem}>
+                                <View style={styles.zoneSummaryDayColumn}>
+                                  <AppText
+                                    adjustsFontSizeToFit
+                                    minimumFontScale={0.75}
+                                    numberOfLines={1}
+                                    style={styles.zoneSummaryDayText}
+                                  >
+                                    {match.dayLabel}
+                                  </AppText>
+                                  <AppText
+                                    adjustsFontSizeToFit
+                                    minimumFontScale={0.75}
+                                    numberOfLines={1}
+                                    style={styles.zoneSummaryTimeText}
+                                  >
+                                    {match.timeLabel}
+                                  </AppText>
+                                </View>
+                                <View style={styles.zoneSummaryContent}>
+                                  <View style={styles.zoneSummaryTopRow}>
+                                    {allCategorySummaryEntries.length > 1 ? (
+                                      <View
+                                        style={[
+                                          styles.matchSummaryCategoryTag,
+                                          { backgroundColor: match.categoryColor?.bg || "#EEF3F2" },
+                                        ]}
+                                      >
+                                        <AppText
+                                          style={[
+                                            styles.matchSummaryCategoryTagText,
+                                            { color: match.categoryColor?.text || colors.primaryDark },
+                                          ]}
+                                        >
+                                          {match.categoryLabel}
+                                        </AppText>
+                                      </View>
+                                    ) : null}
+                                    <AppText numberOfLines={1} style={styles.zoneSummaryRound}>
+                                      {match.zoneLabel}
+                                    </AppText>
+                                  </View>
+                                  <View style={styles.zoneSummaryPairsStack}>
+                                    <AppText numberOfLines={1} style={styles.zoneSummaryPairText}>
+                                      {match.pairALabel}
+                                    </AppText>
+                                    <AppText style={styles.zoneSummaryVsText}>vs</AppText>
+                                    <AppText numberOfLines={1} style={styles.zoneSummaryPairText}>
+                                      {match.pairBLabel}
+                                    </AppText>
+                                  </View>
+                                  <AppText numberOfLines={1} style={styles.zoneSummaryVenue}>
+                                    {match.venueLabel}
+                                    {match.courtLabel ? ` · ${match.courtLabel}` : ""}
+                                  </AppText>
+                                </View>
+                              </View>
+                            ))}
+                          </View>
+                        ) : (
+                          <AppText style={styles.zoneSummaryEmptyText}>
+                            Esta categoria todavia no tiene partidos con horario.
+                          </AppText>
+                        )}
                       </View>
                     ) : null}
                   </View>
@@ -16427,56 +16383,98 @@ const styles = StyleSheet.create({
   zoneShareButtonDisabled: {
     opacity: 0.65,
   },
-  matchProgramCard: {
-    backgroundColor: "#F0F8F9",
-    borderColor: "#B8DCDD",
-    borderRadius: 12,
+  zoneSummaryCard: {
+    backgroundColor: "#F7FBF8",
+    borderColor: colors.border,
+    borderRadius: 14,
     borderWidth: 1,
     marginTop: spacing.md,
-    overflow: "hidden",
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.sm,
   },
-  matchProgramTitle: {
-    color: colors.primaryDark,
-    fontSize: 11,
-    fontFamily: "Inter_700Bold",
-    letterSpacing: 0.8,
-    paddingHorizontal: 12,
-    paddingTop: 10,
-    paddingBottom: 6,
+  zoneSummaryTitle: {
+    color: colors.muted,
+    fontSize: 13,
+    fontFamily: "Inter_800ExtraBold",
+    textAlign: "center",
+    textTransform: "uppercase",
   },
-  matchProgramMatch: {
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+  zoneSummaryList: {
+    gap: 5,
+    marginTop: spacing.sm,
   },
-  matchProgramMatchEven: {
-    backgroundColor: "#EAF5F6",
+  zoneSummaryItem: {
+    alignItems: "center",
+    backgroundColor: "#FFFFFF",
+    borderColor: "#DCE6E0",
+    borderRadius: 8,
+    borderWidth: 1,
+    flexDirection: "row",
+    gap: 8,
+    paddingHorizontal: 9,
+    paddingVertical: 6,
   },
-  matchProgramLine1: {
+  zoneSummaryDayColumn: {
+    alignItems: "center",
+    borderRightColor: "#DCE6E0",
+    borderRightWidth: 1,
+    justifyContent: "center",
+    paddingRight: 8,
+    width: 50,
+  },
+  zoneSummaryDayText: {
+    color: colors.text,
+    fontSize: 9,
+    fontFamily: "Inter_800ExtraBold",
+    textTransform: "uppercase",
+  },
+  zoneSummaryTimeText: {
+    color: "#1E88C8",
+    fontSize: 10,
+    fontFamily: "Inter_800ExtraBold",
+  },
+  zoneSummaryContent: {
+    flex: 1,
+    gap: 1,
+  },
+  zoneSummaryTopRow: {
     alignItems: "center",
     flexDirection: "row",
+    gap: 6,
   },
-  matchProgramTimeText: {
-    color: colors.text,
-    fontSize: 11,
-    fontFamily: "Inter_700Bold",
-    width: 62,
-  },
-  matchProgramPairsStack: {
-    flex: 1,
-  },
-  matchProgramPairsText: {
-    color: colors.text,
-    fontSize: 10,
-  },
-  matchProgramVsText: {
-    color: "#000",
-    fontFamily: "Inter_700Bold",
-    fontSize: 9,
-  },
-  matchProgramMetaText: {
+  zoneSummaryRound: {
     color: colors.muted,
+    flexShrink: 1,
+    fontSize: 9,
+    fontFamily: "Inter_700Bold",
+    textTransform: "uppercase",
+  },
+  zoneSummaryPairsStack: {
+    marginTop: 1,
+  },
+  zoneSummaryPairText: {
+    color: colors.text,
     fontSize: 10,
-    marginTop: 3,
+    fontFamily: "Inter_700Bold",
+    lineHeight: 13,
+  },
+  zoneSummaryVsText: {
+    color: colors.muted,
+    fontSize: 8,
+    fontFamily: "Inter_600SemiBold",
+  },
+  zoneSummaryVenue: {
+    color: colors.muted,
+    fontSize: 9,
+    fontFamily: "Inter_600SemiBold",
+    lineHeight: 12,
+    marginTop: 1,
+  },
+  zoneSummaryEmptyText: {
+    color: colors.muted,
+    fontSize: 12,
+    fontFamily: "Inter_600SemiBold",
+    marginTop: spacing.md,
     textAlign: "center",
   },
   newZonePairRow: {

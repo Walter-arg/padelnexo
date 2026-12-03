@@ -569,6 +569,97 @@ test("buildCrossCategoryMatchSummary: junta partidos agendados de 2 categorias d
   assert.equal(rows[1].matchupLabel, "Lopez / Diaz vs Ruiz / Sosa");
 });
 
+test("buildCrossCategoryMatchSummary: ordena cronologicamente (dia y despues horario) mezclando categorias en dias distintos", () => {
+  const categoryA = {
+    tournamentId: "t-7ma",
+    categoryLabel: "7ma",
+    zones: [
+      {
+        id: "zone-a",
+        label: "Zona A",
+        registrationIds: ["p1", "p2"],
+        matchSchedules: {
+          // Dia 2, pero mas temprano que el partido de 5ta del dia 2.
+          "1 vs 2": { dayKey: "2026-03-07", startTime: "09:00", venueId: "v1", courtIndex: 1 },
+        },
+      },
+    ],
+    registrationsById: new Map([
+      ["p1", { id: "p1", pairLabel: "Lopez / Diaz" }],
+      ["p2", { id: "p2", pairLabel: "Ruiz / Sosa" }],
+    ]),
+  };
+  const categoryB = {
+    tournamentId: "t-5ta",
+    categoryLabel: "5ta",
+    zones: [
+      {
+        id: "zone-x",
+        label: "Zona X",
+        registrationIds: ["p3", "p4"],
+        matchSchedules: {
+          // Dia 1, mas tarde en el reloj que el partido de 7ma del dia 1,
+          // pero por ser un dia anterior tiene que listarse primero.
+          "1 vs 2": { dayKey: "2026-03-06", startTime: "20:00", venueId: "v1", courtIndex: 2 },
+        },
+      },
+    ],
+    registrationsById: new Map([
+      ["p3", { id: "p3", pairLabel: "Fernandez / Castro" }],
+      ["p4", { id: "p4", pairLabel: "Gomez / Paz" }],
+    ]),
+  };
+  const categoryC = {
+    tournamentId: "t-6ta",
+    categoryLabel: "6ta",
+    zones: [
+      {
+        id: "zone-y",
+        label: "Zona Y",
+        registrationIds: ["p5", "p6"],
+        matchSchedules: {
+          "1 vs 2": { dayKey: "2026-03-07", startTime: "08:00", venueId: "v1", courtIndex: 3 },
+        },
+      },
+    ],
+    registrationsById: new Map([
+      ["p5", { id: "p5", pairLabel: "Perez / Luna" }],
+      ["p6", { id: "p6", pairLabel: "Vega / Diaz" }],
+    ]),
+  };
+
+  const rows = buildCrossCategoryMatchSummary([categoryA, categoryB, categoryC]);
+
+  assert.deepEqual(
+    rows.map((row) => `${row.categoryLabel} ${row.dayKey} ${row.startTime}`),
+    ["5ta 2026-03-06 20:00", "6ta 2026-03-07 08:00", "7ma 2026-03-07 09:00"]
+  );
+});
+
+test("buildCrossCategoryMatchSummary: expone pairALabel/pairBLabel por separado para poder apilarlos", () => {
+  const category = {
+    tournamentId: "t-1",
+    categoryLabel: "6ta",
+    zones: [
+      {
+        id: "zone-a",
+        label: "Zona A",
+        registrationIds: ["p1", "p2"],
+        matchSchedules: { "1 vs 2": { dayKey: "2026-03-06", startTime: "10:00", venueId: "v1", courtIndex: 1 } },
+      },
+    ],
+    registrationsById: new Map([
+      ["p1", { id: "p1", pairLabel: "Lopez / Diaz" }],
+      ["p2", { id: "p2", pairLabel: "Ruiz / Sosa" }],
+    ]),
+  };
+
+  const rows = buildCrossCategoryMatchSummary([category]);
+  assert.equal(rows[0].pairALabel, "Lopez / Diaz");
+  assert.equal(rows[0].pairBLabel, "Ruiz / Sosa");
+  assert.equal(rows[0].matchupLabel, "Lopez / Diaz vs Ruiz / Sosa");
+});
+
 test("buildCrossCategoryMatchSummary: un partido sin dia u horario cargado no entra en el resumen", () => {
   const category = {
     tournamentId: "t-1",
