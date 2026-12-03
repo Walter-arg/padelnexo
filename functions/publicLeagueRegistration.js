@@ -282,6 +282,7 @@ function buildPublicLeagueInfo(leagueId, league) {
     id: leagueId,
     nombre: normalizeString(league?.nombre, "Liga"),
     teamType: league?.teamType === "individual" ? "individual" : "pair",
+    individualSideMode: league?.individualSideMode === "libre" ? "libre" : "fijo",
     categoria: normalizeString(league?.categoria || league?.sumaLabel, "Libre"),
     modalidadCategoria: normalizeString(league?.modalidadCategoria, "libre"),
     scheduleLabel: buildScheduleLabel(league?.scheduleConfig || {}),
