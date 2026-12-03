@@ -17,6 +17,7 @@ import {
   canManageLeague,
   getLeagueById,
   isLeagueParticipant,
+  listLeagueRegistrationRequests,
 } from "../services/leaguesService";
 
 const actionPalette = {
@@ -58,6 +59,7 @@ export default function LeagueDetailScreen({ navigation, route }) {
   });
   const [isDeleteConfirmVisible, setIsDeleteConfirmVisible] = useState(false);
   const [deletingLeague, setDeletingLeague] = useState(false);
+  const [pendingRequestsCount, setPendingRequestsCount] = useState(0);
 
   useFocusEffect(
     useCallback(() => {
@@ -73,6 +75,15 @@ export default function LeagueDetailScreen({ navigation, route }) {
           }
 
           setLeague(nextLeague);
+
+          if (canManageLeague(nextLeague, userData)) {
+            const requests = await listLeagueRegistrationRequests(leagueId);
+            if (isMounted) {
+              setPendingRequestsCount(
+                requests.filter((request) => request.status === "pending").length
+              );
+            }
+          }
         } catch (error) {
           if (isMounted) {
             showFeedback(
@@ -159,6 +170,18 @@ export default function LeagueDetailScreen({ navigation, route }) {
           tone: "primary",
           onPress: () =>
             navigation.navigate("LeaguePlayers", {
+              leagueId,
+              leagueName,
+            }),
+        },
+        {
+          key: "registrationLink",
+          title: "Inscripcion online",
+          description: "Compartir el link, validar solicitudes y configurar la inscripcion.",
+          icon: "link-outline",
+          badgeCount: pendingRequestsCount,
+          onPress: () =>
+            navigation.navigate("LeagueRegistrationLink", {
               leagueId,
               leagueName,
             }),
@@ -260,6 +283,11 @@ export default function LeagueDetailScreen({ navigation, route }) {
                     style={styles.actionIconWrap}
                   >
                     <Ionicons color="#111111" name={action.icon} size={18} />
+                    {action.badgeCount ? (
+                      <View style={styles.actionBadge}>
+                        <Text style={styles.actionBadgeText}>{action.badgeCount}</Text>
+                      </View>
+                    ) : null}
                   </View>
                   <Text style={styles.actionTitle}>{action.title}</Text>
                 </Pressable>
@@ -453,7 +481,25 @@ const styles = StyleSheet.create({
     height: 34,
     justifyContent: "center",
     marginBottom: 8,
+    position: "relative",
     width: 34,
+  },
+  actionBadge: {
+    alignItems: "center",
+    backgroundColor: "#D64545",
+    borderRadius: 999,
+    justifyContent: "center",
+    minWidth: 18,
+    height: 18,
+    paddingHorizontal: 3,
+    position: "absolute",
+    right: -6,
+    top: -6,
+  },
+  actionBadgeText: {
+    color: "#FFFFFF",
+    fontSize: 10,
+    fontWeight: "900",
   },
   actionTitle: {
     color: actionPalette.accentDark,

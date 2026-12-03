@@ -6890,7 +6890,7 @@ const styles = StyleSheet.create({
     width: 210,
     height: 210,
     borderRadius: 999,
-    backgroundColor: "rgba(31,171,137,0.12)",
+    backgroundColor: "rgba(31, 111, 207, 0.12)",
   },
   backgroundOrbBottom: {
     position: "absolute",
@@ -6899,7 +6899,7 @@ const styles = StyleSheet.create({
     width: 240,
     height: 240,
     borderRadius: 999,
-    backgroundColor: "rgba(31,171,137,0.09)",
+    backgroundColor: "rgba(31, 111, 207, 0.09)",
   },
   content: {
     paddingHorizontal: 6,
