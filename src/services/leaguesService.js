@@ -14,6 +14,7 @@ import { db } from "../../services/firebaseConfig";
 import { canAccessAdminPanel } from "../config/admin";
 import { buildPublicationMercadoPagoConfig } from "./mercadoPagoConfigService";
 import { getUserId } from "../utils/getUserId";
+import { computePendingLinkEmailsLower } from "../utils/leaguePlayerEmailIndex";
 import { formatPlayerShortName, formatTeamShortLabel } from "../utils/playerDisplayName";
 
 export const LEAGUE_BRANCH_OPTIONS = [
@@ -1157,8 +1158,13 @@ export async function updateLeaguePlayers(leagueId, players = []) {
     throw new Error("No encontramos la liga para actualizar sus jugadores.");
   }
 
+  const normalizedPlayers = players.map(normalizePlayerEntry);
+
   await updateDoc(doc(db, "leagues", leagueId), {
-    players: players.map(normalizePlayerEntry),
+    players: normalizedPlayers,
+    // Indice para vincular por email (ver src/utils/leaguePlayerEmailIndex.js
+    // y punto 10): se recalcula entero a partir del array nuevo.
+    pendingLinkEmailsLower: computePendingLinkEmailsLower(normalizedPlayers),
     updatedAt: serverTimestamp(),
   });
 }

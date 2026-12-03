@@ -1,6 +1,7 @@
 const { onRequest } = require("firebase-functions/v2/https");
 
 const { admin, applyCors, getDb, handlePreflight, logger } = require("./mercadoPagoShared");
+const { buildEmailsLowerArray, computePendingLinkEmailsLower } = require("./emailLinking");
 
 // Dias en el mismo orden/formato que usa la app (DAY_LABELS en
 // src/services/leaguesService.js) para armar el label de horario de la
@@ -355,6 +356,9 @@ const submitPublicLeagueRegistration = onRequest({ invoker: "public" }, async (r
         teamType,
         notes,
         registrationSource: "public_link",
+        // Para vincular esta solicitud a una cuenta de la app cuando el
+        // jugador verifique ese mismo email (linkVerifiedEmailRegistrations.js).
+        playerEmailsLower: buildEmailsLowerArray(player1.email, player2?.email || ""),
         createdAt: admin.firestore.FieldValue.serverTimestamp(),
         createdAtMillis: Date.now(),
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -385,8 +389,14 @@ const submitPublicLeagueRegistration = onRequest({ invoker: "public" }, async (r
         newPlayers.push(buildPublicLinkPlayerEntry(player2, nextPairNumber));
       }
 
+      const nextPlayers = [...freshPlayers, ...newPlayers];
+
       transaction.update(leagueRef, {
-        players: [...freshPlayers, ...newPlayers],
+        players: nextPlayers,
+        // Indice para vincular por email (ver emailLinking.js): se recalcula
+        // entero a partir del array nuevo, nunca con arrayUnion, para que no
+        // pueda desincronizarse de los jugadores reales.
+        pendingLinkEmailsLower: computePendingLinkEmailsLower(nextPlayers),
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       });
     });
