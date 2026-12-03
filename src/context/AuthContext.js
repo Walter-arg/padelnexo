@@ -5,6 +5,7 @@ import { onAuthStateChanged } from "../../services/firebaseAuth";
 import { auth } from "../../services/firebaseConfig";
 import devLog from "../utils/devLog";
 import {
+  linkVerifiedEmailRegistrations,
   loginWithGoogleIdToken,
   loginWithAppleIdentityToken,
   loginUser,
@@ -555,10 +556,13 @@ export function AuthProvider({ children }) {
         await resendVerificationEmail();
       },
       refreshEmailVerified: async () => {
-        if (!auth.currentUser) return;
+        if (!auth.currentUser) return false;
         await auth.currentUser.reload().catch(() => {});
-        setEmailVerified(auth.currentUser.emailVerified);
+        const freshValue = auth.currentUser.emailVerified;
+        setEmailVerified(freshValue);
+        return freshValue;
       },
+      linkVerifiedEmailRegistrations,
     }),
     [emailVerified, initializing, lastLoginEmail, loading, user, userData]
   );

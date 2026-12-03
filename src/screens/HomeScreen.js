@@ -522,7 +522,17 @@ function buildTurnosHomePreview(complexes = []) {
 }
 
 export default function HomeScreen({ navigation, route }) {
-  const { user, userData, refreshUserData } = useAuth();
+  const {
+    user,
+    userData,
+    refreshUserData,
+    emailVerified,
+    resendVerificationEmail,
+    refreshEmailVerified,
+    linkVerifiedEmailRegistrations,
+  } = useAuth();
+  const [verificationBusy, setVerificationBusy] = useState(false);
+  const [verificationMessage, setVerificationMessage] = useState("");
   const [isLoginVisible, setIsLoginVisible] = useState(false);
   const [isProfileVisible, setIsProfileVisible] = useState(false);
   const [isOrganizerRequestVisible, setIsOrganizerRequestVisible] = useState(false);
@@ -774,6 +784,48 @@ export default function HomeScreen({ navigation, route }) {
 
   const handleProfileSave = (profile) => {
     setIsProfileVisible(false);
+  };
+
+  const handleResendVerification = async () => {
+    if (verificationBusy) {
+      return;
+    }
+
+    try {
+      setVerificationBusy(true);
+      setVerificationMessage("");
+      await resendVerificationEmail();
+      setVerificationMessage("Te mandamos un email. Revisa tu bandeja de entrada.");
+    } catch (error) {
+      setVerificationMessage(error?.message || "No pudimos reenviar el email.");
+    } finally {
+      setVerificationBusy(false);
+    }
+  };
+
+  const handleConfirmVerification = async () => {
+    if (verificationBusy) {
+      return;
+    }
+
+    try {
+      setVerificationBusy(true);
+      setVerificationMessage("");
+      const isVerifiedNow = await refreshEmailVerified();
+
+      if (isVerifiedNow) {
+        await linkVerifiedEmailRegistrations();
+        setVerificationMessage("Listo, ya verificaste tu email.");
+      } else {
+        setVerificationMessage(
+          "Todavia no detectamos la verificacion. Revisa tu bandeja y volve a intentar."
+        );
+      }
+    } catch (error) {
+      setVerificationMessage("No pudimos confirmar la verificacion. Intenta de nuevo.");
+    } finally {
+      setVerificationBusy(false);
+    }
   };
 
   const isOrganizerAccount = isApprovedOrganizer(currentUser);
@@ -1543,6 +1595,42 @@ export default function HomeScreen({ navigation, route }) {
             onSelectionChange={(item) => setSelectedMenuItem(item)}
           />
         </View>
+
+        {currentUser && !emailVerified ? (
+          <View style={styles.infoRow}>
+            <View style={styles.infoCard}>
+              <Text style={styles.infoLabel}>Te inscribiste por un link?</Text>
+              <Text style={styles.infoText}>
+                Verificá tu email para ver tus ligas y torneos acá.
+              </Text>
+              {verificationMessage ? (
+                <Text style={styles.verificationFeedbackText}>{verificationMessage}</Text>
+              ) : null}
+              <View style={styles.verificationButtonsRow}>
+                <Pressable
+                  disabled={verificationBusy}
+                  onPress={handleResendVerification}
+                  style={({ pressed }) => [
+                    styles.verificationButton,
+                    pressed && !verificationBusy ? styles.infoCardPressed : null,
+                  ]}
+                >
+                  <Text style={styles.verificationButtonText}>Reenviar verificación</Text>
+                </Pressable>
+                <Pressable
+                  disabled={verificationBusy}
+                  onPress={handleConfirmVerification}
+                  style={({ pressed }) => [
+                    styles.verificationButtonPrimary,
+                    pressed && !verificationBusy ? styles.infoCardPressed : null,
+                  ]}
+                >
+                  <Text style={styles.verificationButtonPrimaryText}>Ya verifiqué</Text>
+                </Pressable>
+              </View>
+            </View>
+          </View>
+        ) : null}
 
         {currentUser && profileCompletion < 100 ? (
           <View style={styles.infoRow}>
@@ -2422,6 +2510,43 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontSize: 12,
     lineHeight: 16,
+  },
+  verificationFeedbackText: {
+    color: colors.primaryDark,
+    fontSize: 11,
+    fontWeight: "700",
+    marginTop: 6,
+  },
+  verificationButtonsRow: {
+    flexDirection: "row",
+    gap: spacing.sm,
+    marginTop: spacing.sm,
+  },
+  verificationButton: {
+    alignItems: "center",
+    backgroundColor: colors.secondary,
+    borderRadius: 999,
+    flex: 1,
+    justifyContent: "center",
+    paddingVertical: 9,
+  },
+  verificationButtonText: {
+    color: colors.primaryDark,
+    fontSize: 12,
+    fontWeight: "800",
+  },
+  verificationButtonPrimary: {
+    alignItems: "center",
+    backgroundColor: colors.primary,
+    borderRadius: 999,
+    flex: 1,
+    justifyContent: "center",
+    paddingVertical: 9,
+  },
+  verificationButtonPrimaryText: {
+    color: colors.surface,
+    fontSize: 12,
+    fontWeight: "800",
   },
 });
 

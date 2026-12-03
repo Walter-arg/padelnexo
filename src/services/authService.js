@@ -121,6 +121,40 @@ export async function resendVerificationEmail() {
   }
 }
 
+const LINK_VERIFIED_EMAIL_REGISTRATIONS_URL =
+  "https://southamerica-east1-padelnexo-7e4d5.cloudfunctions.net/linkVerifiedEmailRegistrations";
+
+// Vincula las inscripciones por link (torneos y ligas) que coincidan con el
+// email YA VERIFICADO de la sesion actual (punto 10). Si el email todavia no
+// esta verificado, el servidor responde {linked: 0} sin hacer nada - es
+// seguro llamarla de mas, pensada para despues de refreshEmailVerified().
+export async function linkVerifiedEmailRegistrations() {
+  if (!auth.currentUser) {
+    return { linked: 0 };
+  }
+
+  try {
+    const idToken = await auth.currentUser.getIdToken();
+    const response = await fetch(LINK_VERIFIED_EMAIL_REGISTRATIONS_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${idToken}`,
+      },
+      body: JSON.stringify({}),
+    });
+
+    if (!response.ok) {
+      return { linked: 0 };
+    }
+
+    return await response.json().catch(() => ({ linked: 0 }));
+  } catch (error) {
+    devLog("[authService] linkVerifiedEmailRegistrations error:", error?.message);
+    return { linked: 0 };
+  }
+}
+
 export const authService = {
   login: loginUser,
   loginWithGoogleIdToken,
