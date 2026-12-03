@@ -197,7 +197,7 @@ function getReplacementPublishState(league = {}) {
   };
 }
 
-export default function LigasHubScreen({ navigation }) {
+export default function LigasHubScreen({ navigation, route }) {
   const { userData } = useAuth();
   const currentUserId = userData?.uid;
   const [query, setQuery] = useState("");
@@ -747,6 +747,28 @@ export default function LigasHubScreen({ navigation }) {
     setIndividualRegistrationSide("");
     setLeaguePendingRegistration(league);
   };
+
+  useEffect(() => {
+    const targetLeagueId = route?.params?.openLeagueId;
+
+    if (!targetLeagueId || !leaguesSource.length) {
+      return;
+    }
+
+    const targetLeague = leaguesSource.find((league) => league.id === targetLeagueId);
+
+    navigation.setParams({ openLeagueId: undefined });
+
+    if (targetLeague) {
+      handleRequestLeagueRegistration(targetLeague);
+    } else {
+      showFeedback(
+        "No encontramos la liga",
+        "El link de invitacion no corresponde a una liga disponible.",
+        "danger"
+      );
+    }
+  }, [leaguesSource, route?.params?.openLeagueId]);
 
   const handleSubmitIndividualLeagueRegistration = async () => {
     if (!leaguePendingRegistration || !["drive", "reves"].includes(individualRegistrationSide) || registrationSaving) return;

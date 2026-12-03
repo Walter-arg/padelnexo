@@ -45,6 +45,21 @@
             "BROWSABLE",
             "DEFAULT"
           ]
+        },
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "www.padelnexo.com.ar",
+              "pathPrefix": "/invitar"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
         }
       ],
       "adaptiveIcon": {
@@ -56,6 +71,9 @@
       "supportsTablet": false,
       "bundleIdentifier": "com.padelnexo.app",
       "googleServicesFile": "./GoogleService-Info.plist",
+      "associatedDomains": [
+        "applinks:www.padelnexo.com.ar"
+      ],
       "infoPlist": {
         "NSCameraUsageDescription": "PadelNexo usa la camara para subir comprobantes de pago y actualizar tu foto de perfil.",
         "NSPhotoLibraryUsageDescription": "PadelNexo accede a tus fotos para subir tu foto de perfil y comprobantes de pago.",

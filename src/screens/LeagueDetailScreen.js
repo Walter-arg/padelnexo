@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Modal, Pressable, Share, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -10,7 +10,7 @@ import BottomQuickActionsBar, {
 import FeedbackModal from "../components/FeedbackModal";
 import LeagueHeaderCard from "../components/LeagueHeaderCard";
 import SectionHeader from "../components/SectionHeader";
-import { colors, spacing } from "../config/theme";
+import { colors, leagueColors, spacing } from "../config/theme";
 import { useAuth } from "../context/AuthContext";
 import {
   archiveLeague,
@@ -123,6 +123,16 @@ export default function LeagueDetailScreen({ navigation, route }) {
       message,
       tone,
     });
+  };
+
+  const handleShareLeagueInvite = async () => {
+    try {
+      await Share.share({
+        message: `${userData?.name || userData?.nombre || "Un jugador"} te invito a jugar en ${leagueName}. Mira la liga y anotate desde la app PadelNexo: https://www.padelnexo.com.ar/invitar/${leagueId}`,
+      });
+    } catch (error) {
+      showFeedback("No pudimos compartir el link", "Intenta nuevamente en unos instantes.", "danger");
+    }
   };
 
   const organizerActionCards = [
@@ -309,6 +319,19 @@ export default function LeagueDetailScreen({ navigation, route }) {
               >
                 <Ionicons color="#111111" name="document-text-outline" size={15} />
                 <Text style={styles.rulesButtonText}>Reglas</Text>
+              </Pressable>
+            </View>
+
+            <View style={styles.inviteButtonRow}>
+              <Pressable
+                onPress={handleShareLeagueInvite}
+                style={({ pressed }) => [
+                  styles.inviteButton,
+                  pressed ? styles.inviteButtonPressed : null,
+                ]}
+              >
+                <Ionicons color={leagueColors.primaryDark} name="share-social-outline" size={15} />
+                <Text style={styles.inviteButtonText}>Invitacion a la liga y a la app</Text>
               </Pressable>
             </View>
           </>
@@ -527,6 +550,29 @@ const styles = StyleSheet.create({
   },
   rulesButtonText: {
     color: actionPalette.accentDark,
+    fontSize: 13,
+    fontWeight: "800",
+  },
+  inviteButtonRow: {
+    alignItems: "center",
+    marginTop: spacing.sm,
+  },
+  inviteButton: {
+    alignItems: "center",
+    backgroundColor: leagueColors.secondary,
+    borderColor: leagueColors.border,
+    borderRadius: 16,
+    borderWidth: 1,
+    flexDirection: "row",
+    gap: 6,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 8,
+  },
+  inviteButtonPressed: {
+    opacity: 0.85,
+  },
+  inviteButtonText: {
+    color: leagueColors.primaryDark,
     fontSize: 13,
     fontWeight: "800",
   },
