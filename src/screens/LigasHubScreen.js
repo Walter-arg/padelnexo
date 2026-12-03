@@ -4,10 +4,10 @@ import {
   Modal,
   Pressable,
   StyleSheet,
-  Text,
   TextInput,
   View,
 } from "react-native";
+import AppText from "../components/AppText";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -19,7 +19,7 @@ import FeedbackModal from "../components/FeedbackModal";
 import LeagueCard from "../components/LeagueCard";
 import SectionFilterBar from "../components/SectionFilterBar";
 import SectionHeader from "../components/SectionHeader";
-import { colors, spacing } from "../config/theme";
+import { colors, leagueColors, spacing } from "../config/theme";
 import { useAuth } from "../context/AuthContext";
 import { playerCategories } from "../data/profileOptions";
 import {
@@ -905,7 +905,7 @@ export default function LigasHubScreen({ navigation }) {
 
               return (
                 <View>
-                  <Text style={styles.modalLabel}>Sexo</Text>
+                  <AppText style={styles.modalLabel}>Sexo</AppText>
                   <View style={styles.modalRow}>
                     {SEX_FILTER_OPTIONS.map((sex) => (
                       <Pressable
@@ -913,16 +913,16 @@ export default function LigasHubScreen({ navigation }) {
                         onPress={() => setDraftSexo(sex)}
                         style={[styles.filterChip, draftSexo === sex && styles.filterChipActive]}
                       >
-                        <Text
+                        <AppText
                           style={[styles.filterChipText, draftSexo === sex && styles.filterChipTextActive]}
                         >
                           {sex}
-                        </Text>
+                        </AppText>
                       </Pressable>
                     ))}
                   </View>
 
-                  <Text style={styles.modalLabel}>Categoria</Text>
+                  <AppText style={styles.modalLabel}>Categoria</AppText>
                   <View style={styles.modalRow}>
                     {VISIBLE_PLAYER_CATEGORIES.map((category) => (
                       <Pressable
@@ -935,19 +935,19 @@ export default function LigasHubScreen({ navigation }) {
                           draftCategoria === category && styles.filterChipActive,
                         ]}
                       >
-                        <Text
+                        <AppText
                           style={[
                             styles.filterChipText,
                             draftCategoria === category && styles.filterChipTextActive,
                           ]}
                         >
                           {category}
-                        </Text>
+                        </AppText>
                       </Pressable>
                     ))}
                   </View>
 
-                  <Text style={styles.modalLabel}>Dia de juego</Text>
+                  <AppText style={styles.modalLabel}>Dia de juego</AppText>
                   <View style={styles.modalRow}>
                     {DAY_FILTER_OPTIONS.map((day) => (
                       <Pressable
@@ -955,29 +955,29 @@ export default function LigasHubScreen({ navigation }) {
                         onPress={() => setDraftDia(day.value)}
                         style={[styles.filterChip, draftDia === day.value && styles.filterChipActive]}
                       >
-                        <Text
+                        <AppText
                           style={[
                             styles.filterChipText,
                             draftDia === day.value && styles.filterChipTextActive,
                           ]}
                         >
                           {day.label}
-                        </Text>
+                        </AppText>
                       </Pressable>
                     ))}
                   </View>
 
-                  <Text style={styles.modalLabel}>Complejo</Text>
+                  <AppText style={styles.modalLabel}>Complejo</AppText>
                   <View style={styles.modalRow}>
                     <Pressable
                       onPress={() => setDraftComplejo("")}
                       style={[styles.filterChip, !draftComplejo && styles.filterChipActive]}
                     >
-                      <Text
+                      <AppText
                         style={[styles.filterChipText, !draftComplejo && styles.filterChipTextActive]}
                       >
                         Todos
-                      </Text>
+                      </AppText>
                     </Pressable>
                     {modalComplexOptions.length > 0 ? (
                       modalComplexOptions.map((option) => (
@@ -993,22 +993,22 @@ export default function LigasHubScreen({ navigation }) {
                             draftComplejo === option.value && styles.filterChipActive,
                           ]}
                         >
-                          <Text
+                          <AppText
                             style={[
                               styles.filterChipText,
                               draftComplejo === option.value && styles.filterChipTextActive,
                             ]}
                           >
                             {option.label}
-                          </Text>
+                          </AppText>
                         </Pressable>
                       ))
                     ) : (
                       <View style={styles.placeholderField}>
                         <Ionicons color={colors.muted} name="business-outline" size={16} />
-                        <Text style={styles.placeholderFieldText}>
+                        <AppText style={styles.placeholderFieldText}>
                           El selector de complejo se habilita segun las localidades activas
-                        </Text>
+                        </AppText>
                       </View>
                     )}
                   </View>
@@ -1026,7 +1026,7 @@ export default function LigasHubScreen({ navigation }) {
             ]}
           >
             <Ionicons
-              color={proximityFilter.enabled ? colors.surface : colors.primaryDark}
+              color={proximityFilter.enabled ? colors.surface : leagueColors.primaryDark}
               name="location-outline"
               size={20}
             />
@@ -1061,14 +1061,14 @@ export default function LigasHubScreen({ navigation }) {
               name={activeTab === "mine" ? "star" : "star-outline"}
               size={18}
             />
-            <Text
+            <AppText
               style={[
                 styles.favoriteInlineButtonText,
                 activeTab === "mine" && styles.favoriteInlineButtonTextActive,
               ]}
             >
               Favoritas
-            </Text>
+            </AppText>
           </Pressable>
         </View>
 
@@ -1086,7 +1086,7 @@ export default function LigasHubScreen({ navigation }) {
                 <Ionicons color={colors.surface} name="add" size={18} />
               </View>
               <View style={styles.createLeagueTextWrap}>
-                <Text style={styles.createLeagueTitle}>CREAR LIGA</Text>
+                <AppText style={styles.createLeagueTitle}>CREAR LIGA</AppText>
               </View>
               <Ionicons color={colors.surface} name="chevron-forward" size={16} />
             </Pressable>
@@ -1100,12 +1100,12 @@ export default function LigasHubScreen({ navigation }) {
               ]}
             >
               <View style={styles.myLeaguesIconWrap}>
-                <Ionicons color={colors.primaryDark} name="grid-outline" size={18} />
+                <Ionicons color={leagueColors.primaryDark} name="grid-outline" size={18} />
               </View>
               <View style={styles.createLeagueTextWrap}>
-                <Text style={styles.myLeaguesTitle}>MIS LIGAS</Text>
+                <AppText style={styles.myLeaguesTitle}>MIS LIGAS</AppText>
               </View>
-              <Ionicons color={colors.primaryDark} name="chevron-forward" size={16} />
+              <Ionicons color={leagueColors.primaryDark} name="chevron-forward" size={16} />
             </Pressable>
           </View>
         ) : (
@@ -1117,19 +1117,19 @@ export default function LigasHubScreen({ navigation }) {
             ]}
           >
             <View style={styles.playerLeaguesIconWrap}>
-              <Ionicons color={colors.primaryDark} name="tennisball-outline" size={18} />
+              <Ionicons color={leagueColors.primaryDark} name="tennisball-outline" size={18} />
             </View>
             <View style={styles.createLeagueTextWrap}>
-              <Text style={styles.playerLeaguesTitle}>MIS LIGAS</Text>
-              <Text style={styles.playerLeaguesSubtitle}>Fixture, puntajes y remplazos</Text>
+              <AppText style={styles.playerLeaguesTitle}>MIS LIGAS</AppText>
+              <AppText style={styles.playerLeaguesSubtitle}>Fixture, puntajes y remplazos</AppText>
             </View>
-            <Ionicons color={colors.primaryDark} name="chevron-forward" size={16} />
+            <Ionicons color={leagueColors.primaryDark} name="chevron-forward" size={16} />
           </Pressable>
         )}
 
         {publishedReplacementRequests.length ? (
           <View style={styles.replacementAlertBlock}>
-            <Text style={styles.replacementAlertTitle}>REMPLAZO DISPONIBLE</Text>
+            <AppText style={styles.replacementAlertTitle}>REMPLAZO DISPONIBLE</AppText>
             {publishedReplacementRequests.slice(0, 3).map((request) => {
               const alreadyPostulated = hasUserPostulated(
                 request.replacement,
@@ -1149,16 +1149,16 @@ export default function LigasHubScreen({ navigation }) {
                     <Ionicons color="#C65D00" name="alert-circle-outline" size={18} />
                   </View>
                   <View style={styles.replacementAlertCopy}>
-                    <Text numberOfLines={1} style={styles.replacementAlertLeague}>
+                    <AppText numberOfLines={1} style={styles.replacementAlertLeague}>
                       {request.league.nombre}
-                    </Text>
-                    <Text numberOfLines={1} style={styles.replacementAlertMeta}>
+                    </AppText>
+                    <AppText numberOfLines={1} style={styles.replacementAlertMeta}>
                       {[request.league.categoria, request.league.sexo].filter(Boolean).join(" - ")}
-                    </Text>
+                    </AppText>
                   </View>
-                  <Text style={styles.replacementAlertAction}>
+                  <AppText style={styles.replacementAlertAction}>
                     {alreadyPostulated ? "EN REVISION" : "VER"}
-                  </Text>
+                  </AppText>
                 </Pressable>
               );
             })}
@@ -1171,8 +1171,8 @@ export default function LigasHubScreen({ navigation }) {
           keyExtractor={(item) => item.id}
           ListEmptyComponent={
             <View style={styles.emptyCard}>
-              <Text style={styles.emptyTitle}>{emptyTitle}</Text>
-              <Text style={styles.emptyText}>{emptyText}</Text>
+              <AppText style={styles.emptyTitle}>{emptyTitle}</AppText>
+              <AppText style={styles.emptyText}>{emptyText}</AppText>
             </View>
           }
           renderItem={({ item }) => {
@@ -1289,11 +1289,11 @@ export default function LigasHubScreen({ navigation }) {
             style={styles.confirmBackdrop}
           />
           <View style={styles.locationOptionsCard}>
-            <Text style={styles.confirmTitle}>Ubicacion</Text>
-            <Text style={styles.locationOptionsSubtitle}>
+            <AppText style={styles.confirmTitle}>Ubicacion</AppText>
+            <AppText style={styles.locationOptionsSubtitle}>
               Usa tu ubicacion para priorizar las ligas mas cercanas.
-            </Text>
-            <Text style={styles.locationOptionsLabel}>Radio de busqueda</Text>
+            </AppText>
+            <AppText style={styles.locationOptionsLabel}>Radio de busqueda</AppText>
             <View style={styles.radiusOptionsRow}>
               {PROXIMITY_RADIUS_OPTIONS.map((radiusKm) => {
                 const isSelected = proximityFilter.radiusKm === radiusKm;
@@ -1312,14 +1312,14 @@ export default function LigasHubScreen({ navigation }) {
                       isSelected ? styles.radiusOptionActive : null,
                     ]}
                   >
-                    <Text
+                    <AppText
                       style={[
                         styles.radiusOptionText,
                         isSelected ? styles.radiusOptionTextActive : null,
                       ]}
                     >
                       {radiusKm} km
-                    </Text>
+                    </AppText>
                   </Pressable>
                 );
               })}
@@ -1332,12 +1332,12 @@ export default function LigasHubScreen({ navigation }) {
                 locatingUser ? styles.locationButtonDisabled : null,
               ]}
             >
-              <Text style={styles.locationPrimaryButtonText}>
+              <AppText style={styles.locationPrimaryButtonText}>
                 {locatingUser ? "BUSCANDO..." : "USAR MI UBICACION"}
-              </Text>
+              </AppText>
             </Pressable>
             <Pressable onPress={handleDisableProximityFilter} style={styles.locationSecondaryButton}>
-              <Text style={styles.locationSecondaryButtonText}>VOLVER A LOCALIDAD</Text>
+              <AppText style={styles.locationSecondaryButtonText}>VOLVER A LOCALIDAD</AppText>
             </Pressable>
           </View>
         </View>
@@ -1367,12 +1367,12 @@ export default function LigasHubScreen({ navigation }) {
             style={styles.confirmBackdrop}
           />
           <View style={styles.confirmCard}>
-            <Text style={styles.confirmTitle}>Eliminar liga</Text>
-            <Text style={styles.confirmMessage}>
+            <AppText style={styles.confirmTitle}>Eliminar liga</AppText>
+            <AppText style={styles.confirmMessage}>
               {leaguePendingDelete
                 ? `Vas a eliminar ${leaguePendingDelete.nombre}. Esta accion es irreversible.`
                 : ""}
-            </Text>
+            </AppText>
             <View style={styles.confirmActions}>
               <Pressable
                 disabled={deletingLeague}
@@ -1384,7 +1384,7 @@ export default function LigasHubScreen({ navigation }) {
                   deletingLeague ? styles.confirmButtonDisabled : null,
                 ]}
               >
-                <Text style={styles.confirmButtonSecondaryText}>Cancelar</Text>
+                <AppText style={styles.confirmButtonSecondaryText}>Cancelar</AppText>
               </Pressable>
               <Pressable
                 disabled={deletingLeague}
@@ -1396,9 +1396,9 @@ export default function LigasHubScreen({ navigation }) {
                   deletingLeague ? styles.confirmButtonDisabled : null,
                 ]}
               >
-                <Text style={styles.confirmButtonDangerText}>
+                <AppText style={styles.confirmButtonDangerText}>
                   {deletingLeague ? "Eliminando..." : "Eliminar"}
-                </Text>
+                </AppText>
               </Pressable>
             </View>
           </View>
@@ -1418,27 +1418,27 @@ export default function LigasHubScreen({ navigation }) {
           <View style={styles.confirmCard}>
             {leaguePendingRegistration?.teamType === "individual" ? (
               <>
-                <Text style={styles.confirmTitle}>Elegir lado</Text>
-                <Text style={styles.confirmMessage}>Selecciona el lado en el que jugas para inscribirte.</Text>
+                <AppText style={styles.confirmTitle}>Elegir lado</AppText>
+                <AppText style={styles.confirmMessage}>Selecciona el lado en el que jugas para inscribirte.</AppText>
                 <View style={styles.confirmActions}>
                   {[{ value: "drive", label: "Drive" }, { value: "reves", label: "Revés" }].map((side) => (
                     <Pressable key={side.value} onPress={() => setIndividualRegistrationSide(side.value)} style={[styles.confirmButton, individualRegistrationSide === side.value ? styles.confirmButtonSelected : styles.confirmButtonSecondary]}>
-                      <Text style={individualRegistrationSide === side.value ? styles.confirmButtonSelectedText : styles.confirmButtonSecondaryText}>{side.label}</Text>
+                      <AppText style={individualRegistrationSide === side.value ? styles.confirmButtonSelectedText : styles.confirmButtonSecondaryText}>{side.label}</AppText>
                     </Pressable>
                   ))}
                 </View>
                 <View style={styles.confirmActions}>
-                  <Pressable disabled={registrationSaving} onPress={() => setLeaguePendingRegistration(null)} style={[styles.confirmButton, styles.confirmButtonSecondary]}><Text style={styles.confirmButtonSecondaryText}>Cancelar</Text></Pressable>
-                  <Pressable disabled={registrationSaving || !individualRegistrationSide} onPress={handleSubmitIndividualLeagueRegistration} style={[styles.confirmButton, styles.confirmButtonSecondary, !individualRegistrationSide ? styles.confirmButtonDisabled : null]}><Text style={styles.confirmButtonSecondaryText}>{registrationSaving ? "Enviando..." : "Inscribirme"}</Text></Pressable>
+                  <Pressable disabled={registrationSaving} onPress={() => setLeaguePendingRegistration(null)} style={[styles.confirmButton, styles.confirmButtonSecondary]}><AppText style={styles.confirmButtonSecondaryText}>Cancelar</AppText></Pressable>
+                  <Pressable disabled={registrationSaving || !individualRegistrationSide} onPress={handleSubmitIndividualLeagueRegistration} style={[styles.confirmButton, styles.confirmButtonSecondary, !individualRegistrationSide ? styles.confirmButtonDisabled : null]}><AppText style={styles.confirmButtonSecondaryText}>{registrationSaving ? "Enviando..." : "Inscribirme"}</AppText></Pressable>
                 </View>
               </>
             ) : <>
-            <Text style={styles.confirmTitle}>Elegir pareja</Text>
-            <Text style={styles.confirmMessage}>
+            <AppText style={styles.confirmTitle}>Elegir pareja</AppText>
+            <AppText style={styles.confirmMessage}>
               Selecciona quien recibira la invitacion para jugar esta liga.
-            </Text>
+            </AppText>
             {partnerPickerLoading ? (
-              <Text style={styles.confirmMessage}>Cargando jugadores...</Text>
+              <AppText style={styles.confirmMessage}>Cargando jugadores...</AppText>
             ) : (
               <>
                 <TextInput
@@ -1453,7 +1453,7 @@ export default function LigasHubScreen({ navigation }) {
                   data={partnerPickerFilteredPlayers}
                   keyExtractor={(item) => item.id}
                   ListEmptyComponent={
-                    <Text style={styles.partnerPickerEmpty}>No encontramos jugadores.</Text>
+                    <AppText style={styles.partnerPickerEmpty}>No encontramos jugadores.</AppText>
                   }
                   style={styles.partnerPickerList}
                   renderItem={({ item }) => (
@@ -1465,12 +1465,12 @@ export default function LigasHubScreen({ navigation }) {
                         pressed && !registrationSaving ? styles.confirmButtonPressed : null,
                       ]}
                     >
-                      <Text style={styles.partnerPickerName}>
+                      <AppText style={styles.partnerPickerName}>
                         {[item.nombre, item.apellido].filter(Boolean).join(" ") || "Jugador"}
-                      </Text>
-                      <Text style={styles.partnerPickerMeta}>
+                      </AppText>
+                      <AppText style={styles.partnerPickerMeta}>
                         {[item.categoria, item.sexo].filter(Boolean).join(" - ")}
-                      </Text>
+                      </AppText>
                     </Pressable>
                   )}
                 />
@@ -1492,20 +1492,20 @@ export default function LigasHubScreen({ navigation }) {
             style={styles.confirmBackdrop}
           />
           <View style={styles.replacementDetailCard}>
-            <Text style={styles.confirmTitle}>REMPLAZO DISPONIBLE</Text>
+            <AppText style={styles.confirmTitle}>REMPLAZO DISPONIBLE</AppText>
             {selectedReplacementRequest ? (
               <>
                 <LeagueCard league={selectedReplacementRequest.league} showProgressStatus />
                 <View style={styles.replacementDetailInfo}>
-                  <Text style={styles.replacementDetailText}>
+                  <AppText style={styles.replacementDetailText}>
                     Titular: {formatPlayerShortName(selectedReplacementRequest.replacement?.titular)}
-                  </Text>
-                  <Text style={styles.replacementDetailText}>
+                  </AppText>
+                  <AppText style={styles.replacementDetailText}>
                     {selectedReplacementRequest.round?.title || "Fecha"} -{" "}
                     {selectedReplacementRequest.match?.timeSlot ||
                       selectedReplacementRequest.round?.scheduleLabel ||
                       "Horario a definir"}
-                  </Text>
+                  </AppText>
                 </View>
                 <Pressable
                   disabled={
@@ -1528,7 +1528,7 @@ export default function LigasHubScreen({ navigation }) {
                     pressed ? styles.confirmButtonPressed : null,
                   ]}
                 >
-                  <Text style={styles.replacementPostulateButtonText}>
+                  <AppText style={styles.replacementPostulateButtonText}>
                     {isLeagueParticipant(selectedReplacementRequest.league, userData)
                       ? "NO DISPONIBLE"
                       : hasUserPostulated(
@@ -1539,7 +1539,7 @@ export default function LigasHubScreen({ navigation }) {
                       : submittingReplacementId === selectedReplacementRequest.id
                       ? "ENVIANDO..."
                       : "POSTULARME"}
-                  </Text>
+                  </AppText>
                 </Pressable>
               </>
             ) : null}
@@ -1605,12 +1605,12 @@ const styles = StyleSheet.create({
   locationActionButton: {
     alignItems: "center",
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 14,
     borderWidth: 1,
     height: 38,
     justifyContent: "center",
-    shadowColor: colors.shadow,
+    shadowColor: leagueColors.shadow,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.02,
     shadowRadius: 8,
@@ -1618,16 +1618,16 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   locationActionButtonActive: {
-    backgroundColor: colors.primaryDark,
-    borderColor: colors.primaryDark,
+    backgroundColor: leagueColors.primaryDark,
+    borderColor: leagueColors.primaryDark,
   },
   searchWrap: {
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 999,
     borderWidth: 1,
     flex: 1,
-    shadowColor: colors.shadow,
+    shadowColor: leagueColors.shadow,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.08,
     shadowRadius: 14,
@@ -1651,7 +1651,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     minHeight: 48,
     paddingHorizontal: 14,
-    shadowColor: colors.shadow,
+    shadowColor: leagueColors.shadow,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.08,
     shadowRadius: 14,
@@ -1667,7 +1667,7 @@ const styles = StyleSheet.create({
   favoriteInlineButtonText: {
     color: "#12745E",
     fontSize: 13,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     marginLeft: 6,
   },
   favoriteInlineButtonTextActive: {
@@ -1684,14 +1684,14 @@ const styles = StyleSheet.create({
   },
   createLeagueButton: {
     alignItems: "center",
-    backgroundColor: colors.primaryDark,
+    backgroundColor: leagueColors.primaryDark,
     borderRadius: 18,
     flexDirection: "row",
     justifyContent: "space-between",
     marginTop: spacing.sm,
     paddingHorizontal: spacing.md,
     paddingVertical: 9,
-    shadowColor: colors.shadow,
+    shadowColor: leagueColors.shadow,
     shadowOffset: { width: 0, height: 12 },
     shadowOpacity: 0.14,
     shadowRadius: 16,
@@ -1700,14 +1700,14 @@ const styles = StyleSheet.create({
   myLeaguesButton: {
     alignItems: "center",
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 18,
     borderWidth: 1,
     flexDirection: "row",
     justifyContent: "space-between",
     paddingHorizontal: spacing.md,
     paddingVertical: 9,
-    shadowColor: colors.shadow,
+    shadowColor: leagueColors.shadow,
     shadowOffset: { width: 0, height: 12 },
     shadowOpacity: 0.1,
     shadowRadius: 16,
@@ -1724,7 +1724,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
     paddingHorizontal: spacing.md,
     paddingVertical: 9,
-    shadowColor: colors.shadow,
+    shadowColor: leagueColors.shadow,
     shadowOffset: { width: 0, height: 12 },
     shadowOpacity: 0.1,
     shadowRadius: 16,
@@ -1772,23 +1772,23 @@ const styles = StyleSheet.create({
   createLeagueTitle: {
     color: colors.surface,
     fontSize: 15,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   myLeaguesTitle: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
     fontSize: 15,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   playerLeaguesTitle: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
     fontSize: 15,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textAlign: "center",
   },
   playerLeaguesSubtitle: {
     color: colors.muted,
     fontSize: 10,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     marginTop: 1,
     textAlign: "center",
   },
@@ -1807,7 +1807,7 @@ const styles = StyleSheet.create({
   replacementAlertTitle: {
     color: "#C65D00",
     fontSize: 12,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     marginBottom: 6,
     textAlign: "center",
   },
@@ -1840,23 +1840,23 @@ const styles = StyleSheet.create({
   replacementAlertLeague: {
     color: colors.text,
     fontSize: 13,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
   },
   replacementAlertMeta: {
     color: colors.muted,
     fontSize: 11,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     marginTop: 2,
   },
   replacementAlertAction: {
     color: "#C65D00",
     fontSize: 11,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
   },
   emptyCard: {
     alignItems: "center",
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 20,
     borderWidth: 1,
     marginTop: spacing.md,
@@ -1865,7 +1865,7 @@ const styles = StyleSheet.create({
   emptyTitle: {
     color: colors.text,
     fontSize: 18,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     textAlign: "center",
   },
   emptyText: {
@@ -1878,7 +1878,7 @@ const styles = StyleSheet.create({
   modalLabel: {
     color: colors.muted,
     fontSize: 12,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     marginBottom: spacing.xs,
     marginTop: spacing.xs,
     textTransform: "uppercase",
@@ -1891,28 +1891,28 @@ const styles = StyleSheet.create({
   },
   filterChip: {
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 999,
     borderWidth: 1,
     paddingHorizontal: spacing.sm,
     paddingVertical: 8,
   },
   filterChipActive: {
-    backgroundColor: colors.secondary,
-    borderColor: colors.primaryLight,
+    backgroundColor: leagueColors.secondary,
+    borderColor: leagueColors.primaryLight,
   },
   filterChipText: {
     color: colors.muted,
     fontSize: 13,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
   },
   filterChipTextActive: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
   },
   placeholderField: {
     alignItems: "center",
     backgroundColor: "#F7FBF9",
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 18,
     borderWidth: 1,
     flexDirection: "row",
@@ -1924,7 +1924,7 @@ const styles = StyleSheet.create({
     color: colors.muted,
     flex: 1,
     fontSize: 13,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     marginLeft: spacing.sm,
   },
   confirmOverlay: {
@@ -1939,7 +1939,7 @@ const styles = StyleSheet.create({
   },
   confirmCard: {
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 24,
     borderWidth: 1,
     padding: spacing.lg,
@@ -1947,7 +1947,7 @@ const styles = StyleSheet.create({
   },
   locationOptionsCard: {
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 24,
     borderWidth: 1,
     gap: spacing.sm,
@@ -1957,14 +1957,14 @@ const styles = StyleSheet.create({
   locationOptionsSubtitle: {
     color: colors.muted,
     fontSize: 13,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     lineHeight: 18,
     textAlign: "center",
   },
   locationOptionsLabel: {
     color: colors.text,
     fontSize: 12,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
     textAlign: "center",
     textTransform: "uppercase",
   },
@@ -1975,7 +1975,7 @@ const styles = StyleSheet.create({
   radiusOption: {
     alignItems: "center",
     backgroundColor: "#F2F6F4",
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 999,
     borderWidth: 1,
     flex: 1,
@@ -1984,19 +1984,19 @@ const styles = StyleSheet.create({
   },
   radiusOptionActive: {
     backgroundColor: "#E1F7EC",
-    borderColor: colors.primary,
+    borderColor: leagueColors.primary,
   },
   radiusOptionText: {
     color: colors.muted,
     fontSize: 12,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
   },
   radiusOptionTextActive: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
   },
   locationPrimaryButton: {
     alignItems: "center",
-    backgroundColor: colors.primaryDark,
+    backgroundColor: leagueColors.primaryDark,
     borderRadius: 16,
     justifyContent: "center",
     minHeight: 44,
@@ -2004,12 +2004,12 @@ const styles = StyleSheet.create({
   locationPrimaryButtonText: {
     color: colors.surface,
     fontSize: 13,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
   },
   locationSecondaryButton: {
     alignItems: "center",
     backgroundColor: colors.surfaceAlt,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 16,
     borderWidth: 1,
     justifyContent: "center",
@@ -2018,14 +2018,14 @@ const styles = StyleSheet.create({
   locationSecondaryButtonText: {
     color: colors.text,
     fontSize: 12,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
   },
   locationButtonDisabled: {
     opacity: 0.65,
   },
   replacementDetailCard: {
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 24,
     borderWidth: 1,
     maxHeight: "86%",
@@ -2043,13 +2043,13 @@ const styles = StyleSheet.create({
   replacementDetailText: {
     color: colors.text,
     fontSize: 13,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     lineHeight: 19,
     textAlign: "center",
   },
   replacementPostulateButton: {
     alignItems: "center",
-    backgroundColor: colors.primary,
+    backgroundColor: leagueColors.primary,
     borderRadius: 16,
     justifyContent: "center",
     marginTop: spacing.md,
@@ -2061,12 +2061,12 @@ const styles = StyleSheet.create({
   replacementPostulateButtonText: {
     color: colors.surface,
     fontSize: 14,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
   },
   confirmTitle: {
     color: colors.text,
     fontSize: 22,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     textAlign: "center",
   },
   confirmMessage: {
@@ -2091,16 +2091,16 @@ const styles = StyleSheet.create({
   },
   confirmButtonSecondary: {
     backgroundColor: colors.surfaceAlt,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderWidth: 1,
   },
   confirmButtonSelected: {
-    backgroundColor: colors.primaryDark,
+    backgroundColor: leagueColors.primaryDark,
   },
   confirmButtonSelectedText: {
     color: colors.surface,
     fontSize: 15,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   confirmButtonDanger: {
     backgroundColor: colors.danger,
@@ -2108,12 +2108,12 @@ const styles = StyleSheet.create({
   confirmButtonSecondaryText: {
     color: colors.text,
     fontSize: 15,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   confirmButtonDangerText: {
     color: colors.surface,
     fontSize: 15,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   confirmButtonPressed: {
     opacity: 0.9,
@@ -2123,12 +2123,12 @@ const styles = StyleSheet.create({
   },
   partnerPickerSearchInput: {
     backgroundColor: colors.surfaceAlt,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 12,
     borderWidth: 1,
     color: colors.text,
     fontSize: 14,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     marginTop: spacing.sm,
     paddingHorizontal: spacing.md,
     paddingVertical: 10,
@@ -2140,13 +2140,13 @@ const styles = StyleSheet.create({
   partnerPickerEmpty: {
     color: colors.muted,
     fontSize: 13,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     paddingVertical: spacing.md,
     textAlign: "center",
   },
   partnerPickerRow: {
     backgroundColor: "#F7FCFA",
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 12,
     borderWidth: 1,
     marginBottom: 8,
@@ -2156,12 +2156,12 @@ const styles = StyleSheet.create({
   partnerPickerName: {
     color: colors.text,
     fontSize: 14,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
   },
   partnerPickerMeta: {
     color: colors.muted,
     fontSize: 12,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     marginTop: 2,
   },
 });

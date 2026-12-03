@@ -1,6 +1,7 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
-import { colors, spacing } from "../config/theme";
+import AppText from "./AppText";
+import { spacing } from "../config/theme";
 
 export default function LeagueSuspensionNotice({ notice = null, compact = false }) {
   if (!notice) {
@@ -9,9 +10,9 @@ export default function LeagueSuspensionNotice({ notice = null, compact = false 
 
   return (
     <View style={[styles.wrap, compact ? styles.wrapCompact : null]}>
-      <Text style={[styles.text, compact ? styles.textCompact : null]} numberOfLines={compact ? 1 : 2}>
+      <AppText style={[styles.text, compact ? styles.textCompact : null]} numberOfLines={compact ? 1 : 2}>
         {notice.label || "LIGA SUSPENDIDA"}
-      </Text>
+      </AppText>
     </View>
   );
 }
@@ -35,8 +36,8 @@ const styles = StyleSheet.create({
   text: {
     color: "#B51F1F",
     flexShrink: 1,
+    fontFamily: "Inter_900Black",
     fontSize: 12,
-    fontWeight: "900",
     letterSpacing: 0.4,
     textAlign: "center",
   },

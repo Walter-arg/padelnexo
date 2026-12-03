@@ -7,10 +7,10 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   TextInput,
   View,
 } from "react-native";
+import AppText from "../components/AppText";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { Ionicons } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -23,7 +23,7 @@ import OrganizerRequestModal from "../components/OrganizerRequestModal";
 import SectionHeader from "../components/SectionHeader";
 import SelectField from "../components/SelectField";
 import { canAccessAdminPanel } from "../config/admin";
-import { colors, spacing } from "../config/theme";
+import { colors, leagueColors, spacing } from "../config/theme";
 import { useAuth } from "../context/AuthContext";
 import {
   buildLeagueCategoryLabel,
@@ -286,15 +286,15 @@ function ChipGroup({ onChange, options, value, wrapStyle }) {
                 style={styles.chipIcon}
               />
             ) : null}
-            <Text style={[styles.chipText, isActive && styles.chipTextActive]}>
+            <AppText style={[styles.chipText, isActive && styles.chipTextActive]}>
               {option.label}
-            </Text>
+            </AppText>
             {option.description ? (
-              <Text
+              <AppText
                 style={[styles.chipDescription, isActive && styles.chipDescriptionActive]}
               >
                 {option.description}
-              </Text>
+              </AppText>
             ) : null}
           </Pressable>
         );
@@ -314,9 +314,9 @@ function SegmentedControl({ onChange, options, value }) {
             onPress={() => onChange(option.value)}
             style={[styles.segmentedOption, isActive && styles.segmentedOptionActive]}
           >
-            <Text style={[styles.segmentedText, isActive && styles.segmentedTextActive]}>
+            <AppText style={[styles.segmentedText, isActive && styles.segmentedTextActive]}>
               {option.label}
-            </Text>
+            </AppText>
           </Pressable>
         );
       })}
@@ -336,13 +336,13 @@ function RadioCardGroup({ onChange, options, value }) {
             style={[styles.radioCard, isActive && styles.radioCardActive]}
           >
             <View style={styles.radioCardContent}>
-              <Text style={[styles.radioCardLabel, isActive && styles.radioCardLabelActive]}>
+              <AppText style={[styles.radioCardLabel, isActive && styles.radioCardLabelActive]}>
                 {option.label}
-              </Text>
+              </AppText>
               {option.description ? (
-                <Text style={[styles.radioCardDesc, isActive && styles.radioCardDescActive]}>
+                <AppText style={[styles.radioCardDesc, isActive && styles.radioCardDescActive]}>
                   {option.description}
-                </Text>
+                </AppText>
               ) : null}
             </View>
             <View style={[styles.radioCardDot, isActive && styles.radioCardDotActive]}>
@@ -409,9 +409,9 @@ function InlineNumberField({
 }) {
   return (
     <View style={[styles.inlineFieldRow, rowStyle]}>
-      <Text numberOfLines={labelNumberOfLines} style={[styles.inlineFieldLabel, labelStyle]}>
+      <AppText numberOfLines={labelNumberOfLines} style={[styles.inlineFieldLabel, labelStyle]}>
         {label}
-      </Text>
+      </AppText>
       {rightContent ? <View style={styles.inlineRightGroup}>{rightContent}</View> : null}
       <View
         style={[
@@ -1158,8 +1158,8 @@ export default function CreateLeagueScreen({ navigation, route }) {
 
         <View style={styles.content}>
           <View style={styles.heroCard}>
-            <Text style={styles.heroTitle}>Acceso restringido</Text>
-            <Text style={styles.heroText}>{getOrganizerRestrictionMessage(userData)}</Text>
+            <AppText style={styles.heroTitle}>Acceso restringido</AppText>
+            <AppText style={styles.heroText}>{getOrganizerRestrictionMessage(userData)}</AppText>
           </View>
         </View>
       </SafeAreaView>
@@ -1177,8 +1177,8 @@ export default function CreateLeagueScreen({ navigation, route }) {
 
       {loadingLeague ? (
         <View style={styles.loaderWrap}>
-          <ActivityIndicator color={colors.primaryDark} />
-          <Text style={styles.loaderText}>Cargando datos de la liga...</Text>
+          <ActivityIndicator color={leagueColors.primaryDark} />
+          <AppText style={styles.loaderText}>Cargando datos de la liga...</AppText>
         </View>
       ) : (
       <KeyboardAvoidingView
@@ -1221,10 +1221,10 @@ export default function CreateLeagueScreen({ navigation, route }) {
                 ]}
               >
                 <View style={styles.requestComplexIcon}>
-                  <Ionicons color={colors.primaryDark} name="add" size={16} />
+                  <Ionicons color={leagueColors.primaryDark} name="add" size={16} />
                 </View>
                 <View style={styles.requestComplexCopy}>
-                  <Text style={styles.requestComplexTitle}>Agregar complejo</Text>
+                  <AppText style={styles.requestComplexTitle}>Agregar complejo</AppText>
                 </View>
               </Pressable>
             )}
@@ -1234,7 +1234,7 @@ export default function CreateLeagueScreen({ navigation, route }) {
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.sectionTitleCentered}>Tipo de liga</Text>
+          <AppText style={styles.sectionTitleCentered}>Tipo de liga</AppText>
           <SegmentedControl
             onChange={(value) =>
               setForm((current) => ({
@@ -1254,7 +1254,7 @@ export default function CreateLeagueScreen({ navigation, route }) {
 
           {form.teamType === "individual" ? (
             <>
-              <Text style={styles.chipGroupLabel}>Posicion de juego</Text>
+              <AppText style={styles.chipGroupLabel}>Posicion de juego</AppText>
               <SegmentedControl
                 onChange={(value) => updateField("individualSideMode", value)}
                 options={INDIVIDUAL_SIDE_MODE_OPTIONS_DISPLAY}
@@ -1263,14 +1263,14 @@ export default function CreateLeagueScreen({ navigation, route }) {
             </>
           ) : null}
 
-          <Text style={styles.chipGroupLabel}>Generos</Text>
+          <AppText style={styles.chipGroupLabel}>Generos</AppText>
           <SegmentedControl
             onChange={(value) => updateField("branch", value)}
             options={BRANCH_OPTIONS_DISPLAY}
             value={form.branch}
           />
 
-          <Text style={styles.chipGroupLabel}>Modalidad de categoria</Text>
+          <AppText style={styles.chipGroupLabel}>Modalidad de categoria</AppText>
           <RadioCardGroup
             onChange={(value) =>
               setForm((current) => ({
@@ -1348,9 +1348,9 @@ export default function CreateLeagueScreen({ navigation, route }) {
                   />
                 </View>
               ) : (
-                <Text style={styles.helperInlineText}>
+                <AppText style={styles.helperInlineText}>
                   En suma libre solo elegis la suma objetivo.
-                </Text>
+                </AppText>
               )}
             </View>
           ) : null}
@@ -1359,7 +1359,7 @@ export default function CreateLeagueScreen({ navigation, route }) {
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.sectionTitleCentered}>Dia y horarios de juego</Text>
+          <AppText style={styles.sectionTitleCentered}>Dia y horarios de juego</AppText>
           <ChipGroup
             onChange={(value) =>
               setForm((current) => ({
@@ -1374,7 +1374,7 @@ export default function CreateLeagueScreen({ navigation, route }) {
 
           {form.matchDayMode === "fixed_day" ? (
             <>
-              <Text style={styles.subsectionLabel}>Dia fijo de la semana</Text>
+              <AppText style={styles.subsectionLabel}>Dia fijo de la semana</AppText>
               <ChipGroup
                 onChange={(value) => updateField("matchDay", value)}
                 options={MATCH_DAY_OPTIONS}
@@ -1383,16 +1383,16 @@ export default function CreateLeagueScreen({ navigation, route }) {
               />
             </>
           ) : (
-            <Text style={styles.helperInlineText}>
+            <AppText style={styles.helperInlineText}>
               Cada fecha se coordina con la contra durante la semana en curso.
-            </Text>
+            </AppText>
           )}
 
           <View style={styles.scheduleHeaderRow}>
-            <Text style={styles.subsectionLabel}>
+            <AppText style={styles.subsectionLabel}>
               Horarios posibles
               {form.matchDayMode === "weekly_coordination" ? " (opcional)" : ""}
-            </Text>
+            </AppText>
             {form.matchTimeSlots.length < 4 ? (
               <Pressable
                 onPress={addTimeSlot}
@@ -1401,8 +1401,8 @@ export default function CreateLeagueScreen({ navigation, route }) {
                   pressed ? styles.additionalButtonPressed : null,
                 ]}
               >
-                <Ionicons color={colors.primaryDark} name="add" size={15} />
-                <Text style={styles.addSlotButtonText}>Agregar horario</Text>
+                <Ionicons color={leagueColors.primaryDark} name="add" size={15} />
+                <AppText style={styles.addSlotButtonText}>Agregar horario</AppText>
               </Pressable>
             ) : null}
           </View>
@@ -1410,9 +1410,9 @@ export default function CreateLeagueScreen({ navigation, route }) {
           {form.matchTimeSlots.map((slot, index) => (
             <View key={`slot-${index}`} style={styles.scheduleSlotRow}>
               <View style={[styles.wrapperField, styles.scheduleSlotInput]}>
-                <Text style={[styles.centeredFieldLabel, !index ? null : styles.hiddenFieldLabel]}>
+                <AppText style={[styles.centeredFieldLabel, !index ? null : styles.hiddenFieldLabel]}>
                   Horario
-                </Text>
+                </AppText>
                 <Pressable
                   onPress={() => openTimePicker(index)}
                   style={({ pressed }) => [
@@ -1420,10 +1420,10 @@ export default function CreateLeagueScreen({ navigation, route }) {
                     pressed ? styles.additionalButtonPressed : null,
                   ]}
                 >
-                  <Text style={[styles.scheduleTimeButtonText, !slot ? styles.scheduleTimePlaceholder : null]}>
+                  <AppText style={[styles.scheduleTimeButtonText, !slot ? styles.scheduleTimePlaceholder : null]}>
                     {slot || "Selecciona un horario"}
-                  </Text>
-                  <Ionicons color={colors.primaryDark} name="time-outline" size={18} />
+                  </AppText>
+                  <Ionicons color={leagueColors.primaryDark} name="time-outline" size={18} />
                 </Pressable>
               </View>
               <Pressable
@@ -1445,20 +1445,20 @@ export default function CreateLeagueScreen({ navigation, route }) {
           ))}
 
           {form.matchTimeSlots.length === 0 ? (
-            <Text style={styles.scheduleHelperText}>
+            <AppText style={styles.scheduleHelperText}>
               No cargaste ningun horario fijo: cada fecha se va a coordinar directamente con la
               contra.
-            </Text>
+            </AppText>
           ) : (
-            <Text style={styles.scheduleHelperText}>
+            <AppText style={styles.scheduleHelperText}>
               Puedes cargar entre 1 y 4 horarios. Ejemplos validos: 18:00, 19:30, 21:00.
-            </Text>
+            </AppText>
           )}
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.sectionTitleCentered}>Duracion de la liga</Text>
-          <Text style={styles.subsectionLabel}>Formato del fixture</Text>
+          <AppText style={styles.sectionTitleCentered}>Duracion de la liga</AppText>
+          <AppText style={styles.subsectionLabel}>Formato del fixture</AppText>
           <ChipGroup
             onChange={updateFixtureRoundMode}
             options={FIXTURE_ROUND_MODE_OPTIONS}
@@ -1466,11 +1466,11 @@ export default function CreateLeagueScreen({ navigation, route }) {
             wrapStyle={styles.secondaryChipGroup}
           />
           <View style={styles.compactInlineFieldRow}>
-            <Text style={styles.compactInlineFieldLabel}>
+            <AppText style={styles.compactInlineFieldLabel}>
               {form.teamType === "pair"
                 ? "Parejas estimadas (opcional)"
                 : "Jugadores estimados (opcional)"}
-            </Text>
+            </AppText>
             <TextInput
               inputAccessoryViewID={
                 Platform.OS === "ios" ? NUMERIC_KEYBOARD_ACCESSORY_ID : undefined
@@ -1485,7 +1485,7 @@ export default function CreateLeagueScreen({ navigation, route }) {
             />
           </View>
           <View style={styles.compactInlineFieldRow}>
-            <Text style={styles.compactInlineFieldLabel}>Cantidad de fechas recomendadas</Text>
+            <AppText style={styles.compactInlineFieldLabel}>Cantidad de fechas recomendadas</AppText>
             <TextInput
               inputAccessoryViewID={
                 Platform.OS === "ios" ? NUMERIC_KEYBOARD_ACCESSORY_ID : undefined
@@ -1499,14 +1499,14 @@ export default function CreateLeagueScreen({ navigation, route }) {
               value={form.fixtureDatesCount}
             />
           </View>
-          <Text style={styles.helperInlineText}>
+          <AppText style={styles.helperInlineText}>
             El numero de parejas es estimado y opcional. Las fechas se calculan automaticamente, podas ajustarlas antes de guardar.
-          </Text>
+          </AppText>
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.sectionTitleCentered}>Valores de la liga</Text>
-          <Text style={styles.subsectionLabel}>Inscripcion inicial</Text>
+          <AppText style={styles.sectionTitleCentered}>Valores de la liga</AppText>
+          <AppText style={styles.subsectionLabel}>Inscripcion inicial</AppText>
           <ChipGroup
             onChange={(value) =>
               setForm((current) => ({
@@ -1522,7 +1522,7 @@ export default function CreateLeagueScreen({ navigation, route }) {
 
           {form.registrationFeeMode === "yes" ? (
             <View style={styles.compactInlineFieldRow}>
-              <Text style={styles.compactInlineFieldLabel}>Monto de inscripcion</Text>
+              <AppText style={styles.compactInlineFieldLabel}>Monto de inscripcion</AppText>
               <TextInput
                 inputAccessoryViewID={
                   Platform.OS === "ios" ? NUMERIC_KEYBOARD_ACCESSORY_ID : undefined
@@ -1538,7 +1538,7 @@ export default function CreateLeagueScreen({ navigation, route }) {
           ) : null}
 
           <View style={styles.compactInlineFieldRow}>
-            <Text style={styles.compactInlineFieldLabel}>Precio por fecha por jugador</Text>
+            <AppText style={styles.compactInlineFieldLabel}>Precio por fecha por jugador</AppText>
             <TextInput
               inputAccessoryViewID={
                 Platform.OS === "ios" ? NUMERIC_KEYBOARD_ACCESSORY_ID : undefined
@@ -1551,30 +1551,30 @@ export default function CreateLeagueScreen({ navigation, route }) {
               value={form.roundPricePerPlayer}
             />
           </View>
-          <Text style={styles.helperInlineText}>
+          <AppText style={styles.helperInlineText}>
             {isEditing
               ? isUsingDefaultRoundPrice
                 ? "Este valor viene de Finanzas. Si lo modificas aca, se aplicara solo a esta liga."
                 : "Estos importes se aplican solo a esta liga y no modifican tus valores predeterminados."
               : "Estos importes se guardan como predeterminados para tus proximas ligas."}
-          </Text>
+          </AppText>
 
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.sectionTitleCentered}>Inscripciones</Text>
-          <Text style={styles.subsectionLabel}>Aprobar inscripciones manualmente</Text>
+          <AppText style={styles.sectionTitleCentered}>Inscripciones</AppText>
+          <AppText style={styles.subsectionLabel}>Aprobar inscripciones manualmente</AppText>
           <ChipGroup
             onChange={(value) => updateField("manualApprovalMode", value)}
             options={MANUAL_APPROVAL_OPTIONS}
             value={form.manualApprovalMode}
             wrapStyle={styles.secondaryChipGroup}
           />
-          <Text style={styles.helperInlineText}>
+          <AppText style={styles.helperInlineText}>
             {form.manualApprovalMode === "no"
               ? "Las inscripciones por el link publico se cargan directo, sin que las revises."
               : "Vos aceptas o rechazas cada inscripcion por el link publico antes de que quede cargada en la liga."}
-          </Text>
+          </AppText>
         </View>
 
         <Pressable
@@ -1588,16 +1588,16 @@ export default function CreateLeagueScreen({ navigation, route }) {
             <Ionicons color={colors.surface} name="settings-outline" size={18} />
           </View>
           <View style={styles.additionalButtonCopy}>
-            <Text style={styles.additionalButtonTitle}>
+            <AppText style={styles.additionalButtonTitle}>
               {isEditing ? "Ajustes de esta liga" : "Configuracion Adicional de Ligas"}
-            </Text>
-            <Text style={styles.additionalButtonText}>
+            </AppText>
+            <AppText style={styles.additionalButtonText}>
               {isEditing
                 ? "Edita formato y puntuacion solo para esta liga."
                 : "Define formato y puntuacion base para tus proximas ligas."}
-            </Text>
+            </AppText>
           </View>
-          <Ionicons color={colors.primaryDark} name="chevron-forward" size={18} />
+          <Ionicons color={leagueColors.primaryDark} name="chevron-forward" size={18} />
         </Pressable>
 
         {isEditing ? (
@@ -1641,7 +1641,7 @@ export default function CreateLeagueScreen({ navigation, route }) {
           />
           {Platform.OS === "ios" ? (
             <Pressable onPress={timePicker.confirm} style={styles.timePickerDoneButton}>
-              <Text style={styles.timePickerDoneButtonText}>Listo</Text>
+              <AppText style={styles.timePickerDoneButtonText}>Listo</AppText>
             </Pressable>
           ) : null}
         </>
@@ -1683,13 +1683,13 @@ export default function CreateLeagueScreen({ navigation, route }) {
           <Pressable onPress={() => setIsAdditionalVisible(false)} style={styles.modalBackdrop} />
           <View style={styles.modalSheet}>
             <View style={styles.modalHandle} />
-            <Text style={styles.modalTitle}>
+            <AppText style={styles.modalTitle}>
               {isEditing ? "Ajustes de esta liga" : "Configuracion Predeterminada"}
-            </Text>
+            </AppText>
 
             <ScrollView showsVerticalScrollIndicator={false}>
               <View style={styles.card}>
-                <Text style={styles.sectionTitleCentered}>Cantidad de Sets</Text>
+                <AppText style={styles.sectionTitleCentered}>Cantidad de Sets</AppText>
                 <ChipGroup
                   onChange={(value) => updateField("matchFormat", value)}
                   options={MATCH_FORMAT_OPTIONS.map(({ description, ...option }) => option)}
@@ -1699,7 +1699,7 @@ export default function CreateLeagueScreen({ navigation, route }) {
 
               {showSingleSetSettings ? (
                 <View style={[styles.card, styles.compactConfigCard]}>
-                  <Text style={styles.sectionTitleCompact}>1 Solo Set</Text>
+                  <AppText style={styles.sectionTitleCompact}>1 Solo Set</AppText>
                   <InlineNumberField
                     label="Finaliza en Puntos:"
                     keyboardType="number-pad"
@@ -1712,23 +1712,23 @@ export default function CreateLeagueScreen({ navigation, route }) {
                     value={form.singleSetPoints}
                   />
                   <View style={styles.inlineFieldRowCompact}>
-                    <Text style={styles.inlineFieldLabel}>Diferencia de 2</Text>
+                    <AppText style={styles.inlineFieldLabel}>Diferencia de 2</AppText>
                     <View style={styles.inlinePenaltyOptions}>
                       <Pressable
                         onPress={() => updateField("singleSetWinByTwo", true)}
                         style={[styles.penaltyModeChip, styles.boolChip, form.singleSetWinByTwo && styles.penaltyModeChipActive]}
                       >
-                        <Text style={[styles.penaltyModeChipText, form.singleSetWinByTwo && styles.penaltyModeChipTextActive]}>
+                        <AppText style={[styles.penaltyModeChipText, form.singleSetWinByTwo && styles.penaltyModeChipTextActive]}>
                           Si
-                        </Text>
+                        </AppText>
                       </Pressable>
                       <Pressable
                         onPress={() => updateField("singleSetWinByTwo", false)}
                         style={[styles.penaltyModeChip, styles.boolChip, !form.singleSetWinByTwo && styles.penaltyModeChipActive]}
                       >
-                        <Text style={[styles.penaltyModeChipText, !form.singleSetWinByTwo && styles.penaltyModeChipTextActive]}>
+                        <AppText style={[styles.penaltyModeChipText, !form.singleSetWinByTwo && styles.penaltyModeChipTextActive]}>
                           No
-                        </Text>
+                        </AppText>
                       </Pressable>
                     </View>
                   </View>
@@ -1737,7 +1737,7 @@ export default function CreateLeagueScreen({ navigation, route }) {
 
               {showSuperTieBreakSettings ? (
                 <View style={[styles.card, styles.compactConfigCard]}>
-                  <Text style={styles.sectionTitleCompact}>Super Tie Break</Text>
+                  <AppText style={styles.sectionTitleCompact}>Super Tie Break</AppText>
                   <InlineNumberField
                     label="Finaliza en Puntos:"
                     keyboardType="number-pad"
@@ -1750,23 +1750,23 @@ export default function CreateLeagueScreen({ navigation, route }) {
                     value={form.superTieBreakPoints}
                   />
                   <View style={styles.inlineFieldRowCompact}>
-                    <Text style={styles.inlineFieldLabel}>Diferencia de 2</Text>
+                    <AppText style={styles.inlineFieldLabel}>Diferencia de 2</AppText>
                     <View style={styles.inlinePenaltyOptions}>
                       <Pressable
                         onPress={() => updateField("superTieBreakWinByTwo", true)}
                         style={[styles.penaltyModeChip, styles.boolChip, form.superTieBreakWinByTwo && styles.penaltyModeChipActive]}
                       >
-                        <Text style={[styles.penaltyModeChipText, form.superTieBreakWinByTwo && styles.penaltyModeChipTextActive]}>
+                        <AppText style={[styles.penaltyModeChipText, form.superTieBreakWinByTwo && styles.penaltyModeChipTextActive]}>
                           Si
-                        </Text>
+                        </AppText>
                       </Pressable>
                       <Pressable
                         onPress={() => updateField("superTieBreakWinByTwo", false)}
                         style={[styles.penaltyModeChip, styles.boolChip, !form.superTieBreakWinByTwo && styles.penaltyModeChipActive]}
                       >
-                        <Text style={[styles.penaltyModeChipText, !form.superTieBreakWinByTwo && styles.penaltyModeChipTextActive]}>
+                        <AppText style={[styles.penaltyModeChipText, !form.superTieBreakWinByTwo && styles.penaltyModeChipTextActive]}>
                           No
-                        </Text>
+                        </AppText>
                       </Pressable>
                     </View>
                   </View>
@@ -1774,11 +1774,11 @@ export default function CreateLeagueScreen({ navigation, route }) {
               ) : null}
 
               <View style={styles.card}>
-                <Text style={styles.sectionTitleCentered}>Sistema de Puntuacion</Text>
+                <AppText style={styles.sectionTitleCentered}>Sistema de Puntuacion</AppText>
                 <InlineNumberField
                   label="Partido Ganado"
                   labelStyle={[styles.inlineFieldLabelLeft, styles.inlineFieldLabelScore]}
-                  rightContent={<Text style={styles.inlineFieldSuffix}>Puntos</Text>}
+                  rightContent={<AppText style={styles.inlineFieldSuffix}>Puntos</AppText>}
                   inputWrapStyle={styles.inlineInputWrapScore}
                   rowStyle={styles.inlineFieldRowScore}
                   onChangeText={(value) => updateField("pointsWin", sanitizeDecimal(value))}
@@ -1787,7 +1787,7 @@ export default function CreateLeagueScreen({ navigation, route }) {
                 <InlineNumberField
                   label={"Perdedor suma\npor set ganado"}
                   labelStyle={[styles.inlineFieldLabelLeft, styles.inlineFieldLabelScore]}
-                  rightContent={<Text style={styles.inlineFieldSuffix}>Puntos</Text>}
+                  rightContent={<AppText style={styles.inlineFieldSuffix}>Puntos</AppText>}
                   inputWrapStyle={styles.inlineInputWrapScore}
                   rowStyle={styles.inlineFieldRowScore}
                   onChangeText={(value) => updateField("pointsLoss", sanitizeDecimal(value))}
@@ -1797,7 +1797,7 @@ export default function CreateLeagueScreen({ navigation, route }) {
                 <InlineNumberField
                   label={"Descuento si gana\nen 3 sets"}
                   labelStyle={[styles.inlineFieldLabelLeft, styles.inlineFieldLabelScore]}
-                  rightContent={<Text style={styles.inlineFieldSuffix}>Puntos</Text>}
+                  rightContent={<AppText style={styles.inlineFieldSuffix}>Puntos</AppText>}
                   inputWrapStyle={styles.inlineInputWrapScore}
                   rowStyle={styles.inlineFieldRowScore}
                   onChangeText={(value) =>
@@ -1809,7 +1809,7 @@ export default function CreateLeagueScreen({ navigation, route }) {
                 <InlineNumberField
                   label={"Descuento por\nReemplazo"}
                   labelStyle={[styles.inlineFieldLabelLeft, styles.inlineFieldLabelScore]}
-                  rightContent={<Text style={styles.inlineFieldSuffix}>Puntos</Text>}
+                  rightContent={<AppText style={styles.inlineFieldSuffix}>Puntos</AppText>}
                   inputWrapStyle={styles.inlineInputWrapScore}
                   rowStyle={styles.inlineFieldRowScore}
                   onChangeText={(value) =>
@@ -1818,52 +1818,52 @@ export default function CreateLeagueScreen({ navigation, route }) {
                   value={form.replacementPenalty}
                 />
                 <View style={styles.replacementModeBlock}>
-                  <Text style={styles.replacementModeLabel}>
+                  <AppText style={styles.replacementModeLabel}>
                     Aplicar descuento por reemplazo
-                  </Text>
+                  </AppText>
                   <View style={styles.replacementModeChips}>
                     <Pressable
                       onPress={() => updateField("replacementPenaltyMode", "individual")}
                       style={[styles.replacementModeChip, form.replacementPenaltyMode === "individual" && styles.penaltyModeChipActive]}
                     >
-                      <Text style={[styles.penaltyModeChipText, form.replacementPenaltyMode === "individual" && styles.penaltyModeChipTextActive]}>
+                      <AppText style={[styles.penaltyModeChipText, form.replacementPenaltyMode === "individual" && styles.penaltyModeChipTextActive]}>
                         Individual
-                      </Text>
+                      </AppText>
                     </Pressable>
                     <Pressable
                       onPress={() => updateField("replacementPenaltyMode", "pair")}
                       style={[styles.replacementModeChip, form.replacementPenaltyMode === "pair" && styles.penaltyModeChipActive]}
                     >
-                      <Text style={[styles.penaltyModeChipText, form.replacementPenaltyMode === "pair" && styles.penaltyModeChipTextActive]}>
+                      <AppText style={[styles.penaltyModeChipText, form.replacementPenaltyMode === "pair" && styles.penaltyModeChipTextActive]}>
                         Pareja
-                      </Text>
+                      </AppText>
                     </Pressable>
                   </View>
                 </View>
-                <Text style={styles.replacementModeHint}>
+                <AppText style={styles.replacementModeHint}>
                   Individual: descuenta por cada integrante ausente. Pareja: Es indistinto si
                   falta 1 o ambos, se descuenta el mismo puntaje.
-                </Text>
+                </AppText>
                 <InlineNumberField
                   label="Cupo de Remplazo"
                   keyboardType="number-pad"
                   labelStyle={[styles.inlineFieldLabelLeft, styles.inlineFieldLabelScore]}
-                  rightContent={<Text style={styles.inlineFieldSuffix}>Usos</Text>}
+                  rightContent={<AppText style={styles.inlineFieldSuffix}>Usos</AppText>}
                   inputWrapStyle={styles.inlineInputWrapScore}
                   rowStyle={styles.inlineFieldRowScore}
                   onChangeText={(value) => updateField("replacementQuota", sanitizeInteger(value))}
                   placeholder="0"
                   value={form.replacementQuota}
                 />
-                <Text style={styles.replacementModeHint}>
+                <AppText style={styles.replacementModeHint}>
                   Cantidad de reemplazos permitidos sin aplicar descuento de puntaje.
-                </Text>
+                </AppText>
                 <View style={styles.publishReplacementRow}>
                   <View style={styles.publishReplacementCopy}>
-                    <Text style={styles.publishReplacementTitle}>Publicar pedidos de remplazo</Text>
-                    <Text style={styles.publishReplacementText}>
+                    <AppText style={styles.publishReplacementTitle}>Publicar pedidos de remplazo</AppText>
+                    <AppText style={styles.publishReplacementText}>
                       Si esta activo, los jugadores veran "REMPLAZO DISPONIBLE" en ligas y podran postularse.
-                    </Text>
+                    </AppText>
                   </View>
                   <Pressable
                     onPress={() =>
@@ -1889,7 +1889,7 @@ export default function CreateLeagueScreen({ navigation, route }) {
                   onPress={() => setIsAdditionalVisible(false)}
                   style={styles.modalSecondaryButton}
                 >
-                  <Text style={styles.modalSecondaryButtonText}>Cerrar</Text>
+                  <AppText style={styles.modalSecondaryButtonText}>Cerrar</AppText>
                 </Pressable>
                 <Pressable
                   disabled={savingAdditional}
@@ -1899,13 +1899,13 @@ export default function CreateLeagueScreen({ navigation, route }) {
                     savingAdditional && styles.modalPrimaryButtonDisabled,
                   ]}
                 >
-                  <Text style={styles.modalPrimaryButtonText}>
+                  <AppText style={styles.modalPrimaryButtonText}>
                     {savingAdditional
                       ? "Guardando..."
                       : isEditing
                       ? "Aplicar a esta liga"
                       : "Guardar configuracion"}
-                  </Text>
+                  </AppText>
                 </Pressable>
               </View>
             </ScrollView>
@@ -1934,7 +1934,7 @@ const styles = StyleSheet.create({
   },
   timePickerDoneButton: {
     alignItems: "center",
-    backgroundColor: colors.primary,
+    backgroundColor: leagueColors.primary,
     borderRadius: 14,
     justifyContent: "center",
     marginHorizontal: spacing.lg,
@@ -1944,7 +1944,7 @@ const styles = StyleSheet.create({
   timePickerDoneButtonText: {
     color: "#fff",
     fontSize: 15,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
   },
   backgroundOrbTop: {
     position: "absolute",
@@ -1973,9 +1973,9 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
   },
   heroTitle: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
     fontSize: 20,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   heroText: {
     color: "#3F6458",
@@ -1992,17 +1992,17 @@ const styles = StyleSheet.create({
   loaderText: {
     color: colors.muted,
     fontSize: 13,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     marginTop: spacing.sm,
   },
   card: {
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 24,
     borderWidth: 1,
     marginBottom: spacing.md,
     padding: spacing.md,
-    shadowColor: colors.shadow,
+    shadowColor: leagueColors.shadow,
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.08,
     shadowRadius: 16,
@@ -2015,27 +2015,27 @@ const styles = StyleSheet.create({
   sectionTitle: {
     color: colors.text,
     fontSize: 18,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     marginBottom: spacing.sm,
   },
   sectionTitleCentered: {
     color: colors.text,
     fontSize: 18,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     marginBottom: spacing.sm,
     textAlign: "center",
   },
   sectionTitleCompact: {
     color: colors.text,
     fontSize: 18,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     marginBottom: 4,
     textAlign: "center",
   },
   subsectionTitle: {
     color: colors.text,
     fontSize: 14,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     marginBottom: spacing.xs,
     marginTop: spacing.sm,
   },
@@ -2082,9 +2082,9 @@ const styles = StyleSheet.create({
     marginLeft: spacing.sm,
   },
   requestComplexTitle: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
     fontSize: 14,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   chipRow: {
     flexDirection: "row",
@@ -2096,7 +2096,7 @@ const styles = StyleSheet.create({
   },
   chip: {
     backgroundColor: colors.surfaceAlt,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 16,
     borderWidth: 1,
     flex: 1,
@@ -2108,7 +2108,7 @@ const styles = StyleSheet.create({
   },
   segmentedTrack: {
     backgroundColor: colors.surfaceAlt,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 14,
     borderWidth: 1,
     flexDirection: "row",
@@ -2123,9 +2123,9 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
   },
   segmentedOptionActive: {
-    backgroundColor: colors.primaryDark,
+    backgroundColor: leagueColors.primaryDark,
     elevation: 2,
-    shadowColor: colors.shadow,
+    shadowColor: leagueColors.shadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
     shadowRadius: 4,
@@ -2133,7 +2133,7 @@ const styles = StyleSheet.create({
   segmentedText: {
     color: colors.muted,
     fontSize: 13,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     textAlign: "center",
   },
   segmentedTextActive: {
@@ -2146,7 +2146,7 @@ const styles = StyleSheet.create({
   radioCard: {
     alignItems: "center",
     backgroundColor: colors.surfaceAlt,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 14,
     borderWidth: 1,
     flexDirection: "row",
@@ -2155,7 +2155,7 @@ const styles = StyleSheet.create({
   },
   radioCardActive: {
     backgroundColor: "#EAF6F1",
-    borderColor: colors.primary,
+    borderColor: leagueColors.primary,
   },
   radioCardContent: {
     flex: 1,
@@ -2163,23 +2163,23 @@ const styles = StyleSheet.create({
   radioCardLabel: {
     color: colors.text,
     fontSize: 14,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   radioCardLabelActive: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
   },
   radioCardDesc: {
     color: colors.muted,
     fontSize: 12,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     marginTop: 2,
   },
   radioCardDescActive: {
-    color: colors.primary,
+    color: leagueColors.primary,
   },
   radioCardDot: {
     alignItems: "center",
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 999,
     borderWidth: 2,
     height: 20,
@@ -2187,22 +2187,22 @@ const styles = StyleSheet.create({
     width: 20,
   },
   radioCardDotActive: {
-    borderColor: colors.primaryDark,
+    borderColor: leagueColors.primaryDark,
   },
   radioCardDotInner: {
-    backgroundColor: colors.primaryDark,
+    backgroundColor: leagueColors.primaryDark,
     borderRadius: 999,
     height: 10,
     width: 10,
   },
   chipActive: {
-    backgroundColor: colors.primaryDark,
-    borderColor: colors.primaryDark,
+    backgroundColor: leagueColors.primaryDark,
+    borderColor: leagueColors.primaryDark,
   },
   chipText: {
     color: colors.text,
     fontSize: 12,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     lineHeight: 14,
     textAlign: "center",
   },
@@ -2216,7 +2216,7 @@ const styles = StyleSheet.create({
   chipGroupLabel: {
     color: colors.muted,
     fontSize: 11,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     letterSpacing: 0.5,
     marginTop: spacing.md,
     marginBottom: 4,
@@ -2245,7 +2245,7 @@ const styles = StyleSheet.create({
   helperInlineText: {
     color: colors.muted,
     fontSize: 12,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     lineHeight: 17,
     marginTop: spacing.sm,
     textAlign: "center",
@@ -2268,13 +2268,13 @@ const styles = StyleSheet.create({
   mercadoPagoStatusTitle: {
     color: colors.text,
     fontSize: 13,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     marginLeft: 6,
   },
   mercadoPagoStatusText: {
     color: colors.muted,
     fontSize: 12,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     lineHeight: 18,
     textAlign: "center",
   },
@@ -2289,19 +2289,19 @@ const styles = StyleSheet.create({
   sumPreviewLabel: {
     color: colors.muted,
     fontSize: 11,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     textTransform: "uppercase",
   },
   sumPreviewValue: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
     fontSize: 16,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     marginTop: 4,
   },
   infoCard: {
     alignItems: "center",
     backgroundColor: "#F7FBF9",
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 18,
     borderWidth: 1,
     flexDirection: "row",
@@ -2313,7 +2313,7 @@ const styles = StyleSheet.create({
     color: colors.muted,
     flex: 1,
     fontSize: 13,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     lineHeight: 18,
     marginLeft: spacing.sm,
   },
@@ -2356,7 +2356,7 @@ const styles = StyleSheet.create({
     color: colors.text,
     flex: 1,
     fontSize: 14,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     lineHeight: 18,
     textAlign: "center",
   },
@@ -2377,7 +2377,7 @@ const styles = StyleSheet.create({
   inlineFieldSuffix: {
     color: colors.text,
     fontSize: 13,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     marginLeft: spacing.xs,
     minWidth: 48,
     textAlign: "left",
@@ -2417,14 +2417,14 @@ const styles = StyleSheet.create({
   replacementModeHint: {
     color: colors.muted,
     fontSize: 12,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     lineHeight: 17,
     marginTop: spacing.xs,
   },
   publishReplacementRow: {
     alignItems: "center",
     backgroundColor: "#F6FBF8",
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 16,
     borderWidth: 1,
     flexDirection: "row",
@@ -2438,12 +2438,12 @@ const styles = StyleSheet.create({
   publishReplacementTitle: {
     color: colors.text,
     fontSize: 13,
-    fontWeight: "900",
+    fontFamily: "Inter_900Black",
   },
   publishReplacementText: {
     color: colors.muted,
     fontSize: 11,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     lineHeight: 16,
     marginTop: 2,
   },
@@ -2457,7 +2457,7 @@ const styles = StyleSheet.create({
     width: 50,
   },
   publishReplacementToggleActive: {
-    backgroundColor: colors.primary,
+    backgroundColor: leagueColors.primary,
   },
   publishReplacementKnob: {
     alignSelf: "flex-start",
@@ -2473,7 +2473,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     alignSelf: "center",
     backgroundColor: colors.surfaceAlt,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 14,
     borderWidth: 1,
     justifyContent: "center",
@@ -2482,13 +2482,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
   },
   penaltyModeChipActive: {
-    backgroundColor: colors.primaryDark,
-    borderColor: colors.primaryDark,
+    backgroundColor: leagueColors.primaryDark,
+    borderColor: leagueColors.primaryDark,
   },
   penaltyModeChipText: {
     color: colors.text,
     fontSize: 11,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     textAlign: "center",
   },
   penaltyModeChipTextActive: {
@@ -2503,7 +2503,7 @@ const styles = StyleSheet.create({
   replacementModeLabel: {
     color: colors.text,
     fontSize: 14,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     marginBottom: spacing.xs,
   },
   replacementModeChips: {
@@ -2514,7 +2514,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     alignSelf: "center",
     backgroundColor: colors.surfaceAlt,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 14,
     borderWidth: 1,
     justifyContent: "center",
@@ -2540,7 +2540,7 @@ const styles = StyleSheet.create({
   walkoverTitle: {
     color: "#8A5700",
     fontSize: 15,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   walkoverText: {
     color: "#8A6A2A",
@@ -2562,7 +2562,7 @@ const styles = StyleSheet.create({
   walkoverBadgeText: {
     color: "#8A5700",
     fontSize: 12,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   walkoverBadgeTextActive: {
     color: colors.surface,
@@ -2573,7 +2573,7 @@ const styles = StyleSheet.create({
   subsectionLabel: {
     color: colors.text,
     fontSize: 14,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     marginTop: spacing.sm,
     textAlign: "center",
   },
@@ -2595,19 +2595,19 @@ const styles = StyleSheet.create({
     color: colors.text,
     flex: 1,
     fontSize: 14,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
   },
   compactInlineFieldInput: {
     width: 54,
     minHeight: 40,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     backgroundColor: colors.surface,
     textAlign: "center",
     color: colors.text,
     fontSize: 15,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     paddingVertical: 0,
   },
   addSlotButton: {
@@ -2621,9 +2621,9 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   addSlotButtonText: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
     fontSize: 12,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     marginLeft: 4,
   },
   scheduleSlotRow: {
@@ -2639,14 +2639,14 @@ const styles = StyleSheet.create({
   scheduleTimeButton: {
     alignItems: "center",
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 18,
     borderWidth: 1,
     flexDirection: "row",
     justifyContent: "center",
     minHeight: 42,
     paddingHorizontal: spacing.md,
-    shadowColor: colors.shadow,
+    shadowColor: leagueColors.shadow,
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.08,
     shadowRadius: 14,
@@ -2655,12 +2655,12 @@ const styles = StyleSheet.create({
   scheduleTimeButtonText: {
     color: colors.text,
     fontSize: 16,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     textAlign: "center",
   },
   scheduleTimePlaceholder: {
     color: colors.muted,
-    fontWeight: "500",
+    fontFamily: "Inter_500Medium",
   },
   removeSlotButton: {
     alignItems: "center",
@@ -2679,7 +2679,7 @@ const styles = StyleSheet.create({
   scheduleHelperText: {
     color: colors.muted,
     fontSize: 12,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     lineHeight: 18,
     marginTop: spacing.sm,
     textAlign: "center",
@@ -2722,7 +2722,7 @@ const styles = StyleSheet.create({
   },
   additionalButtonIcon: {
     alignItems: "center",
-    backgroundColor: colors.primary,
+    backgroundColor: leagueColors.primary,
     borderRadius: 14,
     height: 36,
     justifyContent: "center",
@@ -2733,14 +2733,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
   },
   additionalButtonTitle: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
     fontSize: 15,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   additionalButtonText: {
     color: "#48685D",
     fontSize: 12,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     lineHeight: 17,
     marginTop: 2,
   },
@@ -2763,7 +2763,7 @@ const styles = StyleSheet.create({
   },
   modalHandle: {
     alignSelf: "center",
-    backgroundColor: colors.border,
+    backgroundColor: leagueColors.border,
     borderRadius: 999,
     height: 5,
     marginBottom: spacing.md,
@@ -2772,7 +2772,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     color: colors.text,
     fontSize: 22,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     textAlign: "center",
   },
   modalText: {
@@ -2792,7 +2792,7 @@ const styles = StyleSheet.create({
   modalSecondaryButton: {
     alignItems: "center",
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 16,
     borderWidth: 1,
     flex: 1,
@@ -2802,11 +2802,11 @@ const styles = StyleSheet.create({
   modalSecondaryButtonText: {
     color: colors.text,
     fontSize: 14,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   modalPrimaryButton: {
     alignItems: "center",
-    backgroundColor: colors.primary,
+    backgroundColor: leagueColors.primary,
     borderRadius: 16,
     flex: 1.4,
     justifyContent: "center",
@@ -2818,7 +2818,7 @@ const styles = StyleSheet.create({
   modalPrimaryButtonText: {
     color: colors.surface,
     fontSize: 14,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
 });
 

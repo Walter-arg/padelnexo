@@ -5,9 +5,9 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
+import AppText from "../components/AppText";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -17,7 +17,7 @@ import BottomQuickActionsBar, {
 } from "../components/BottomQuickActionsBar";
 import LeagueCard from "../components/LeagueCard";
 import SectionHeader from "../components/SectionHeader";
-import { colors, spacing } from "../config/theme";
+import { colors, leagueColors, spacing } from "../config/theme";
 import { useAuth } from "../context/AuthContext";
 import { playerCategories } from "../data/profileOptions";
 import {
@@ -206,10 +206,10 @@ export default function MyLeaguesScreen({ navigation }) {
         <SectionHeader onBack={() => navigation.goBack()} subtitle="Mis ligas" />
         <View style={styles.container}>
           <View style={styles.emptyCard}>
-            <Text style={styles.emptyTitle}>Acceso restringido</Text>
-            <Text style={styles.emptyText}>
+            <AppText style={styles.emptyTitle}>Acceso restringido</AppText>
+            <AppText style={styles.emptyText}>
               Esta pantalla esta disponible solo para perfiles organizadores.
-            </Text>
+            </AppText>
           </View>
         </View>
         <BottomQuickActionsBar />
@@ -235,7 +235,7 @@ export default function MyLeaguesScreen({ navigation }) {
             <Ionicons color={colors.surface} name="add" size={18} />
           </View>
           <View style={styles.createLeagueTextWrap}>
-            <Text style={styles.createLeagueTitle}>CREAR LIGA</Text>
+            <AppText style={styles.createLeagueTitle}>CREAR LIGA</AppText>
           </View>
           <Ionicons color={colors.surface} name="chevron-forward" size={16} />
         </Pressable>
@@ -250,23 +250,23 @@ export default function MyLeaguesScreen({ navigation }) {
           <View style={styles.filterBarHeader}>
             <View style={styles.filterBarTitleWrap}>
               <View style={styles.filterBarIconWrap}>
-                <Ionicons color={colors.primaryDark} name="options-outline" size={18} />
+                <Ionicons color={leagueColors.primaryDark} name="options-outline" size={18} />
               </View>
               <View style={styles.filterBarTextWrap}>
-                <Text style={styles.filterBarEyebrow}>Gestion del organizador</Text>
-                <Text numberOfLines={1} style={styles.filterBarTitle}>
+                <AppText style={styles.filterBarEyebrow}>Gestion del organizador</AppText>
+                <AppText numberOfLines={1} style={styles.filterBarTitle}>
                   Filtrar por sexo, categoria o complejo
-                </Text>
+                </AppText>
               </View>
             </View>
             {activeFilterCount > 0 ? (
               <View style={styles.summaryChipSecondary}>
-                <Text style={styles.summaryChipSecondaryText}>
+                <AppText style={styles.summaryChipSecondaryText}>
                   {activeFilterCount} activo{activeFilterCount > 1 ? "s" : ""}
-                </Text>
+                </AppText>
               </View>
             ) : (
-              <Ionicons color={colors.primaryDark} name="chevron-forward" size={18} />
+              <Ionicons color={leagueColors.primaryDark} name="chevron-forward" size={18} />
             )}
           </View>
         </Pressable>
@@ -277,8 +277,8 @@ export default function MyLeaguesScreen({ navigation }) {
           keyExtractor={(item) => item.id}
           ListEmptyComponent={
             <View style={styles.emptyCard}>
-              <Text style={styles.emptyTitle}>{emptyTitle}</Text>
-              <Text style={styles.emptyText}>{emptyText}</Text>
+              <AppText style={styles.emptyTitle}>{emptyTitle}</AppText>
+              <AppText style={styles.emptyText}>{emptyText}</AppText>
             </View>
           }
           renderItem={({ item }) => (
@@ -308,10 +308,10 @@ export default function MyLeaguesScreen({ navigation }) {
         <View style={styles.modalOverlay}>
           <Pressable onPress={() => setFiltersVisible(false)} style={styles.modalBackdrop} />
           <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Filtros de Mis Ligas</Text>
+            <AppText style={styles.modalTitle}>Filtros de Mis Ligas</AppText>
 
             <ScrollView showsVerticalScrollIndicator={false}>
-              <Text style={styles.modalLabel}>Sexo</Text>
+              <AppText style={styles.modalLabel}>Sexo</AppText>
               <View style={styles.modalRow}>
                 {SEX_FILTER_OPTIONS.map((sex) => (
                   <Pressable
@@ -319,26 +319,26 @@ export default function MyLeaguesScreen({ navigation }) {
                     onPress={() => setDraftSexo(sex)}
                     style={[styles.filterChip, draftSexo === sex && styles.filterChipActive]}
                   >
-                    <Text
+                    <AppText
                       style={[styles.filterChipText, draftSexo === sex && styles.filterChipTextActive]}
                     >
                       {sex}
-                    </Text>
+                    </AppText>
                   </Pressable>
                 ))}
               </View>
 
-              <Text style={styles.modalLabel}>Categoria</Text>
+              <AppText style={styles.modalLabel}>Categoria</AppText>
               <View style={styles.modalRow}>
                 <Pressable
                   onPress={() => setDraftCategoria("")}
                   style={[styles.filterChip, !draftCategoria && styles.filterChipActive]}
                 >
-                  <Text
+                  <AppText
                     style={[styles.filterChipText, !draftCategoria && styles.filterChipTextActive]}
                   >
                     Todas
-                  </Text>
+                  </AppText>
                 </Pressable>
                 {playerCategories.map((category) => (
                   <Pressable
@@ -351,19 +351,19 @@ export default function MyLeaguesScreen({ navigation }) {
                       draftCategoria === category && styles.filterChipActive,
                     ]}
                   >
-                    <Text
+                    <AppText
                       style={[
                         styles.filterChipText,
                         draftCategoria === category && styles.filterChipTextActive,
                       ]}
                     >
                       {category}
-                    </Text>
+                    </AppText>
                   </Pressable>
                 ))}
               </View>
 
-              <Text style={styles.modalLabel}>Dia de juego</Text>
+              <AppText style={styles.modalLabel}>Dia de juego</AppText>
               <View style={styles.modalRow}>
                 {DAY_FILTER_OPTIONS.map((day) => (
                   <Pressable
@@ -371,29 +371,29 @@ export default function MyLeaguesScreen({ navigation }) {
                     onPress={() => setDraftDia(day.value)}
                     style={[styles.filterChip, draftDia === day.value && styles.filterChipActive]}
                   >
-                    <Text
+                    <AppText
                       style={[
                         styles.filterChipText,
                         draftDia === day.value && styles.filterChipTextActive,
                       ]}
                     >
                       {day.label}
-                    </Text>
+                    </AppText>
                   </Pressable>
                 ))}
               </View>
 
-              <Text style={styles.modalLabel}>Complejo</Text>
+              <AppText style={styles.modalLabel}>Complejo</AppText>
               <View style={styles.modalRow}>
                 <Pressable
                   onPress={() => setDraftComplejo("")}
                   style={[styles.filterChip, !draftComplejo && styles.filterChipActive]}
                 >
-                  <Text
+                  <AppText
                     style={[styles.filterChipText, !draftComplejo && styles.filterChipTextActive]}
                   >
                     Todos
-                  </Text>
+                  </AppText>
                 </Pressable>
                 {complexOptions.map((option) => (
                   <Pressable
@@ -406,14 +406,14 @@ export default function MyLeaguesScreen({ navigation }) {
                       draftComplejo === option.value && styles.filterChipActive,
                     ]}
                   >
-                    <Text
+                    <AppText
                       style={[
                         styles.filterChipText,
                         draftComplejo === option.value && styles.filterChipTextActive,
                       ]}
                     >
                       {option.label}
-                    </Text>
+                    </AppText>
                   </Pressable>
                 ))}
               </View>
@@ -421,10 +421,10 @@ export default function MyLeaguesScreen({ navigation }) {
 
             <View style={styles.actionsRow}>
               <Pressable onPress={() => setFiltersVisible(false)} style={styles.secondaryButton}>
-                <Text style={styles.secondaryButtonText}>Cerrar</Text>
+                <AppText style={styles.secondaryButtonText}>Cerrar</AppText>
               </Pressable>
               <Pressable onPress={handleApplyFilters} style={styles.primaryButton}>
-                <Text style={styles.primaryButtonText}>Aplicar filtros</Text>
+                <AppText style={styles.primaryButtonText}>Aplicar filtros</AppText>
               </Pressable>
             </View>
           </View>
@@ -466,14 +466,14 @@ const styles = StyleSheet.create({
   },
   createLeagueButton: {
     alignItems: "center",
-    backgroundColor: colors.primaryDark,
+    backgroundColor: leagueColors.primaryDark,
     borderRadius: 18,
     flexDirection: "row",
     justifyContent: "space-between",
     marginTop: spacing.sm,
     paddingHorizontal: spacing.md,
     paddingVertical: 9,
-    shadowColor: colors.shadow,
+    shadowColor: leagueColors.shadow,
     shadowOffset: { width: 0, height: 12 },
     shadowOpacity: 0.14,
     shadowRadius: 16,
@@ -499,18 +499,18 @@ const styles = StyleSheet.create({
   createLeagueTitle: {
     color: colors.surface,
     fontSize: 15,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   filterBar: {
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 20,
     borderWidth: 1,
     marginTop: spacing.sm,
     minHeight: 54,
     paddingHorizontal: spacing.md,
     paddingVertical: 8,
-    shadowColor: colors.shadow,
+    shadowColor: leagueColors.shadow,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.06,
     shadowRadius: 14,
@@ -544,14 +544,14 @@ const styles = StyleSheet.create({
   filterBarEyebrow: {
     color: colors.muted,
     fontSize: 10,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     letterSpacing: 0.2,
     textTransform: "uppercase",
   },
   filterBarTitle: {
     color: colors.text,
     fontSize: 12,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     marginTop: 0,
   },
   summaryChipSecondary: {
@@ -566,7 +566,7 @@ const styles = StyleSheet.create({
   summaryChipSecondaryText: {
     color: "#24537D",
     fontSize: 10,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
   },
   listContent: {
     paddingBottom: BOTTOM_QUICK_ACTIONS_SPACE,
@@ -578,7 +578,7 @@ const styles = StyleSheet.create({
   emptyCard: {
     alignItems: "center",
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 20,
     borderWidth: 1,
     marginTop: spacing.md,
@@ -587,7 +587,7 @@ const styles = StyleSheet.create({
   emptyTitle: {
     color: colors.text,
     fontSize: 18,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     textAlign: "center",
   },
   emptyText: {
@@ -617,12 +617,12 @@ const styles = StyleSheet.create({
   modalTitle: {
     color: colors.text,
     fontSize: 20,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   modalLabel: {
     color: colors.muted,
     fontSize: 12,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     marginBottom: spacing.xs,
     marginTop: spacing.md,
     textTransform: "uppercase",
@@ -634,23 +634,23 @@ const styles = StyleSheet.create({
   },
   filterChip: {
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 999,
     borderWidth: 1,
     paddingHorizontal: spacing.sm,
     paddingVertical: 8,
   },
   filterChipActive: {
-    backgroundColor: colors.secondary,
-    borderColor: colors.primaryLight,
+    backgroundColor: leagueColors.secondary,
+    borderColor: leagueColors.primaryLight,
   },
   filterChipText: {
     color: colors.muted,
     fontSize: 13,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
   },
   filterChipTextActive: {
-    color: colors.primaryDark,
+    color: leagueColors.primaryDark,
   },
   actionsRow: {
     flexDirection: "row",
@@ -660,7 +660,7 @@ const styles = StyleSheet.create({
   secondaryButton: {
     alignItems: "center",
     backgroundColor: colors.surfaceAlt,
-    borderColor: colors.border,
+    borderColor: leagueColors.border,
     borderRadius: 16,
     borderWidth: 1,
     flex: 1,
@@ -670,11 +670,11 @@ const styles = StyleSheet.create({
   secondaryButtonText: {
     color: colors.text,
     fontSize: 15,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
   primaryButton: {
     alignItems: "center",
-    backgroundColor: colors.primary,
+    backgroundColor: leagueColors.primary,
     borderRadius: 16,
     flex: 1,
     justifyContent: "center",
@@ -683,7 +683,7 @@ const styles = StyleSheet.create({
   primaryButtonText: {
     color: colors.surface,
     fontSize: 15,
-    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
   },
 });
 
