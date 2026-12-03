@@ -197,7 +197,7 @@ function getReplacementPublishState(league = {}) {
   };
 }
 
-export default function LigasHubScreen({ navigation }) {
+export default function LigasHubScreen({ navigation, route }) {
   const { userData } = useAuth();
   const currentUserId = userData?.uid;
   const [query, setQuery] = useState("");
@@ -747,6 +747,28 @@ export default function LigasHubScreen({ navigation }) {
     setIndividualRegistrationSide("");
     setLeaguePendingRegistration(league);
   };
+
+  useEffect(() => {
+    const targetLeagueId = route?.params?.openLeagueId;
+
+    if (!targetLeagueId || !leaguesSource.length) {
+      return;
+    }
+
+    const targetLeague = leaguesSource.find((league) => league.id === targetLeagueId);
+
+    navigation.setParams({ openLeagueId: undefined });
+
+    if (targetLeague) {
+      handleRequestLeagueRegistration(targetLeague);
+    } else {
+      showFeedback(
+        "No encontramos la liga",
+        "El link de invitacion no corresponde a una liga disponible.",
+        "danger"
+      );
+    }
+  }, [leaguesSource, route?.params?.openLeagueId]);
 
   const handleSubmitIndividualLeagueRegistration = async () => {
     if (!leaguePendingRegistration || !["drive", "reves"].includes(individualRegistrationSide) || registrationSaving) return;
@@ -1568,7 +1590,7 @@ const styles = StyleSheet.create({
     width: 190,
     height: 190,
     borderRadius: 999,
-    backgroundColor: "rgba(31,171,137,0.12)",
+    backgroundColor: "rgba(31, 111, 207, 0.12)",
   },
   backgroundOrbBottom: {
     position: "absolute",
@@ -1577,7 +1599,7 @@ const styles = StyleSheet.create({
     width: 220,
     height: 220,
     borderRadius: 999,
-    backgroundColor: "rgba(11,132,87,0.08)",
+    backgroundColor: "rgba(31, 111, 207, 0.08)",
   },
   topSearchRow: {
     alignItems: "center",

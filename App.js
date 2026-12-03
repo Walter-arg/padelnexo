@@ -286,6 +286,56 @@ async function navigateFromCheckoutUrl(url = "") {
   return true;
 }
 
+function buildInviteNavigationPayload(url = "") {
+  if (!url) {
+    return null;
+  }
+
+  const parsed = ExpoLinking.parse(url);
+  const path = String(parsed.path || "").trim().toLowerCase();
+  const normalizedPath = path.replace(/^\/+/, "");
+  const pathSegments = normalizedPath.split("/").filter(Boolean);
+
+  if (pathSegments[0] !== "invitar" || !pathSegments[1]) {
+    return null;
+  }
+
+  return {
+    name: "Ligas",
+    params: {
+      openLeagueId: pathSegments[1],
+    },
+  };
+}
+
+async function navigateFromInviteUrl(url = "") {
+  const payload = buildInviteNavigationPayload(url);
+
+  if (!payload) {
+    return false;
+  }
+
+  devLog("[leagueInvite] Navegando a liga por invitacion:", payload);
+
+  if (navigationRef.isReady()) {
+    navigationRef.navigate(payload.name, payload.params);
+  } else {
+    pendingCheckoutNavigation = payload;
+  }
+
+  return true;
+}
+
+async function navigateFromAppUrl(url = "") {
+  const handledCheckout = await navigateFromCheckoutUrl(url);
+
+  if (handledCheckout) {
+    return true;
+  }
+
+  return navigateFromInviteUrl(url);
+}
+
 async function recoverPendingCheckoutResult({
   trigger = "startup",
   skipIfRecentReturn = true,
@@ -676,14 +726,14 @@ export default function App() {
     let isMounted = true;
 
     const handleUrlEvent = ({ url }) => {
-      navigateFromCheckoutUrl(String(url || "")).catch(() => {});
+      navigateFromAppUrl(String(url || "")).catch(() => {});
     };
 
     const bootstrapCheckoutReturn = async () => {
       try {
         const initialUrl = await Linking.getInitialURL().catch(() => "");
         const handledInitialUrl = initialUrl
-          ? await navigateFromCheckoutUrl(String(initialUrl || ""))
+          ? await navigateFromAppUrl(String(initialUrl || ""))
           : false;
 
         if (!handledInitialUrl) {
@@ -723,7 +773,7 @@ export default function App() {
     }
 
     devLog("[mercadoPagoCheckout] useLinkingURL detecto:", linkingUrl);
-    navigateFromCheckoutUrl(String(linkingUrl || "")).catch(() => {});
+    navigateFromAppUrl(String(linkingUrl || "")).catch(() => {});
   }, [linkingUrl]);
 
   useEffect(() => {

@@ -18,6 +18,7 @@ import LeagueFixtureScreen from "../screens/LeagueFixtureScreen";
 import LeaguePaymentsScreen from "../screens/LeaguePaymentsScreen";
 import JugadoresScreen from "../screens/JugadoresScreen";
 import LeaguePlayersScreen from "../screens/LeaguePlayersScreen";
+import LeagueRegistrationLinkScreen from "../screens/LeagueRegistrationLinkScreen";
 import LeagueRulesScreen from "../screens/LeagueRulesScreen";
 import LeagueStandingsScreen from "../screens/LeagueStandingsScreen";
 import LigasHubScreen from "../screens/LigasHubScreen";
@@ -284,6 +285,11 @@ export default function AppNavigator() {
       <Stack.Screen
         component={LeaguePlayersScreen}
         name="LeaguePlayers"
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        component={LeagueRegistrationLinkScreen}
+        name="LeagueRegistrationLink"
         options={{ headerShown: false }}
       />
       <Stack.Screen
