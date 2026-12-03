@@ -80,6 +80,13 @@ exports.linkVerifiedEmailRegistrations = lazyOnRequest(
   "linkVerifiedEmailRegistrations"
 );
 
+// Solo responde si/no (nunca en que liga/torneo), para decidir si mostrar
+// el banner de "verifica tu email" en la home antes de verificar nada.
+exports.hasPendingEmailLinkRegistrations = lazyOnRequest(
+  "./linkVerifiedEmailRegistrations",
+  "hasPendingEmailLinkRegistrations"
+);
+
 // Permite que la web dispare el mismo aviso push al telefono que la app ya
 // dispara al mandar un mensaje interno (la web no tiene el token push).
 exports.sendPushNotification = lazyOnRequest("./sendPushNotification", "sendPushNotification");

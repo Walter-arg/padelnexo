@@ -155,6 +155,41 @@ export async function linkVerifiedEmailRegistrations() {
   }
 }
 
+const HAS_PENDING_EMAIL_LINK_REGISTRATIONS_URL =
+  "https://southamerica-east1-padelnexo-7e4d5.cloudfunctions.net/hasPendingEmailLinkRegistrations";
+
+// Chequea (sin verificar el email) si el email de la cuenta actual tiene
+// alguna inscripcion por link sin vincular - solo para decidir si mostrar
+// el banner "verifica tu email" en la home. El servidor nunca devuelve en
+// que liga/torneo ni ningun otro dato, solo este booleano.
+export async function hasPendingEmailLinkRegistrations() {
+  if (!auth.currentUser) {
+    return false;
+  }
+
+  try {
+    const idToken = await auth.currentUser.getIdToken();
+    const response = await fetch(HAS_PENDING_EMAIL_LINK_REGISTRATIONS_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${idToken}`,
+      },
+      body: JSON.stringify({}),
+    });
+
+    if (!response.ok) {
+      return false;
+    }
+
+    const data = await response.json().catch(() => ({ hasPending: false }));
+    return data?.hasPending === true;
+  } catch (error) {
+    devLog("[authService] hasPendingEmailLinkRegistrations error:", error?.message);
+    return false;
+  }
+}
+
 export const authService = {
   login: loginUser,
   loginWithGoogleIdToken,

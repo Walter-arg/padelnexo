@@ -48,6 +48,67 @@ async function getVerifiedCallerEmail(req) {
   return { uid: freshUser.uid, emailLower: normalizeEmailLower(freshUser.email) };
 }
 
+// Para hasPendingEmailLinkRegistrations: a diferencia de
+// getVerifiedCallerEmail, NO exige que el email ya este verificado - la
+// funcion de chequeo tiene que poder responder ANTES de que el usuario
+// verifique, para decidir si mostrarle el banner en la home. El uid y el
+// email siguen saliendo siempre del ID token verificado, nunca del cliente.
+async function getCallerEmail(req) {
+  const authHeader = String(req.get?.("Authorization") || req.headers?.authorization || "");
+  const match = authHeader.match(/^Bearer (.+)$/i);
+
+  if (!match) {
+    return { error: "missing_id_token" };
+  }
+
+  let decodedToken;
+
+  try {
+    decodedToken = await admin.auth().verifyIdToken(match[1]);
+  } catch (error) {
+    return { error: "invalid_id_token" };
+  }
+
+  const freshUser = await admin.auth().getUser(decodedToken.uid);
+  const emailLower = normalizeEmailLower(freshUser.email || "");
+
+  if (!emailLower) {
+    return { error: "no_email" };
+  }
+
+  return { emailLower };
+}
+
+async function hasPendingTournamentMatch(db, emailLower) {
+  const snapshot = await db
+    .collectionGroup("registrations")
+    .where("playerEmailsLower", "array-contains", emailLower)
+    .limit(1)
+    .get();
+
+  return !snapshot.empty;
+}
+
+async function hasPendingLeagueRequestMatch(db, emailLower) {
+  const snapshot = await db
+    .collection("leagueRegistrationRequests")
+    .where("playerEmailsLower", "array-contains", emailLower)
+    .limit(1)
+    .get();
+
+  return !snapshot.empty;
+}
+
+async function hasPendingLeaguePlayerMatch(db, emailLower) {
+  const snapshot = await db
+    .collection("leagues")
+    .where("pendingLinkEmailsLower", "array-contains", emailLower)
+    .limit(1)
+    .get();
+
+  return !snapshot.empty;
+}
+
 async function linkTournamentRegistrations(db, emailLower, uid) {
   const snapshot = await db
     .collectionGroup("registrations")
@@ -176,9 +237,56 @@ const linkVerifiedEmailRegistrations = onRequest({ invoker: "public" }, async (r
   }
 });
 
+// Punto 10.1: solo responde si/no (hasPending), nunca en que liga/torneo ni
+// ningun otro dato - pensada para decidir si mostrar el banner "verifica tu
+// email" en la home ANTES de que el usuario verifique nada. Cualquier
+// problema (token invalido, sin email, error de Firestore) responde
+// hasPending:false en vez de un error, a proposito: evita que una
+// respuesta distinta funcione como canal lateral, y de cualquier forma no
+// hay nada mas seguro que mostrar que "false" si algo no se pudo chequear.
+const hasPendingEmailLinkRegistrations = onRequest({ invoker: "public" }, async (req, res) => {
+  if (handlePreflight(req, res)) {
+    return;
+  }
+
+  applyCors(res);
+
+  if (req.method !== "POST") {
+    res.status(405).json({ error: "Method not allowed" });
+    return;
+  }
+
+  try {
+    const { emailLower, error } = await getCallerEmail(req);
+
+    if (error) {
+      res.status(200).json({ hasPending: false });
+      return;
+    }
+
+    const db = getDb();
+    const [tournamentMatch, leagueRequestMatch, leaguePlayerMatch] = await Promise.all([
+      hasPendingTournamentMatch(db, emailLower),
+      hasPendingLeagueRequestMatch(db, emailLower),
+      hasPendingLeaguePlayerMatch(db, emailLower),
+    ]);
+
+    res.status(200).json({
+      hasPending: tournamentMatch || leagueRequestMatch || leaguePlayerMatch,
+    });
+  } catch (error) {
+    logger.error("hasPendingEmailLinkRegistrations failed", error);
+    res.status(200).json({ hasPending: false });
+  }
+});
+
 module.exports = {
   linkVerifiedEmailRegistrations,
+  hasPendingEmailLinkRegistrations,
   linkTournamentRegistrations,
   linkLeagueRequests,
   linkLeaguePlayers,
+  hasPendingTournamentMatch,
+  hasPendingLeagueRequestMatch,
+  hasPendingLeaguePlayerMatch,
 };

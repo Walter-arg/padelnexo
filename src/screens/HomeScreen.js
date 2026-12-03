@@ -530,9 +530,11 @@ export default function HomeScreen({ navigation, route }) {
     resendVerificationEmail,
     refreshEmailVerified,
     linkVerifiedEmailRegistrations,
+    hasPendingEmailLinkRegistrations,
   } = useAuth();
   const [verificationBusy, setVerificationBusy] = useState(false);
   const [verificationMessage, setVerificationMessage] = useState("");
+  const [hasPendingLinkMatch, setHasPendingLinkMatch] = useState(false);
   const [isLoginVisible, setIsLoginVisible] = useState(false);
   const [isProfileVisible, setIsProfileVisible] = useState(false);
   const [isOrganizerRequestVisible, setIsOrganizerRequestVisible] = useState(false);
@@ -609,6 +611,25 @@ export default function HomeScreen({ navigation, route }) {
       setSelectedMenuItem(nextMenuItem);
     }
   }, [route?.params?.selectedMenuItemKey]);
+
+  useEffect(() => {
+    if (!user || emailVerified) {
+      setHasPendingLinkMatch(false);
+      return;
+    }
+
+    let isCancelled = false;
+
+    hasPendingEmailLinkRegistrations().then((result) => {
+      if (!isCancelled) {
+        setHasPendingLinkMatch(result);
+      }
+    });
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [user?.uid, emailVerified, hasPendingEmailLinkRegistrations]);
 
   useEffect(() => {
     let isCancelled = false;
@@ -1596,7 +1617,7 @@ export default function HomeScreen({ navigation, route }) {
           />
         </View>
 
-        {currentUser && !emailVerified ? (
+        {currentUser && !emailVerified && hasPendingLinkMatch ? (
           <View style={styles.infoRow}>
             <View style={styles.infoCard}>
               <Text style={styles.infoLabel}>Te inscribiste por un link?</Text>

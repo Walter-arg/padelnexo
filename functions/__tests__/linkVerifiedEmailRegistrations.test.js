@@ -5,6 +5,9 @@ const {
   linkTournamentRegistrations,
   linkLeagueRequests,
   linkLeaguePlayers,
+  hasPendingTournamentMatch,
+  hasPendingLeagueRequestMatch,
+  hasPendingLeaguePlayerMatch,
 } = require("../linkVerifiedEmailRegistrations");
 
 // Fakes minimos de Firestore: alcanzan para probar la orquestacion
@@ -31,6 +34,9 @@ function makeFakeCollection(docs) {
   return {
     where: () => ({
       get: async () => ({ docs }),
+      limit: () => ({
+        get: async () => ({ docs, empty: docs.length === 0 }),
+      }),
     }),
   };
 }
@@ -108,4 +114,31 @@ test("linkLeaguePlayers: vincula dentro de una transaccion y recalcula pendingLi
   assert.equal(updateCalls.length, 1);
   assert.equal(updateCalls[0].players[0].linkedUserId, "uid-1");
   assert.deepEqual(updateCalls[0].pendingLinkEmailsLower, []);
+});
+
+test("hasPendingTournamentMatch: true si hay al menos un doc (sin devolver nada mas)", async () => {
+  const doc = makeFakeDocSnapshot("reg-1", { player1Email: "ana@gmail.com" });
+  const db = { collectionGroup: () => makeFakeCollection([doc]) };
+  assert.equal(await hasPendingTournamentMatch(db, "ana@gmail.com"), true);
+});
+
+test("hasPendingTournamentMatch: false si no hay ningun doc", async () => {
+  const db = { collectionGroup: () => makeFakeCollection([]) };
+  assert.equal(await hasPendingTournamentMatch(db, "ana@gmail.com"), false);
+});
+
+test("hasPendingLeagueRequestMatch: true/false segun haya o no coincidencias", async () => {
+  const doc = makeFakeDocSnapshot("req-1", { requester: { email: "ana@gmail.com" } });
+  const dbWithMatch = { collection: () => makeFakeCollection([doc]) };
+  const dbWithoutMatch = { collection: () => makeFakeCollection([]) };
+  assert.equal(await hasPendingLeagueRequestMatch(dbWithMatch, "ana@gmail.com"), true);
+  assert.equal(await hasPendingLeagueRequestMatch(dbWithoutMatch, "ana@gmail.com"), false);
+});
+
+test("hasPendingLeaguePlayerMatch: true/false segun haya o no coincidencias", async () => {
+  const doc = makeFakeDocSnapshot("liga-1", { pendingLinkEmailsLower: ["ana@gmail.com"] });
+  const dbWithMatch = { collection: () => makeFakeCollection([doc]) };
+  const dbWithoutMatch = { collection: () => makeFakeCollection([]) };
+  assert.equal(await hasPendingLeaguePlayerMatch(dbWithMatch, "ana@gmail.com"), true);
+  assert.equal(await hasPendingLeaguePlayerMatch(dbWithoutMatch, "ana@gmail.com"), false);
 });
