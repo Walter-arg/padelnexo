@@ -73,68 +73,47 @@ export default function LeagueHeaderCard({
 
   return (
     <View style={styles.card}>
-      <AppText style={styles.eyebrow}>LIGA</AppText>
-
-      <View style={styles.titleRow}>
-        <View style={styles.titleInline}>
-          <AppText numberOfLines={2} style={[styles.title, actions ? styles.titleWithActions : null]}>
-            {title}
+      <View style={styles.organizerRow}>
+        {resolvedOrganizerLogoUrl ? (
+          <Image source={{ uri: resolvedOrganizerLogoUrl }} style={styles.organizerLogoThumb} />
+        ) : (
+          <View style={styles.organizerLogoPlaceholder}>
+            <Ionicons color={leagueColors.primaryDark} name="shield-checkmark-outline" size={18} />
+          </View>
+        )}
+        {complexName ? (
+          <AppText numberOfLines={1} style={styles.venueText}>
+            {complexName}
           </AppText>
-        </View>
+        ) : null}
+        <View style={styles.organizerRowSpacer} />
         {actions ? <View style={styles.actionsWrap}>{actions}</View> : null}
       </View>
 
-      <View style={styles.headerBody}>
-        {resolvedOrganizerLogoUrl ? (
-          <View style={styles.logoWrap}>
-            <Image source={{ uri: resolvedOrganizerLogoUrl }} style={styles.organizerLogo} />
-          </View>
-        ) : null}
+      <AppText style={styles.eyebrow}>LIGA</AppText>
+      <AppText numberOfLines={2} style={styles.title}>
+        {title}
+      </AppText>
 
-        <View style={styles.metaList}>
-          {complexName ? (
-            <View style={styles.metaItem}>
-              <View style={styles.metaIconSlot}>
-                <Ionicons color="#2F8FCF" name="business-outline" size={16} />
-              </View>
-              <AppText numberOfLines={1} style={[styles.metaText, styles.metaTextStrong]}>
-                {complexName}
-              </AppText>
-            </View>
-          ) : null}
-
+      <View style={styles.metaRow}>
+        <View style={styles.metaRowLeft}>
           {metaCategory ? (
-            <View style={styles.metaItem}>
-              <View style={styles.metaIconSlot}>
-                <Ionicons color={leagueColors.primaryDark} name="ribbon-outline" size={16} />
-              </View>
-              <AppText numberOfLines={1} style={[styles.metaText, styles.metaTextStrong]}>
-                {metaCategory}
-              </AppText>
-            </View>
-          ) : null}
-
-          {teamTypeLabel ? (
-            <View style={styles.metaItem}>
-              <View style={styles.metaIconSlot}>
-                <Ionicons color={leagueColors.primaryDark} name="people-outline" size={16} />
-              </View>
-              <AppText numberOfLines={1} style={[styles.metaText, styles.metaTextMuted]}>
-                {teamTypeLabel}
-              </AppText>
-            </View>
-          ) : null}
-
-          <View style={styles.metaItem}>
-            <View style={styles.metaIconSlot}>
-              <Ionicons color={leagueColors.primaryDark} name="calendar-outline" size={16} />
-            </View>
-            <AppText numberOfLines={1} style={[styles.metaText, styles.metaTextMuted]}>
-              {scheduleSummary}
+            <AppText numberOfLines={1} style={styles.categoryText}>
+              {metaCategory}
             </AppText>
-          </View>
+          ) : null}
+        </View>
+        <View style={styles.metaItem}>
+          <Ionicons color={leagueColors.primaryDark} name="calendar-outline" size={14} />
+          <AppText numberOfLines={1} style={styles.metaItemText}>
+            {scheduleSummary}
+          </AppText>
         </View>
       </View>
+
+      {teamTypeLabel ? (
+        <AppText style={styles.statusPlainText}>{teamTypeLabel.toUpperCase()}</AppText>
+      ) : null}
 
       {subtitle ? <AppText style={styles.subtitle}>{subtitle}</AppText> : null}
       {children}
@@ -153,90 +132,98 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
   },
+  organizerRow: {
+    alignItems: "center",
+    columnGap: 8,
+    flexDirection: "row",
+    minHeight: 46,
+  },
+  organizerRowSpacer: {
+    flex: 1,
+  },
+  organizerLogoPlaceholder: {
+    alignItems: "center",
+    backgroundColor: leagueColors.secondary,
+    borderColor: leagueColors.border,
+    borderRadius: 999,
+    borderWidth: 1,
+    height: 42,
+    justifyContent: "center",
+    width: 42,
+  },
+  organizerLogoThumb: {
+    borderColor: leagueColors.border,
+    borderRadius: 999,
+    borderWidth: 1,
+    height: 42,
+    resizeMode: "cover",
+    width: 42,
+  },
+  venueText: {
+    color: "#2F8FCF",
+    flexShrink: 1,
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 16,
+    lineHeight: 19,
+  },
+  actionsWrap: {
+    marginLeft: spacing.sm,
+  },
   eyebrow: {
     color: leagueColors.primaryDark,
     fontFamily: "Inter_900Black",
     fontSize: 11,
     letterSpacing: 0,
     lineHeight: 12,
-    textAlign: "center",
-  },
-  titleRow: {
-    alignItems: "center",
-    justifyContent: "center",
-    minHeight: 26,
-    position: "relative",
-  },
-  titleInline: {
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 42,
+    marginTop: 2,
   },
   title: {
     color: leagueColors.primaryLight,
     flexShrink: 1,
     fontFamily: "Inter_800ExtraBold",
     fontSize: 21,
-    letterSpacing: 0.3,
+    letterSpacing: 0.2,
     lineHeight: 25,
-    textAlign: "center",
+    textAlign: "left",
   },
-  titleWithActions: {
-    paddingRight: 6,
-  },
-  actionsWrap: {
-    position: "absolute",
-    right: 0,
-    top: 0,
-  },
-  headerBody: {
+  metaRow: {
     alignItems: "center",
-    justifyContent: "center",
-    minHeight: 64,
-    position: "relative",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: 6,
   },
-  logoWrap: {
-    alignItems: "center",
-    bottom: 0,
-    justifyContent: "center",
-    left: 0,
-    position: "absolute",
-    top: 0,
-    width: 74,
+  metaRowLeft: {
+    flex: 1,
+    marginRight: spacing.sm,
   },
-  organizerLogo: {
-    borderRadius: 14,
-    height: 60,
-    width: 60,
-  },
-  metaList: {
-    alignItems: "flex-start",
-    gap: 3,
-    maxWidth: "92%",
+  categoryText: {
+    color: leagueColors.primaryDark,
+    fontFamily: "Inter_700Bold",
+    fontSize: 13,
   },
   metaItem: {
     alignItems: "center",
-    columnGap: 8,
+    columnGap: 5,
     flexDirection: "row",
-    justifyContent: "flex-start",
-  },
-  metaIconSlot: {
-    alignItems: "center",
     justifyContent: "center",
-    width: 18,
+    minWidth: 0,
   },
-  metaText: {
+  metaItemText: {
+    color: leagueColors.primaryDark,
     flexShrink: 1,
     fontFamily: "Inter_800ExtraBold",
     fontSize: 12,
-    lineHeight: 14,
+    lineHeight: 15,
+    textAlign: "center",
+  },
+  statusPlainText: {
+    color: leagueColors.primaryDark,
+    fontFamily: "Inter_900Black",
+    fontSize: 12,
+    letterSpacing: 0.3,
+    marginTop: 4,
     textAlign: "left",
-  },
-  metaTextStrong: {
-    color: "#101820",
-  },
-  metaTextMuted: {
-    color: colors.muted,
+    textTransform: "uppercase",
   },
   subtitle: {
     color: colors.muted,
@@ -244,6 +231,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     letterSpacing: 0.8,
     lineHeight: 15,
+    marginTop: 4,
     textAlign: "center",
   },
 });

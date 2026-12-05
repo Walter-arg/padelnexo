@@ -1,5 +1,14 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Modal, Pressable, Share, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Modal,
+  Pressable,
+  ScrollView,
+  Share,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -17,7 +26,6 @@ import {
   canManageLeague,
   getLeagueById,
   isLeagueParticipant,
-  listLeagueRegistrationRequests,
 } from "../services/leaguesService";
 
 const actionPalette = {
@@ -59,7 +67,6 @@ export default function LeagueDetailScreen({ navigation, route }) {
   });
   const [isDeleteConfirmVisible, setIsDeleteConfirmVisible] = useState(false);
   const [deletingLeague, setDeletingLeague] = useState(false);
-  const [pendingRequestsCount, setPendingRequestsCount] = useState(0);
 
   useFocusEffect(
     useCallback(() => {
@@ -75,15 +82,6 @@ export default function LeagueDetailScreen({ navigation, route }) {
           }
 
           setLeague(nextLeague);
-
-          if (canManageLeague(nextLeague, userData)) {
-            const requests = await listLeagueRegistrationRequests(leagueId);
-            if (isMounted) {
-              setPendingRequestsCount(
-                requests.filter((request) => request.status === "pending").length
-              );
-            }
-          }
         } catch (error) {
           if (isMounted) {
             showFeedback(
@@ -184,18 +182,6 @@ export default function LeagueDetailScreen({ navigation, route }) {
               leagueName,
             }),
         },
-        {
-          key: "registrationLink",
-          title: "Inscripcion online",
-          description: "Compartir el link, validar solicitudes y configurar la inscripcion.",
-          icon: "link-outline",
-          badgeCount: pendingRequestsCount,
-          onPress: () =>
-            navigation.navigate("LeagueRegistrationLink", {
-              leagueId,
-              leagueName,
-            }),
-        },
         ...organizerActionCards,
       ]
     : organizerActionCards;
@@ -233,7 +219,11 @@ export default function LeagueDetailScreen({ navigation, route }) {
       <View style={styles.backgroundOrbTop} />
       <View style={styles.backgroundOrbBottom} />
 
-      <View style={styles.container}>
+      <ScrollView
+        contentContainerStyle={styles.container}
+        showsVerticalScrollIndicator={false}
+        style={styles.scrollView}
+      >
         {loading ? (
           <View style={styles.loaderWrap}>
             <ActivityIndicator color={colors.primaryDark} />
@@ -252,7 +242,7 @@ export default function LeagueDetailScreen({ navigation, route }) {
                       pressed ? styles.summaryActionPressed : null,
                     ]}
                   >
-                    <Ionicons color={colors.primaryDark} name="create-outline" size={15} />
+                    <Ionicons color={colors.primaryDark} name="settings-outline" size={15} />
                   </Pressable>
                   <Pressable
                     onPress={() => setIsDeleteConfirmVisible(true)}
@@ -343,7 +333,7 @@ export default function LeagueDetailScreen({ navigation, route }) {
             </Text>
           </View>
         )}
-      </View>
+      </ScrollView>
 
       <FeedbackModal
         message={feedback.message}
@@ -414,8 +404,11 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-  container: {
+  scrollView: {
     flex: 1,
+  },
+  container: {
+    flexGrow: 1,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.sm,
     paddingBottom: BOTTOM_QUICK_ACTIONS_SPACE,

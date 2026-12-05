@@ -29,6 +29,7 @@ import {
   canManageLeague,
   getLeagueById,
   isLeagueParticipant,
+  listLeagueRegistrationRequests,
   updateLeaguePlayers,
 } from "../services/leaguesService";
 import { listPlayers } from "../services/playersService";
@@ -155,6 +156,7 @@ export default function LeaguePlayersScreen({ navigation, route }) {
   const [pendingRegisteredPlayer, setPendingRegisteredPlayer] = useState(null);
   const [pendingGuestName, setPendingGuestName] = useState("");
   const [replacementTargetId, setReplacementTargetId] = useState("");
+  const [pendingRequestsCount, setPendingRequestsCount] = useState(0);
   const [feedback, setFeedback] = useState({
     visible: false,
     title: "",
@@ -180,6 +182,15 @@ export default function LeaguePlayersScreen({ navigation, route }) {
 
           setLeague(leagueData);
           setRegisteredPlayers(appPlayers);
+
+          if (canManageLeague(leagueData, userData)) {
+            const requests = await listLeagueRegistrationRequests(leagueId);
+            if (isMounted) {
+              setPendingRequestsCount(
+                requests.filter((request) => request.status === "pending").length
+              );
+            }
+          }
         } catch (error) {
           if (isMounted) {
             setFeedback({
@@ -257,9 +268,6 @@ export default function LeaguePlayersScreen({ navigation, route }) {
   const completePairsCount = pairGroups.filter((pair) => pair.players.length >= 2).length;
   const pairPlayersTargetCount = minimumPlayersCount * 2;
   const currentCount = isPairLeague ? completePairsCount : leaguePlayers.length;
-  const missingPlayersCount = isPairLeague
-    ? Math.max(0, pairPlayersTargetCount - leaguePlayers.length)
-    : Math.max(0, minimumPlayersCount - currentCount);
   const sideTargetCount = Math.ceil(minimumPlayersCount / 2);
   const driveCount = leaguePlayers.filter((player) => player.ladoJuego === "drive").length;
   const revesCount = leaguePlayers.filter((player) => player.ladoJuego === "reves").length;
@@ -1077,18 +1085,6 @@ export default function LeaguePlayersScreen({ navigation, route }) {
             </View>
           ) : null}
         </LeagueHeaderCard>
-        <AppText
-          style={[
-            styles.summaryStatus,
-            missingPlayersCount === 0 ? styles.summaryStatusReady : styles.summaryStatusPending,
-          ]}
-        >
-          {missingPlayersCount === 0
-            ? "Minimo completo."
-            : isPairLeague
-            ? `Faltan ${missingPlayersCount} jugadores para llegar a ${pairPlayersTargetCount}.`
-            : `Faltan ${missingPlayersCount} jugadores para llegar a ${minimumPlayersCount}.`}
-        </AppText>
 
         {!canManage && !loading ? (
           <View style={styles.warningCard}>
@@ -1117,16 +1113,42 @@ export default function LeaguePlayersScreen({ navigation, route }) {
         </View>
 
         {!loading ? (
-          <Pressable
-            onPress={scrollToCurrentParticipants}
-            style={({ pressed }) => [
-              styles.viewParticipantsButton,
-              pressed ? styles.smallActionButtonPressed : null,
-            ]}
-          >
-            <Ionicons color={leagueColors.primaryDark} name="arrow-down-circle-outline" size={14} />
-            <AppText style={styles.viewParticipantsButtonText}>Ver participantes</AppText>
-          </Pressable>
+          <View style={styles.inscriptionsButtonsRow}>
+            <Pressable
+              onPress={scrollToCurrentParticipants}
+              style={({ pressed }) => [
+                styles.viewParticipantsButton,
+                pressed ? styles.smallActionButtonPressed : null,
+              ]}
+            >
+              <Ionicons color={leagueColors.primaryDark} name="arrow-down-circle-outline" size={14} />
+              <AppText style={styles.viewParticipantsButtonText}>Ver participantes</AppText>
+            </Pressable>
+            {canManage ? (
+              <Pressable
+                onPress={() =>
+                  navigation.navigate("LeagueRegistrationLink", {
+                    leagueId,
+                    leagueName: league?.nombre || fallbackLeagueName,
+                  })
+                }
+                style={({ pressed }) => [
+                  styles.viewParticipantsButton,
+                  pressed ? styles.smallActionButtonPressed : null,
+                ]}
+              >
+                <Ionicons color={leagueColors.primaryDark} name="link-outline" size={14} />
+                <AppText style={styles.viewParticipantsButtonText}>Inscripcion online</AppText>
+                {pendingRequestsCount ? (
+                  <View style={styles.inscriptionsButtonBadge}>
+                    <AppText style={styles.inscriptionsButtonBadgeText}>
+                      {pendingRequestsCount}
+                    </AppText>
+                  </View>
+                ) : null}
+              </Pressable>
+            ) : null}
+          </View>
         ) : null}
 
         {loading ? (
@@ -1404,19 +1426,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontFamily: "Inter_800ExtraBold",
   },
-  summaryStatus: {
-    fontSize: 12,
-    fontFamily: "Inter_700Bold",
-    lineHeight: 15,
-    marginTop: 4,
-    textAlign: "center",
-  },
-  summaryStatusReady: {
-    color: leagueColors.primaryDark,
-  },
-  summaryStatusPending: {
-    color: "#8A5700",
-  },
   warningCard: {
     backgroundColor: "#FFF8E8",
     borderColor: "#F2D89C",
@@ -1459,23 +1468,45 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_800ExtraBold",
     marginLeft: 6,
   },
+  inscriptionsButtonsRow: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: 8,
+    justifyContent: "center",
+    marginTop: spacing.xs,
+  },
   viewParticipantsButton: {
     alignItems: "center",
-    alignSelf: "flex-start",
     backgroundColor: colors.surfaceAlt,
     borderColor: leagueColors.border,
     borderRadius: 12,
     borderWidth: 1,
     flexDirection: "row",
     gap: 4,
-    marginTop: spacing.xs,
     paddingHorizontal: 10,
     paddingVertical: 6,
+    position: "relative",
   },
   viewParticipantsButtonText: {
     color: leagueColors.primaryDark,
     fontSize: 11,
     fontFamily: "Inter_800ExtraBold",
+  },
+  inscriptionsButtonBadge: {
+    alignItems: "center",
+    backgroundColor: "#D64545",
+    borderRadius: 999,
+    justifyContent: "center",
+    minWidth: 16,
+    paddingHorizontal: 4,
+    position: "absolute",
+    right: -6,
+    top: -6,
+  },
+  inscriptionsButtonBadgeText: {
+    color: "#FFFFFF",
+    fontSize: 10,
+    fontFamily: "Inter_900Black",
   },
   loaderWrap: {
     alignItems: "center",
