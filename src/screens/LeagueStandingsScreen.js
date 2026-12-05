@@ -9,7 +9,7 @@ import BottomQuickActionsBar, {
 import FeedbackModal from "../components/FeedbackModal";
 import LeagueHeaderCard from "../components/LeagueHeaderCard";
 import SectionHeader from "../components/SectionHeader";
-import { colors, spacing } from "../config/theme";
+import { colors, leagueColors, spacing } from "../config/theme";
 import { useAuth } from "../context/AuthContext";
 import { buildLeagueStandings, getLeagueById } from "../services/leaguesService";
 import { getUserId } from "../utils/getUserId";
@@ -425,7 +425,7 @@ const styles = StyleSheet.create({
     color: colors.primaryDark,
   },
   highlightedNameCell: {
-    color: "#2F8FCF",
+    color: leagueColors.primaryDark,
     fontWeight: "900",
   },
   emptyTableText: {

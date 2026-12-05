@@ -125,7 +125,7 @@ export default function LeagueHeaderCard({
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
-    borderColor: "rgba(31, 111, 207, 0.12)",
+    borderColor: "rgba(14, 155, 138, 0.12)",
     borderRadius: 22,
     borderWidth: 1,
     gap: 6,
@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
     width: 42,
   },
   venueText: {
-    color: "#2F8FCF",
+    color: leagueColors.primaryDark,
     flexShrink: 1,
     fontFamily: "Inter_600SemiBold",
     fontSize: 16,

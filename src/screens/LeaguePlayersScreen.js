@@ -1398,7 +1398,7 @@ const styles = StyleSheet.create({
     width: 190,
     height: 190,
     borderRadius: 999,
-    backgroundColor: "rgba(31, 111, 207, 0.12)",
+    backgroundColor: "rgba(14, 155, 138, 0.12)",
   },
   backgroundOrbBottom: {
     position: "absolute",
@@ -1407,7 +1407,7 @@ const styles = StyleSheet.create({
     width: 220,
     height: 220,
     borderRadius: 999,
-    backgroundColor: "rgba(31, 111, 207, 0.08)",
+    backgroundColor: "rgba(14, 155, 138, 0.08)",
   },
   summaryText: {
     color: colors.text,
