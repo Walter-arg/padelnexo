@@ -33,7 +33,7 @@ import NumericKeyboardDoneBar from "../components/NumericKeyboardDoneBar";
 import SectionHeader from "../components/SectionHeader";
 import TournamentHeaderCard from "../components/TournamentHeaderCard";
 import useTournamentCategorySwitcher from "../hooks/useTournamentCategorySwitcher";
-import { colors, spacing } from "../config/theme";
+import { colors, leagueColors, spacing } from "../config/theme";
 import { useAuth } from "../context/AuthContext";
 import { normalizeMercadoPagoConfig } from "../services/mercadoPagoConfigService";
 import { listPlayers } from "../services/playersService";
@@ -2465,16 +2465,18 @@ export default function TournamentDetailScreen({ navigation, route }) {
                 <Ionicons color={colors.primaryDark} name="trophy-outline" size={15} />
                 <Text style={styles.rulesButtonText}>Ranking</Text>
               </Pressable>
+            </View>
 
+            <View style={styles.inviteButtonRow}>
               <Pressable
                 onPress={handleShareTournamentInvite}
                 style={({ pressed }) => [
-                  styles.rulesButton,
-                  pressed ? styles.rulesButtonPressed : null,
+                  styles.inviteButton,
+                  pressed ? styles.inviteButtonPressed : null,
                 ]}
               >
-                <Ionicons color={colors.primaryDark} name="share-social-outline" size={15} />
-                <Text style={styles.rulesButtonText}>Invitar a Torneo</Text>
+                <Ionicons color={leagueColors.primaryDark} name="share-social-outline" size={15} />
+                <Text style={styles.inviteButtonText}>Invitar a Torneo</Text>
               </Pressable>
             </View>
 
@@ -2884,6 +2886,30 @@ const styles = StyleSheet.create({
   },
   rulesButtonText: {
     color: colors.primaryDark,
+    fontSize: 13,
+    fontFamily: "Inter_800ExtraBold",
+  },
+  inviteButtonRow: {
+    alignItems: "center",
+    marginBottom: spacing.sm,
+  },
+  inviteButton: {
+    alignItems: "center",
+    backgroundColor: leagueColors.secondary,
+    borderColor: leagueColors.border,
+    borderRadius: 20,
+    borderWidth: 1,
+    flexDirection: "row",
+    gap: 6,
+    justifyContent: "center",
+    paddingHorizontal: spacing.md,
+    paddingVertical: 10,
+  },
+  inviteButtonPressed: {
+    opacity: 0.85,
+  },
+  inviteButtonText: {
+    color: leagueColors.primaryDark,
     fontSize: 13,
     fontFamily: "Inter_800ExtraBold",
   },

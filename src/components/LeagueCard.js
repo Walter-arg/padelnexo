@@ -198,26 +198,24 @@ export default function LeagueCard({
   return (
     <CardContainer {...cardContainerProps}>
       <View style={styles.headerRow}>
-        <View style={styles.organizerLogoWrap}>
-          {organizerLogoUrl ? (
-            <Image
-              resizeMode="cover"
-              source={{ uri: organizerLogoUrl }}
-              style={styles.organizerLogo}
-            />
-          ) : (
-            <Ionicons color={colors.muted} name="business-outline" size={18} />
-          )}
-        </View>
-        <View style={styles.copy}>
-          <View style={styles.titleInline}>
-            <AppText numberOfLines={2} style={styles.name}>
-              {league?.nombre || "Liga"}
-            </AppText>
+        {organizerLogoUrl ? (
+          <Image
+            resizeMode="cover"
+            source={{ uri: organizerLogoUrl }}
+            style={styles.organizerLogo}
+          />
+        ) : (
+          <View style={styles.organizerLogoPlaceholder}>
+            <Ionicons color={leagueColors.primaryDark} name="shield-checkmark-outline" size={16} />
           </View>
-        </View>
-
-        <View style={styles.actionsColumn}>
+        )}
+        {complexName ? (
+          <AppText numberOfLines={1} style={[styles.venueText, { color: complexNameColor }]}>
+            {complexName}
+          </AppText>
+        ) : null}
+        <View style={styles.headerSpacer} />
+        <View style={styles.actionsRow}>
           {!hideFavoriteAction ? (
             <Pressable
               onPress={onToggleFavorite}
@@ -252,53 +250,38 @@ export default function LeagueCard({
         </View>
       </View>
 
-      <View style={styles.detailsList}>
+      <AppText style={styles.eyebrow}>LIGA</AppText>
+      <AppText numberOfLines={2} style={styles.name}>
+        {league?.nombre || "Liga"}
+      </AppText>
+
+      <View style={styles.metaRow}>
         {categoryLine ? (
-          <View style={styles.detailRow}>
-            <View style={styles.detailIconSlot}>
-              <Ionicons color={leagueColors.primaryDark} name="ribbon-outline" size={15} />
-            </View>
-            <AppText numberOfLines={1} style={[styles.detailText, styles.detailTextStrong]}>
-              {categoryLine}
-            </AppText>
-          </View>
-        ) : null}
-
-        <View style={styles.detailRow}>
-          <View style={styles.detailIconSlot}>
-            <Ionicons color={leagueColors.primaryDark} name={teamTypeIcon} size={15} />
-          </View>
-          <AppText numberOfLines={1} style={[styles.detailText, styles.detailTextStrong]}>
-            {teamTypeLabel}
+          <AppText numberOfLines={1} style={styles.metaCategoryText}>
+            {categoryLine}
           </AppText>
-        </View>
-
-        <View style={styles.detailRow}>
-          <View style={styles.detailIconSlot}>
-            <Ionicons color={leagueColors.primaryDark} name="calendar-outline" size={15} />
-          </View>
-          <AppText numberOfLines={1} style={[styles.detailText, styles.detailTextMuted]}>
+        ) : (
+          <View />
+        )}
+        <View style={styles.metaItem}>
+          <Ionicons color={leagueColors.primaryDark} name="calendar-outline" size={13} />
+          <AppText numberOfLines={1} style={styles.metaItemText}>
             {scheduleSummary}
           </AppText>
         </View>
+      </View>
 
-        {complexName ? (
-          <View style={styles.detailRow}>
-            <View style={styles.detailIconSlot}>
-              <Ionicons color={complexNameColor} name="business-outline" size={15} />
-            </View>
-            <AppText numberOfLines={1} style={[styles.detailText, styles.detailTextStrong]}>
-              {complexName}
-            </AppText>
-          </View>
-        ) : null}
-
+      <View style={styles.metaRow}>
+        <View style={styles.metaItem}>
+          <Ionicons color={leagueColors.primaryDark} name={teamTypeIcon} size={13} />
+          <AppText numberOfLines={1} style={styles.metaItemText}>
+            {teamTypeLabel}
+          </AppText>
+        </View>
         {Number.isFinite(league?.distanceKm) ? (
-          <View style={styles.detailRow}>
-            <View style={styles.detailIconSlot}>
-              <Ionicons color={leagueColors.primaryDark} name="location-outline" size={15} />
-            </View>
-            <AppText numberOfLines={1} style={[styles.detailText, styles.detailTextMuted]}>
+          <View style={styles.metaItem}>
+            <Ionicons color={leagueColors.primaryDark} name="location-outline" size={13} />
+            <AppText numberOfLines={1} style={styles.metaItemText}>
               A {league.distanceKm.toFixed(1)} km
             </AppText>
           </View>
@@ -428,51 +411,57 @@ const styles = StyleSheet.create({
   },
   headerRow: {
     alignItems: "center",
+    columnGap: 8,
     flexDirection: "row",
-    minHeight: 42,
+    minHeight: 34,
   },
-  organizerLogoWrap: {
+  organizerLogoPlaceholder: {
     alignItems: "center",
-    backgroundColor: colors.surfaceAlt,
+    backgroundColor: leagueColors.secondary,
     borderColor: leagueColors.border,
-    borderRadius: 11,
+    borderRadius: 10,
     borderWidth: 1,
-    height: 44,
+    height: 34,
     justifyContent: "center",
-    overflow: "hidden",
-    left: 0,
-    position: "absolute",
-    top: 2,
-    width: 44,
-    zIndex: 1,
+    width: 34,
   },
   organizerLogo: {
-    height: "100%",
-    width: "100%",
+    borderColor: leagueColors.border,
+    borderRadius: 10,
+    borderWidth: 1,
+    height: 34,
+    resizeMode: "cover",
+    width: 34,
   },
-  copy: {
+  venueText: {
+    flexShrink: 1,
+    fontFamily: "Inter_700Bold",
+    fontSize: 13,
+  },
+  headerSpacer: {
     flex: 1,
-    paddingHorizontal: 44,
   },
-  titleInline: {
-    alignItems: "center",
-    justifyContent: "center",
+  eyebrow: {
+    color: leagueColors.primaryDark,
+    fontFamily: "Inter_900Black",
+    fontSize: 10,
+    letterSpacing: 0,
+    lineHeight: 12,
+    marginTop: 6,
   },
   name: {
-    color: "#4F8FC8",
+    color: leagueColors.primaryLight,
     flexShrink: 1,
-    fontFamily: "serif",
-    fontSize: 19,
     fontFamily: "Inter_800ExtraBold",
+    fontSize: 18,
     letterSpacing: 0.2,
-    lineHeight: 23,
-    textAlign: "center",
+    lineHeight: 22,
+    textAlign: "left",
   },
-  actionsColumn: {
-    gap: 4,
-    position: "absolute",
-    right: 0,
-    top: 0,
+  actionsRow: {
+    alignItems: "center",
+    columnGap: 4,
+    flexDirection: "row",
   },
   favoriteButton: {
     alignItems: "center",
@@ -507,36 +496,30 @@ const styles = StyleSheet.create({
   favoriteButtonPressed: {
     opacity: 0.9,
   },
-  detailsList: {
+  metaRow: {
     alignItems: "center",
-    gap: 5,
-  },
-  detailRow: {
-    alignItems: "center",
-    columnGap: 8,
     flexDirection: "row",
-    justifyContent: "flex-start",
-    marginLeft: 28,
-    maxWidth: 220,
-    minWidth: 180,
+    gap: spacing.sm,
+    justifyContent: "space-between",
+    marginTop: 4,
   },
-  detailIconSlot: {
-    alignItems: "center",
-    justifyContent: "center",
-    width: 18,
-  },
-  detailText: {
-    flex: 1,
+  metaCategoryText: {
+    color: leagueColors.primaryDark,
+    flexShrink: 1,
+    fontFamily: "Inter_700Bold",
     fontSize: 12,
-    fontFamily: "Inter_800ExtraBold",
-    lineHeight: 15,
-    textAlign: "left",
   },
-  detailTextStrong: {
-    color: "#101820",
+  metaItem: {
+    alignItems: "center",
+    columnGap: 5,
+    flexDirection: "row",
+    flexShrink: 1,
   },
-  detailTextMuted: {
-    color: "#66737F",
+  metaItemText: {
+    color: colors.muted,
+    flexShrink: 1,
+    fontFamily: "Inter_700Bold",
+    fontSize: 12,
   },
   cardFooterRow: {
     alignItems: "center",

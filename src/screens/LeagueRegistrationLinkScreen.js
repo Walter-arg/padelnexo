@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Image,
   Pressable,
+  ScrollView,
   Share as NativeShare,
   StyleSheet,
   View,
@@ -318,7 +319,11 @@ export default function LeagueRegistrationLinkScreen({ navigation, route }) {
       <View style={styles.backgroundOrbTop} />
       <View style={styles.backgroundOrbBottom} />
 
-      <View style={styles.container}>
+      <ScrollView
+        contentContainerStyle={styles.container}
+        showsVerticalScrollIndicator={false}
+        style={styles.scrollView}
+      >
         {loading ? (
           <View style={styles.loadingWrap}>
             <ActivityIndicator color={leagueColors.primaryDark} size="small" />
@@ -504,7 +509,7 @@ export default function LeagueRegistrationLinkScreen({ navigation, route }) {
             )}
           </>
         )}
-      </View>
+      </ScrollView>
 
       <FeedbackModal
         message={feedback.message}
@@ -522,8 +527,12 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-  container: {
+  scrollView: {
     flex: 1,
+  },
+  container: {
+    flexGrow: 1,
+    paddingBottom: spacing.xl,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.sm,
   },

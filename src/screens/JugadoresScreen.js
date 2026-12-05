@@ -585,6 +585,13 @@ export default function JugadoresScreen({ navigation }) {
           <Ionicons color={colors.primaryDark} name="chevron-forward" size={18} />
         </Pressable>
 
+        <View style={styles.inviteAppChipRow}>
+          <Pressable onPress={handleShareAppInvite} style={styles.inviteAppChip}>
+            <Ionicons color={colors.primaryDark} name="share-social-outline" size={14} />
+            <Text style={styles.inviteAppChipText}>Invitar Amigo</Text>
+          </Pressable>
+        </View>
+
         <View style={styles.quickFilterRow}>
           <Pressable
             onPress={() =>
@@ -621,10 +628,6 @@ export default function JugadoresScreen({ navigation }) {
             >
               Todos
             </Text>
-          </Pressable>
-          <Pressable onPress={handleShareAppInvite} style={styles.inviteAppChip}>
-            <Ionicons color={colors.primaryDark} name="share-social-outline" size={14} />
-            <Text style={styles.inviteAppChipText}>Invitar a la App</Text>
           </Pressable>
         </View>
 
@@ -976,10 +979,12 @@ const styles = StyleSheet.create({
   },
   quickFilterRow: {
     flexDirection: "row",
-    flexWrap: "wrap",
     gap: spacing.xs,
     marginBottom: spacing.sm,
-    rowGap: spacing.xs,
+  },
+  inviteAppChipRow: {
+    alignItems: "center",
+    marginBottom: spacing.sm,
   },
   quickFilterChip: {
     alignItems: "center",
