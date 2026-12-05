@@ -3,6 +3,7 @@ import {
   FlatList,
   Modal,
   Pressable,
+  Share,
   StyleSheet,
   Text,
   TextInput,
@@ -364,6 +365,21 @@ export default function JugadoresScreen({ navigation }) {
     return [ownPlayerFromUser, ...otherPlayers];
   }, [appliedFilters, playersWithDistance, proximityFilter, query, userData]);
 
+  const handleShareAppInvite = async () => {
+    try {
+      await Share.share({
+        message: `${userData?.name || userData?.nombre || "Un jugador"} te invito a usar PadelNexo, la app para organizar partidos de padel. Descargala aca: https://www.padelnexo.com.ar/invitar/app`,
+      });
+    } catch (error) {
+      setFeedback({
+        visible: true,
+        title: "No pudimos compartir el link",
+        message: "Intenta nuevamente en unos instantes.",
+        tone: "danger",
+      });
+    }
+  };
+
   const handleOpenFilters = () => {
     setDraftSexo(appliedFilters.sexo);
     setDraftCategorias(appliedFilters.categorias);
@@ -605,6 +621,10 @@ export default function JugadoresScreen({ navigation }) {
             >
               Todos
             </Text>
+          </Pressable>
+          <Pressable onPress={handleShareAppInvite} style={styles.inviteAppChip}>
+            <Ionicons color={colors.primaryDark} name="share-social-outline" size={14} />
+            <Text style={styles.inviteAppChipText}>Invitar a la App</Text>
           </Pressable>
         </View>
 
@@ -956,8 +976,10 @@ const styles = StyleSheet.create({
   },
   quickFilterRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: spacing.xs,
     marginBottom: spacing.sm,
+    rowGap: spacing.xs,
   },
   quickFilterChip: {
     alignItems: "center",
@@ -980,6 +1002,23 @@ const styles = StyleSheet.create({
   },
   quickFilterChipTextActive: {
     color: "#1F6E4B",
+  },
+  inviteAppChip: {
+    alignItems: "center",
+    backgroundColor: colors.surface,
+    borderColor: colors.primaryDark,
+    borderRadius: 999,
+    borderWidth: 1,
+    flexDirection: "row",
+    gap: 6,
+    justifyContent: "center",
+    minHeight: 38,
+    paddingHorizontal: spacing.md,
+  },
+  inviteAppChipText: {
+    color: colors.primaryDark,
+    fontSize: 13,
+    fontWeight: "800",
   },
   availabilityTimeIcon: {
     position: "absolute",

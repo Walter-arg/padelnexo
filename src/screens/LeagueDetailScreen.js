@@ -310,9 +310,6 @@ export default function LeagueDetailScreen({ navigation, route }) {
                 <Ionicons color="#111111" name="document-text-outline" size={15} />
                 <Text style={styles.rulesButtonText}>Reglas</Text>
               </Pressable>
-            </View>
-
-            <View style={styles.inviteButtonRow}>
               <Pressable
                 onPress={handleShareLeagueInvite}
                 style={({ pressed }) => [
@@ -321,7 +318,7 @@ export default function LeagueDetailScreen({ navigation, route }) {
                 ]}
               >
                 <Ionicons color={leagueColors.primaryDark} name="share-social-outline" size={15} />
-                <Text style={styles.inviteButtonText}>Invitacion a la liga y a la app</Text>
+                <Text style={styles.inviteButtonText}>Invitar a la liga</Text>
               </Pressable>
             </View>
           </>
@@ -525,6 +522,9 @@ const styles = StyleSheet.create({
   },
   rulesButtonRow: {
     alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.sm,
+    justifyContent: "center",
     marginTop: spacing.sm,
   },
   rulesButton: {
@@ -545,10 +545,6 @@ const styles = StyleSheet.create({
     color: actionPalette.accentDark,
     fontSize: 13,
     fontWeight: "800",
-  },
-  inviteButtonRow: {
-    alignItems: "center",
-    marginTop: spacing.sm,
   },
   inviteButton: {
     alignItems: "center",

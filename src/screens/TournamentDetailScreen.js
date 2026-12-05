@@ -7,6 +7,7 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  Share,
   StyleSheet,
   Text,
   TextInput,
@@ -1870,6 +1871,21 @@ export default function TournamentDetailScreen({ navigation, route }) {
     [user?.displayName, user?.uid, userData]
   );
 
+  const handleShareTournamentInvite = async () => {
+    try {
+      await Share.share({
+        message: `${userData?.name || userData?.nombre || "Un jugador"} te invito a sumarte al torneo ${tournament?.name || "Torneo"}. Mira el torneo y anotate desde la app PadelNexo: https://www.padelnexo.com.ar/invitar/torneo/${tournamentId}`,
+      });
+    } catch (error) {
+      setFeedback({
+        visible: true,
+        title: "No pudimos compartir el link",
+        message: "Intenta nuevamente en unos instantes.",
+        tone: "danger",
+      });
+    }
+  };
+
   const loadTournamentDetail = useCallback(async () => {
     const [tournamentResponse, registrationsResponse, groupsResponse, matchesResponse] =
       await Promise.all([
@@ -2448,6 +2464,17 @@ export default function TournamentDetailScreen({ navigation, route }) {
               >
                 <Ionicons color={colors.primaryDark} name="trophy-outline" size={15} />
                 <Text style={styles.rulesButtonText}>Ranking</Text>
+              </Pressable>
+
+              <Pressable
+                onPress={handleShareTournamentInvite}
+                style={({ pressed }) => [
+                  styles.rulesButton,
+                  pressed ? styles.rulesButtonPressed : null,
+                ]}
+              >
+                <Ionicons color={colors.primaryDark} name="share-social-outline" size={15} />
+                <Text style={styles.rulesButtonText}>Invitar a Torneo</Text>
               </Pressable>
             </View>
 

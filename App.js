@@ -300,6 +300,22 @@ function buildInviteNavigationPayload(url = "") {
     return null;
   }
 
+  if (pathSegments[1] === "torneo" && pathSegments[2]) {
+    return {
+      name: "TournamentRegistration",
+      params: {
+        tournamentId: pathSegments[2],
+      },
+    };
+  }
+
+  if (pathSegments[1] === "app") {
+    return {
+      name: "Home",
+      params: {},
+    };
+  }
+
   return {
     name: "Ligas",
     params: {
